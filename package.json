@@ -9,6 +9,13 @@
   "engines": {
     "node": ">=18.0.0"
   },
+  "browserslist": [
+    "chrome >= 105",
+    "edge >= 105",
+    "safari >= 16",
+    "firefox >= 121",
+    "ios >= 16"
+  ],
   "scripts": {
     "dev": "vite",
     "clean": "node scripts/clean-dist.mjs",
@@ -34,6 +41,7 @@
     "report:audit": "npm audit --registry=https://registry.npmjs.org",
     "release:dry-run": "npm publish --dry-run --registry https://registry.npmjs.org",
     "test:e2e": "npx playwright test",
+    "test:e2e:responsive": "npx playwright test -c playwright.responsive.config.ts",
     "test:e2e:headed": "npx playwright test --headed",
     "test:e2e:ui": "npx playwright test --ui",
     "check:constants": "node scripts/check-constants.mjs",
@@ -54,6 +62,7 @@
     "check:css-tokens": "node scripts/check-css-tokens.mjs",
     "check:contrast": "node scripts/contrast-audit.mjs",
     "check:css-breakpoints": "node scripts/check-css-breakpoints.mjs",
+    "check:responsive": "node scripts/check-responsive.mjs",
     "check:i18n": "node scripts/check-i18n.mjs",
     "check:i18n-usage": "node scripts/check-i18n-usage.mjs",
     "check:event-codes": "node scripts/check-event-codes.mjs",

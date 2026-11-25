@@ -13,31 +13,17 @@ app.use(router)
 // 动态光学居中：量当前字体墨迹写 --vcl-ink-dy（webfont 晚加载会自动重算）
 autoApplyInkCentering()
 
-/* ===== 物理视口驱动 --vcl-scale（2026-09-30）=====
-   纯 100vw 等比会把「浏览器缩放」数学抵消：缩小 50% → 同屏容纳 2× CSS 像素 →
-   100vw 翻倍 → 因子翻倍 → 再乘 0.5 物理密度 = 物理尺寸恒定，Ctrl+/- 完全失效。
-   这里改用「innerWidth × 相对设备像素比」驱动：乘积是 zoom 不变量（≈窗口物理宽），
-   因子只随真实窗口宽度变化，浏览器缩放重新变成有效的大小调节（缩小就真的变小）。
-   基准 1536、地板 0.75 与封顶 1.0 须与 tokens.css 同源（改基准三处同步）。
-   baseDpr 取加载时刻：浏览器恢复的历史缩放被当作新基线，此后相对调整始终有效。
-   2026-10-02 用户复判：大屏（1912）等比放大后「各方面都太大」，而 ≤1536 的
-   机器观感合适——故加封顶 1.0，>1536 视口与 1536 基准屏同尺寸展示、多容纳内容；
-   个体偏好交给浏览器 Ctrl+/-（物理驱动下真实有效），不再全局放大。 */
-const SCALE_REF = 1536
-const SCALE_FLOOR = 0.75
-const SCALE_CEIL = 1
-const baseDpr = window.devicePixelRatio || 1
-const applyPhysicalScale = () => {
-  const zoom = (window.devicePixelRatio || 1) / baseDpr
-  const physical = window.innerWidth * zoom
-  document.documentElement.style.setProperty(
-    '--vcl-scale',
-    Math.min(Math.max(physical / SCALE_REF, SCALE_FLOOR), SCALE_CEIL).toFixed(4),
-  )
-}
-applyPhysicalScale()
-window.addEventListener('resize', applyPhysicalScale)
-window.visualViewport?.addEventListener('resize', applyPhysicalScale)
+/* ===== --vcl-scale 恒为 1（2026-11-25 移动端适配）=====
+   旧实现在这里用「物理视口驱动」算缩放因子：innerWidth × 相对设备像素比，
+   目的是让浏览器 Ctrl+/- 恢复为有效的大小调节（纯 100vw 等比会把缩放数学抵消：
+   缩小 50% → 同屏容纳 2× CSS 像素 → 100vw 翻倍 → 因子翻倍 → ×0.5 物理密度抵消）。
+
+   现在缩放因子恒为 1（tokens.css 是唯一正源），上面那条抵消链**不再存在**——
+   浏览器缩放直接按原生比例作用于物理尺寸，天然有效。
+   故本段 JS 驱动退役：继续算也只是把 1 再算成 1，还多一处与 tokens.css 不同源的
+   地板值（当年两处各写 0.75，改一处漏一处就是一次全站尺寸漂移）。
+
+   真正的窄屏适配在 CSS 侧做：布局单列化 + 触控热区 44px（--vcl-touch-target）。 */
 
 /** 逃逸错误现场快照：控制台执行 __errorGuard 取最新一条（含组件链 + 堆栈），用于定位「页面加载异常」来源 */
 const guardLog: Array<{ source: string; message: string; trace?: string; stack?: string; at: string }> = []

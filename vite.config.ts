@@ -221,6 +221,29 @@ export default defineConfig({
     // demo-public/ 是演示站点的图片素材，绝不能拷进 dist——
     // 那是要发布到 npm 的库产物，塞进 demo 资源只会白涨包体积与许可清单。
     copyPublicDir: false,
+    /**
+     * 目标浏览器矩阵（2026-11-25 移动端/跨浏览器适配新增）。
+     *
+     * 为什么显式写死：此前 build.target 用 Vite 默认的 'modules'
+     * （≈es2020 + Edge88/Firefox78/Chrome87/Safari14），既没表达真实支持面，
+     * 也没让 CSS 走 esbuild 的前缀补全——库里的 `backdrop-filter`、
+     * `user-select` 等在老 Safari 上要靠手写前缀（此前只有 2 处手写，漏了第 3 处）。
+     *
+     * 这条矩阵由库实际用到的能力下限倒推（不是拍脑袋）：
+     *   容器查询 @container   → Chrome 105 / Safari 16 / Firefox 110（ADR-003 已记代价）
+     *   :has() 选择器        → Chrome 105 / Safari 15.4 / Firefox 121（Firefox 最晚）
+     *   dvh 视口单位         → Chrome 108 / Safari 15.4 / Firefox 101
+     *   color-mix()          → Chrome 111 / Safari 16.2 / Firefox 113（库内已有 @supports 兜底）
+     *   aspect-ratio         → Chrome 88 / Safari 15 / Firefox 89
+     * 取各能力下限的**最大值** → Firefox 121 是短板（:has()），
+     * 故矩阵定为 Chrome/Edge 105+、Safari 16+、Firefox 121+。
+     *
+     * cssTarget 交给 esbuild：它按目标浏览器补 CSS 厂商前缀，
+     * 等于不装 autoprefixer 也拿到前缀补全（iOS 16 前后的 backdrop-filter 需要）。
+     * 与 package.json 的 browserslist 字段同源，改一处要同步另一处。
+     */
+    target: ['chrome105', 'edge105', 'safari16', 'firefox121'],
+    cssTarget: ['chrome105', 'edge105', 'safari16', 'firefox121'],
     lib: {
       entry: ENTRY,
       name: 'VclUi',

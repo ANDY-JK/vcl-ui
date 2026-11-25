@@ -203,6 +203,57 @@ const handleClick = () => console.log('clicked')
 
 > 组件用法与可运行示例都在 demo 站点里：`npm run dev` 后打开 http://localhost:3721 ，每个组件一页，含 Props 表与交互示例。
 
+## 📱 移动端与浏览器适配
+
+组件库按「**1:1 渲染 + 布局适配**」设计：手机上看到的不是缩小版桌面，而是按窄屏重新排过的界面。
+
+### 尺寸体系
+
+| 令牌 | 值 | 用途 |
+| --- | --- | --- |
+| `--vcl-scale` | **恒为 1** | 全站等比缩放因子已取消（2026-11-25）。此前地板 0.75 会把手机上的正文压到 9.75px、按钮压到 24px —— 字和按钮一起缩，谁也没变小。现在全站 1:1，靠布局适配而不是靠缩小 |
+| `--vcl-touch-target` | 桌面 **32px**；窄屏（≤767px）或粗指针设备（`pointer: coarse`）**44px** | 触控热区下限。**不与 `--vcl-scale` 相乘** —— 热区是实际渲染值（WCAG 2.5.8 要的是量出来的尺寸）。用法：`min-width` / `min-height: var(--vcl-touch-target)`（min-\* 优先级高于 width/height，桌面视觉尺寸不变） |
+
+### 响应式的口径
+
+组件内部响应式一律走 **`@container`（容器查询）**，视口断点只留给页面级布局 —— 详见 [ADR-003](docs/adr/003-container-queries.md)。因此同一个 `DataTable` 放在 1200px 主区与 400px 侧栏里，各自按容器宽度给布局，不会因为窗口宽度一样而表现相同。
+
+断点档位固定为 **480 / 640 / 767 / 1023**（`npm run check:css-breakpoints` 卡住漂移）。
+
+### 浏览器支持面
+
+| 内核 | 最低版本 | 依据 |
+| --- | --- | --- |
+| Chrome / Edge | **105** | 容器查询、`color-mix()` 等能力的下限 |
+| Safari（macOS / iOS） | **16** | 同上；WebKit 内核的移动端行为由 `playwright.responsive.config.ts` 的 `mobile-webkit` project 实测 |
+| Firefox | **121** | `:has()` 的下限（Firefox 最晚） |
+| iOS Safari | **16** | 同 Safari |
+
+矩阵写死在 `package.json` 的 `browserslist` 与 `vite.config.ts` 的 `build.target` / `build.cssTarget`，**不是口头承诺**。CSS 厂商前缀由 esbuild 按目标浏览器补全（不装 autoprefixer）。
+
+### 宿主接入时需要做的两件事
+
+1. **`<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />`**
+   `viewport-fit=cover` 必加：库内 8 处依赖 `env(safe-area-inset-*)` 避刘海与 Home 条，不开这个开关，iOS 上这些 `env()` 恒为 0，安全区形同虚设。
+   **不要**加 `user-scalable=no` / `maximum-scale=1` —— 禁缩放违反 WCAG 1.4.4（用户应能放大到 200%）。
+2. **引入 `vcl-ui/css`**（或按域引入 `vcl-ui/<域>/index.css`），令牌与响应式规则都在 CSS 里。
+
+### 已知边界（不是缺陷，是取舍）
+
+- **触屏没有 hover 通道**：tooltip 类内容（Popover 的 tooltip 模式、表格单元格的溢出提示）在手机上需要点按触发，图片预览的翻页箭头在触屏下常显。见 [技术债台账 TD-130](docs/tech-debt.md)。
+- **表格的右键菜单与列拖拽是桌面交互**：纯触屏用户暂不能打开行/列菜单、不能拖列改宽。见 TD-131。
+- **表格的卡片视图按视口宽度判定**（不是容器宽度），塞进窄侧栏时不会自动转卡片视图。见 TD-132。
+
+### 防回归
+
+| 闸口 | 管什么 |
+| --- | --- |
+| `npm run check:responsive` | 静态：100vw 宽度溢出源、无上限的固定宽容器、<44px 的触控热区、`100vh` 缺 `dvh` 回退、`:has()` 缺 `@supports` 兜底 |
+| `npm run test:e2e:responsive` | 真实浏览器窄视口：断言无横向静默裁切、无竖排文字、触控目标达标（Chromium + WebKit） |
+| `npm run test:e2e` | 含 `tests/e2e/mobile-layout.spec.ts`：在桌面 Chromium 里切窄视口跑同一套断言（不额外下载浏览器） |
+
+设计取舍与代价详见 [ADR-007](docs/adr/007-mobile-browser-adaptation.md)。
+
 ## 🌍 国际化
 
 ```ts
@@ -333,6 +384,8 @@ API 表「说明」列不允许空缺（`check:doc-completeness` 闸口）：pro
 
 12. **原生 `<button>` 必须显式声明 `type`**：HTML 里 `<button>` 的默认 `type` 是 `submit`——宿主把库组件（表格工具栏、筛选面板、列设置、图片预览工具条……）放进自己的 `<form>` 里时，点其中任何一个按钮都会把**宿主表单**提交掉，症状（页面刷新、已填数据丢失）离"组件库"很远，排查成本极高。所以库面一律 `type="button"`，确需提交语义才写 `submit`（现库内只有 `StoreFormModal` 的保存按钮）。`check:constants` 第 [8] 项扫 `src/components` 下所有 `.vue` 的 `<button>` 标签（跨行标签算一个），缺 `type=` 即红并点名 `file:line`。与第 6/7/8 条同口径只管库代码：`src/App.vue` 与 `src/demos` 是演示壳、不随包发布，其中的裸 button 不构成该风险，扫它只会制造噪音。
 
+13. **可点的元素要有触控热区下限，窄屏要有窄屏分支**：`min-width` / `min-height: var(--vcl-touch-target)` 是触控热区的唯一写法（桌面 32px、窄屏/触屏 44px，且**不与 `--vcl-scale` 相乘** —— 热区是实际渲染值）。视觉尺寸很小、放大就会撑坏行高的图标（关闭 ×、展开箭头）用**伪元素扩热区**（仓库先例：`src/components/form/input-scoped.css` 的 `.f-toggle-pwd::before`），别把视觉放大。确实是装饰而非控件的，在声明前写 `/* touch-exempt: 理由 */` 豁免。窄屏布局走 `@container`（ADR-003），阈值只用 480/640/767/1023。`npm run check:responsive` 卡这四类（100vw 溢出源、无上限固定宽容器、<44px 热区、vh 无 dvh 回退、`:has()` 无兜底）；`npm run test:e2e:responsive` 在真实浏览器窄视口里断言「无横向静默裁切 / 无竖排文字 / 触控目标达标」。**注意「文档级横向溢出」这个判据不可信** —— 页面若设了 `overflow-x: hidden`，溢出是被裁掉而不是没有，用户看到的是内容凭空消失，所以要看裁切而不是看滚动条。
+
 ### 闸口的本地执行者（2026-10-18 补）
 
 本仓 `git remote` 为空 → `.github/workflows` 里的 ci / release **从来没有执行过**。质量链因此长期只靠"人记得手动跑"，出现过「整链已红 10 天没人知道」（R5-C14）。现在分两档：
@@ -345,7 +398,7 @@ API 表「说明」列不允许空缺（`check:doc-completeness` 闸口）：pro
 
    **2026-11-02 补 `check:docs`（#349）**：它只要 1.0s，却是连续六批给组件加 prop 之后**唯一**
    能抓到「API 文档没重新生成」的闸口 —— 单测、类型检查、lint 全绿都覆盖不到这一层。
-2. **整链**：`npm run quality-check` —— **55 步 / 约 24 分钟**（最近实测 1455s，含 e2e **134 例跑产物** 9.4 分钟），**唯一权威**，含 `build`、`e2e`、许可清单、**版本三件套对齐**、文档构建。留痕 `reports/quality-check-latest.json`。逐步输出落 `reports/quality-check-logs/<NN>-<name>.log`（失败时直接回看，不随终端滚掉）。
+2. **整链**：`npm run quality-check` —— **56 步 / 约 24 分钟**（最近实测 1455s，含 e2e **210 例跑产物** 9.4 分钟），**唯一权威**，含 `build`、`e2e`、许可清单、**版本三件套对齐**、文档构建。留痕 `reports/quality-check-latest.json`。逐步输出落 `reports/quality-check-logs/<NN>-<name>.log`（失败时直接回看，不随终端滚掉）。
 
 `.husky/pre-commit` 现在跑「`lint-staged`（暂存区格式化）+ 快链」，把显然会坏的提交挡在落库之前。跳过方式：`git commit --no-verify`，或 `SKIP_QUICK_CHECK=1 git commit ...`。
 

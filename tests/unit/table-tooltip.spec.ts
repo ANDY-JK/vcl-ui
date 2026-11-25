@@ -177,3 +177,40 @@ describe('useTableTooltip 取消与键盘', () => {
     expect(api._tooltipVisible.value).toBe(false)
   })
 })
+
+// 触屏点按路径（#移动端可达性）：触屏没有 hover，截断气泡要点按才看得到
+describe('useTableTooltip 触屏点按路径', () => {
+  it('toggleTooltipFor：溢出且 ≤50 字 → 立即显示（不等 300ms）', () => {
+    const { td } = makeOverflowTd()
+    api.toggleTooltipFor(td, '短文本')
+    expect(api._tooltipVisible.value).toBe(true)
+    expect(api._tooltipText.value).toBe('短文本')
+  })
+
+  it('未溢出的单元格不显示气泡', () => {
+    const td = document.createElement('td')
+    const span = document.createElement('span')
+    span.className = 'cell-text-inner'
+    span.textContent = '内容'
+    td.appendChild(span)
+    document.body.appendChild(td)
+    Object.defineProperty(span, 'scrollWidth', { value: 40, configurable: true })
+    Object.defineProperty(span, 'clientWidth', { value: 80, configurable: true })
+    api.toggleTooltipFor(td, '短文本')
+    expect(api._tooltipVisible.value).toBe(false)
+  })
+
+  it('同一格再点一次 → 收起（toggle）', () => {
+    const { td } = makeOverflowTd()
+    api.toggleTooltipFor(td, '短文本')
+    expect(api._tooltipVisible.value).toBe(true)
+    api.toggleTooltipFor(td, '短文本')
+    expect(api._tooltipVisible.value).toBe(false)
+  })
+
+  it('>50 字仍让位给展开图标（与 hover 路径同阈值）', () => {
+    const { td } = makeOverflowTd()
+    api.toggleTooltipFor(td, 'x'.repeat(51))
+    expect(api._tooltipVisible.value).toBe(false)
+  })
+})

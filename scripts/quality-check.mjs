@@ -134,6 +134,9 @@ const STEPS = [
   ['check:css-tokens', 'npm run check:css-tokens'],
   ['check:contrast', 'node scripts/contrast-audit.mjs'],
   ['check:css-breakpoints', 'npm run check:css-breakpoints'],
+  // 窄屏适配与触控热区闸口（2026-11-25）：100vw 溢出源 / 无上限固定宽容器 /
+  // <44px 触控热区 / vh 无 dvh 回退 / :has() 无兜底。
+  ['check:responsive', 'npm run check:responsive'],
   ['check:css-fonts', 'npm run check:css-fonts'],
   ['check:css-scale', 'npm run check:css-scale'],
   ['check:type-tokens', 'npm run check:type-tokens'],

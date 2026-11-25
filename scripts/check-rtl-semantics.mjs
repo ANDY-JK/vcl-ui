@@ -87,6 +87,9 @@ const PROBES = [
   // 卡片角位装饰：**相对卡片**的物理角，RTL 下应保持在同一个物理角（fixed）
   { route: 'card', selector: '.grid-corner--top-left', expect: 'fixed', tol: 0.2, why: '角位是相对卡片盒的物理方位' },
   { route: 'card', selector: '.grid-corner--top-right', expect: 'fixed', tol: 0.2, why: '角位是相对卡片盒的物理方位' },
+  // 扫码取景框的四个角括号：装饰性的物理角（tl/tr/bl/br 按物理方位命名，
+  // 与画面的左右无关），RTL 下应原地不动。
+  { route: 'capture', selector: '.bs-cnr', expect: 'fixed', tol: 0.2, why: '取景框角括号是物理方位装饰' },
   // 表格固定列：语义是「钉在阅读起始侧」→ 必须用逻辑属性，且 RTL 下应镜像
   {
     route: 'data-table',
@@ -276,6 +279,19 @@ const SCAN_SNAPSHOT = () => {
     if (cs.display === 'none' || cs.visibility === 'hidden') continue
     if (cs.position === 'fixed') continue
     if (cs.display.startsWith('inline')) continue
+    // 物理方位装饰：按物理角命名、与阅读方向无关，RTL 下就该原地不动。
+    // 与 PROBES 的 expect:'fixed' 同一口径 —— 但 PROBES 只做正例断言，
+    // 自动扫描必须自成一套，否则登记了照样被扫红。
+    if (el.matches('.bs-cnr')) continue
+    /**
+     * 列宽拖拽柄：**暂缓镜像**，不是遗漏。它的位置由 JS 决定 ——
+     * `useTableColumns` 用 pointermove 的 `clientX` 增量算列宽，只认物理左右，
+     * 不认 `dir`。现在把手柄从 right 搬到 inset-inline-end 会得到一个副作用：
+     * RTL 下手柄跑到左缘，而拖动量仍按「右移加宽」解释 → 手感整个反过来，
+     * 看着像修好了、用起来更坏。要改必须 CSS 与 JS 一起改（按 textDirection 取符号），
+     * 归 RTL 立项 P2「列宽计算与 JS 侧方向量」。见 docs/rtl-立项清单-2026-09-30.md §2/§4。
+     */
+    if (el.matches('.resize-handle')) continue
     const r = el.getBoundingClientRect()
     if (r.width < 8 || r.height < 8) continue
     const p = el.parentElement
