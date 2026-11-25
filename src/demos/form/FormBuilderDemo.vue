@@ -384,6 +384,8 @@ function loadPreset(key: string): void {
   border-radius: var(--vcl-radius-lg, calc(12px * var(--vcl-scale)));
   margin-bottom: calc(20px * var(--vcl-scale));
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  /* 窄屏换行：横向 flex 行不换行时，文字项会被压到 min-content（中文 1 字宽 → 竖排） */
+  flex-wrap: wrap;
 }
 .lc-demo-tab {
   display: inline-flex;

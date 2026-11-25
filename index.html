@@ -2,7 +2,13 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      viewport-fit=cover：**必须加**，否则 iPhone 上 env(safe-area-inset-*) 恒为 0。
+      库内 drawer / toast / camera / upload / 兜底面板共 8 处依赖安全区内边距避刘海与 Home 条，
+      不开这个开关，那些 env() 就是摆设（内容会被刘海和底部横条压住）。
+      不写 user-scalable=no / maximum-scale：禁缩放会违反 WCAG 1.4.4（允许放大到 200%）。
+    -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Vue 通用组件库</title>
   </head>
   <body>

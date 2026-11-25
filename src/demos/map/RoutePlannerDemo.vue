@@ -627,7 +627,10 @@ onMounted(() => {
 .route-planner {
   display: flex;
   flex-direction: column;
+  /* 100vh 在 iOS Safari 是「大视口」高度（地址栏收起时），地址栏展开时内容就溢出一屏。
+     dvh 跟着可视区实时变。前置 100vh 是老浏览器回退（CSS 级联，后者胜）。 */
   height: 100vh;
+  height: 100dvh;
   background: var(--vcl-color-bg);
 }
 
@@ -639,6 +642,10 @@ onMounted(() => {
   background: var(--vcl-color-surface);
   border-bottom: 1px solid #e2e8f0;
   flex-shrink: 0;
+  /* 窄屏：按钮组换行到第二行，而不是把标题挤成 min-content
+     （此前 nowrap + 默认 flex-shrink → 标题只剩 25px 宽，文字逐字折行）。 */
+  flex-wrap: wrap;
+  gap: calc(8px * var(--vcl-scale));
 }
 
 .header h1 {
@@ -646,10 +653,18 @@ onMounted(() => {
   font-weight: 700;
   color: var(--vcl-color-text);
   margin: 0;
+  /* 标题优先占满整行；实在放不下就省略号，绝不竖排
+     （沿用库内既有的标题模式，见 app-layout.css 的 .vcl-topbar-title）。 */
+  flex: 1 1 100%;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .header-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: calc(10px * var(--vcl-scale));
 }
 
@@ -738,6 +753,8 @@ onMounted(() => {
   padding: calc(10px * var(--vcl-scale)) calc(20px * var(--vcl-scale));
   background: var(--vcl-color-warning-bg);
   border-bottom: 1px solid #fef08a;
+  /* 窄屏换行：横向 flex 行不换行时，文字项会被压到 min-content（中文 1 字宽 → 竖排） */
+  flex-wrap: wrap;
 }
 
 .key-bar input {
@@ -776,6 +793,8 @@ onMounted(() => {
   border-bottom: 1px solid #fecaca;
   font-size: calc(13px * var(--vcl-scale));
   color: var(--vcl-color-danger);
+  /* 窄屏换行：横向 flex 行不换行时，文字项会被压到 min-content（中文 1 字宽 → 竖排） */
+  flex-wrap: wrap;
 }
 
 .locate-error-bar button {
@@ -811,6 +830,8 @@ onMounted(() => {
   gap: calc(6px * var(--vcl-scale));
   flex: 1;
   min-width: calc(280px * var(--vcl-scale));
+  /* 窄屏换行：横向 flex 行不换行时，文字项会被压到 min-content（中文 1 字宽 → 竖排） */
+  flex-wrap: wrap;
 }
 
 .start-input {
@@ -886,6 +907,41 @@ onMounted(() => {
   overflow: hidden;
 }
 
+/* 窄屏：三栏（300 + 20 + 340 固定宽）横向排不下 —— 中栏被挤成 0 宽，
+   左右两栏溢出后被 overflow:hidden 裁掉，页面看着「空的」。
+   改为竖排：左栏 → 地图 → 右栏，整列可纵向滚动。
+   用 @container demo（demo-wrap 声明了 container-name: demo），
+   不用视口断点 —— ADR-003：布局跟容器走。 */
+@container demo (max-width: 767px) {
+  .main-layout {
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .left-panel,
+  .right-panel {
+    width: 100%;
+    flex-shrink: 0;
+    border-right: none;
+    border-left: none;
+  }
+  .left-panel {
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .right-panel {
+    border-top: 1px solid #e2e8f0;
+  }
+  /* 折叠按钮是「左栏收起」用，竖排后左栏本来就是整宽，折叠无意义 */
+  .collapse-btn {
+    display: none;
+  }
+  /* 地图给个下限高度，否则竖排里被压成一条线 */
+  .center-panel {
+    flex: 0 0 auto;
+    height: calc(320px * var(--vcl-scale));
+  }
+}
+
 .left-panel {
   width: calc(300px * var(--vcl-scale));
   flex-shrink: 0;
@@ -903,6 +959,8 @@ onMounted(() => {
 /* 折叠按钮 */
 .collapse-btn {
   width: calc(20px * var(--vcl-scale));
+  /* 竖条只有 20px 宽 → 窄屏/触屏把热区撑到 44px（min-* 优先级高于 width） */
+  min-width: var(--vcl-touch-target);
   flex-shrink: 0;
   background: var(--vcl-color-bg-soft);
   border: none;
@@ -944,6 +1002,8 @@ onMounted(() => {
   padding: calc(10px * var(--vcl-scale)) calc(12px * var(--vcl-scale));
   border-bottom: 1px solid #e2e8f0;
   flex-shrink: 0;
+  /* 窄屏换行：横向 flex 行不换行时，文字项会被压到 min-content（中文 1 字宽 → 竖排） */
+  flex-wrap: wrap;
 }
 
 .btn-generate {
@@ -976,6 +1036,8 @@ onMounted(() => {
   border: 1px solid #e2e8f0;
   border-radius: calc(6px * var(--vcl-scale));
   background: var(--vcl-color-surface);
+  /* 窄屏换行：横向 flex 行不换行时，文字项会被压到 min-content（中文 1 字宽 → 竖排） */
+  flex-wrap: wrap;
 }
 
 .days-label {

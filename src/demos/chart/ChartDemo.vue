@@ -1622,6 +1622,8 @@ const mixedSeries = [
   align-items: center;
   justify-content: space-between;
   margin-bottom: calc(8px * var(--vcl-scale));
+  /* 窄屏换行：横向 flex 行不换行时，文字项会被压到 min-content（中文 1 字宽 → 竖排） */
+  flex-wrap: wrap;
 }
 .demo-title {
   font-size: var(--vcl-fs-20);
@@ -1646,6 +1648,8 @@ const mixedSeries = [
   cursor: pointer;
   font-size: calc(13px * var(--vcl-scale));
   white-space: nowrap;
+  /* 窄屏换行：横向 flex 行不换行时，文字项会被压到 min-content（中文 1 字宽 → 竖排） */
+  flex-wrap: wrap;
 }
 
 .chart-grid {

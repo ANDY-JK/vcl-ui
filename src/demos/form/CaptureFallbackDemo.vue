@@ -158,6 +158,8 @@ function onCamError(msg: string) {
   padding: calc(6px * var(--vcl-scale)) 0;
   border-bottom: 1px solid var(--vcl-color-border-light);
   font-size: calc(13px * var(--vcl-scale));
+  /* 窄屏换行：横向 flex 行不换行时，文字项会被压到 min-content（中文 1 字宽 → 竖排） */
+  flex-wrap: wrap;
 }
 .cap-list li:last-child {
   border-bottom: none;
@@ -186,12 +188,17 @@ function onCamError(msg: string) {
   gap: calc(12px * var(--vcl-scale));
   font-size: calc(13px * var(--vcl-scale));
   color: var(--vcl-color-text-muted);
+  /* 窄屏换行：横向 flex 行不换行时，文字项会被压到 min-content（中文 1 字宽 → 竖排） */
+  flex-wrap: wrap;
 }
 .fmt label {
   display: flex;
   align-items: center;
   gap: calc(4px * var(--vcl-scale));
   cursor: pointer;
+  /* 勾选项是真实控件：窄屏/触屏下整行热区撑到 44px（桌面视觉不变）。
+     这里**不能**用 flex-wrap —— 勾选框与它的文字一旦分开折行，就看不出谁是谁的标签。 */
+  min-height: var(--vcl-touch-target);
 }
 .capfb-result {
   margin-top: calc(12px * var(--vcl-scale));

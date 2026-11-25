@@ -7,6 +7,19 @@ export default defineConfig({
   description: 'Vue 3 通用组件库 — 14 域 60+ 组件，开箱即用',
   lang: 'zh-CN',
   appearance: true, // 亮/暗切换，默认跟随系统
+  /**
+   * head 里的 viewport（2026-11-25 移动端适配新增）。
+   *
+   * VitePress 内置会注入一条 `width=device-width,initial-scale=1`，但**没有
+   * viewport-fit=cover** —— iPhone 上 env(safe-area-inset-*) 会恒为 0，
+   * 文档站若展示库内组件的移动端效果（抽屉/Toast/相机页），安全区就是摆设。
+   * 这里显式覆盖成带 viewport-fit=cover 的一条。
+   *
+   * 不写 user-scalable=no：禁缩放违反 WCAG 1.4.4（用户应能放大到 200%）。
+   */
+  head: [
+    ['meta', { name: 'viewport', content: 'width=device-width, initial-scale=1.0, viewport-fit=cover' }],
+  ],
   themeConfig: {
     logo: undefined,
     nav: [
@@ -29,6 +42,7 @@ export default defineConfig({
           { text: '国际化', link: '/guide/i18n' },
           { text: 'Web Components', link: '/guide/web-components' },
           { text: '打印 / 另存 PDF', link: '/guide/printing' },
+          { text: '移动端与浏览器适配', link: '/guide/mobile' },
           { text: 'RTL（从右到左）', link: '/guide/rtl' },
           // 低代码一直是"能力齐全但没有使用指南"的状态：
           // FormDesigner 711 行 + designer/ 12 个子模块约 2000 行，

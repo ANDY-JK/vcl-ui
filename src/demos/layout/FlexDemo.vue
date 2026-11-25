@@ -136,8 +136,8 @@ import Button from '@/components/basic/Button.vue'
             margin-bottom: calc(8px * var(--vcl-scale));
           "
         >
-          <div class="flex-block">start</div>
-          <div class="flex-block" style="font-size: calc(24px * var(--vcl-scale))">start</div>
+          <div class="flex-block flex-block--text">start</div>
+          <div class="flex-block flex-block--text" style="font-size: calc(24px * var(--vcl-scale))">start</div>
         </Flex>
         <Flex
           align="end"
@@ -148,8 +148,8 @@ import Button from '@/components/basic/Button.vue'
             margin-bottom: calc(8px * var(--vcl-scale));
           "
         >
-          <div class="flex-block">end</div>
-          <div class="flex-block" style="font-size: calc(24px * var(--vcl-scale))">end</div>
+          <div class="flex-block flex-block--text">end</div>
+          <div class="flex-block flex-block--text" style="font-size: calc(24px * var(--vcl-scale))">end</div>
         </Flex>
         <Flex
           align="baseline"
@@ -159,8 +159,8 @@ import Button from '@/components/basic/Button.vue'
             border-radius: calc(6px * var(--vcl-scale));
           "
         >
-          <div class="flex-block">baseline</div>
-          <div class="flex-block" style="font-size: calc(24px * var(--vcl-scale))">baseline</div>
+          <div class="flex-block flex-block--text">baseline</div>
+          <div class="flex-block flex-block--text" style="font-size: calc(24px * var(--vcl-scale))">baseline</div>
         </Flex>
       </Card>
 
@@ -276,5 +276,13 @@ code {
   font-size: calc(14px * var(--vcl-scale));
   font-weight: 600;
   flex-shrink: 0;
+}
+/* 文字块（对齐演示）：固定 36px 方块装不下 'baseline' 这类词，
+   窄屏下会逐字折行成竖条。文字块改为「宽度随内容 + 不换行」，方块演示不受影响。 */
+.flex-block--text {
+  width: auto;
+  min-width: calc(36px * var(--vcl-scale));
+  padding: 0 calc(8px * var(--vcl-scale));
+  white-space: nowrap;
 }
 </style>

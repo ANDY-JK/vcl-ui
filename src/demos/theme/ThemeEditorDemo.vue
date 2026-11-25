@@ -262,6 +262,8 @@ watch(overrides, persist, { deep: true })
   align-items: center;
   justify-content: space-between;
   gap: var(--vcl-space-3);
+  /* 窄屏换行：横向 flex 行不换行时，文字项会被压到 min-content（中文 1 字宽 → 竖排） */
+  flex-wrap: wrap;
 }
 .te-hint {
   font-size: calc(13px * var(--vcl-scale));
@@ -279,6 +281,8 @@ watch(overrides, persist, { deep: true })
   font-size: calc(13px * var(--vcl-scale));
   padding-bottom: calc(4px * var(--vcl-scale));
   border-bottom: 1px solid var(--vcl-color-border-light);
+  /* 窄屏换行：横向 flex 行不换行时，文字项会被压到 min-content（中文 1 字宽 → 竖排） */
+  flex-wrap: wrap;
 }
 .te-readonly {
   font-size: calc(11px * var(--vcl-scale));
@@ -320,6 +324,8 @@ watch(overrides, persist, { deep: true })
   display: flex;
   gap: var(--vcl-space-2);
   align-items: center;
+  /* 窄屏换行：横向 flex 行不换行时，文字项会被压到 min-content（中文 1 字宽 → 竖排） */
+  flex-wrap: wrap;
 }
 .te-color {
   width: calc(30px * var(--vcl-scale));
@@ -391,6 +397,8 @@ watch(overrides, persist, { deep: true })
   font-size: calc(12px * var(--vcl-scale));
   color: var(--vcl-color-text-secondary);
   margin-bottom: calc(4px * var(--vcl-scale));
+  /* 窄屏换行：横向 flex 行不换行时，文字项会被压到 min-content（中文 1 字宽 → 竖排） */
+  flex-wrap: wrap;
 }
 .te-cfg,
 .te-css {

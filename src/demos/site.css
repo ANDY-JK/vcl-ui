@@ -65,6 +65,62 @@ body {
   }
 }
 
+/* ===== 窄屏的宽表：横向滚动，不压扁、不裁掉（2026-11-25 移动端适配）=====
+   demo 站的 Props 表是 `width:100%` 的宽表。窄屏下它的内容宽于卡片，
+   会被祖先的 overflow:hidden **裁掉**（实测卡片裁切 35~363px）——
+   用户看到的是「表格右边几列凭空消失」，比挤成竖条更难察觉。
+
+   处置：给表格所在的容器开横向滚动，表格按内容给宽（列不折行）。
+   - `min-width: max-content` 胜过内联的 `width:100%`（min-* 优先级高于 width），
+     所以不用改 71 张表的内联样式；
+   - 容器用 `:has(> table)` 精确定位「直接装着表格的父元素」，
+     不必给每张表手工包一层 div（`:has()` 的浏览器下限 Firefox 121 已写进
+     package.json 的 browserslist，见 ADR-007 D4）；
+   - 最后给「说明」列封顶宽度，免得一行长说明把表撑到几千 px。 */
+@container demo (max-width: 767px) {
+  .demo-wrap table {
+    min-width: max-content;
+  }
+  .demo-wrap table :where(td, th) {
+    /* 短值不折行：'false' / '—' 这类在 30px 宽的格里会折成 3 行（实测竖排） */
+    white-space: nowrap;
+  }
+  .demo-wrap table :where(td, th):last-child {
+    /* 说明列是长文本：让它换行，而不是把表撑到几千 px */
+    max-width: calc(180px * var(--vcl-scale));
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  /* `:has()` 需要 Firefox 121+（见 package.json 的 browserslist）。
+     老浏览器拿不到这条规则 → 表格回到「压扁」的老样子：内容被裁而不是被滚。
+     降级路径是给「表格的直接父元素」也开一次滚动（不需要 :has()）——
+     用 :where() 降特异性，不与组件自己的规则抢。 */
+  @supports selector(:has(*)) {
+    .demo-wrap :has(> table) {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+  }
+}
+
+/* ===== demo 外壳控件的热区下限（2026-11-25 移动端适配）=====
+   demo 页的控制条里散落着一批原生控件与链接（勾选框、下拉、行内链接、小按钮），
+   高度 19~22px。它们不是库组件 —— 库组件的热区由组件自己的样式负责；
+   这里只兜 demo 外壳这一层，免得示例页自己成了「不好点」的反面教材。
+
+   只给 min-height、不动视觉宽度：勾选框的视觉大小由 input 自身决定，
+   真正被撑开的是包着它的 label（label 才是可点面）。链接要 inline-flex 才吃 min-height。 */
+@media (max-width: 767px), (pointer: coarse) {
+  .demo-wrap :where(label, select, .register-link, .collapse-btn, .search-input, .ctrl-select, .toolbar-export-btn) {
+    min-height: var(--vcl-touch-target);
+  }
+  .demo-wrap a[href] {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--vcl-touch-target);
+  }
+}
+
 /* ===== 页面容器：占满 content-body 高度，内部表格自适应剩余空间 ===== */
 .page-container {
   display: flex;

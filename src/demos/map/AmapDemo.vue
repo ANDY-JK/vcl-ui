@@ -579,6 +579,8 @@ function onImgFail(e: Event) {
   left: calc(8px * var(--vcl-scale));
   bottom: calc(8px * var(--vcl-scale));
   width: calc(340px * var(--vcl-scale));
+  /* 浮在地图上的面板：宽度不能超过视口（左右各留 8px），否则窄屏右侧被裁掉 */
+  max-width: calc(100vw - calc(16px * var(--vcl-scale)));
   background: var(--vcl-color-surface);
   backdrop-filter: blur(10px);
   border-radius: calc(10px * var(--vcl-scale));
@@ -602,6 +604,8 @@ function onImgFail(e: Event) {
   justify-content: space-between;
   align-items: center;
   flex-shrink: 0;
+  /* 窄屏换行：横向 flex 行不换行时，文字项会被压到 min-content（中文 1 字宽 → 竖排） */
+  flex-wrap: wrap;
 }
 .panel-gps {
   font-size: calc(11px * var(--vcl-scale));
@@ -619,6 +623,8 @@ function onImgFail(e: Event) {
   cursor: pointer;
   border-bottom: 1px solid var(--vcl-color-border-light);
   transition: background 0.12s;
+  /* 窄屏换行：横向 flex 行不换行时，文字项会被压到 min-content（中文 1 字宽 → 竖排） */
+  flex-wrap: wrap;
 }
 .poi-card:last-child {
   border-bottom: none;
@@ -685,6 +691,8 @@ function onImgFail(e: Event) {
   align-items: center;
   gap: calc(6px * var(--vcl-scale));
   margin-top: calc(4px * var(--vcl-scale));
+  /* 窄屏换行：横向 flex 行不换行时，文字项会被压到 min-content（中文 1 字宽 → 竖排） */
+  flex-wrap: wrap;
 }
 .poi-card-type {
   font-size: calc(10px * var(--vcl-scale));
@@ -732,6 +740,8 @@ function onImgFail(e: Event) {
   align-items: center;
   gap: calc(12px * var(--vcl-scale));
   margin-bottom: calc(8px * var(--vcl-scale));
+  /* 窄屏换行：横向 flex 行不换行时，文字项会被压到 min-content（中文 1 字宽 → 竖排） */
+  flex-wrap: wrap;
 }
 .poi-detail-dist {
   font-size: calc(14px * var(--vcl-scale));
@@ -842,6 +852,7 @@ function onImgFail(e: Event) {
 @container demo (max-width: 767px) {
   .map-panel {
     width: calc(280px * var(--vcl-scale));
+    max-width: calc(100vw - calc(16px * var(--vcl-scale)));
   }
 }
 </style>

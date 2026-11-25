@@ -719,6 +719,10 @@ function resetCurrentForm() {
   display: flex;
   align-items: center;
   gap: calc(6px * var(--vcl-scale));
+  /* 窄屏放不下时整组换行，而不是把 .ctrl-label 压成竖条。
+     此前 nowrap + flex-shrink 默认值 → 文字项被压到 min-content
+     （中文 1 个字宽，实测「当前组件」只剩 12px 宽，文字逐字折行）。 */
+  flex-wrap: wrap;
 }
 .ctrl-label {
   display: flex;
@@ -728,12 +732,16 @@ function resetCurrentForm() {
   color: var(--vcl-color-text-secondary);
   cursor: pointer;
   user-select: none;
+  /* 这组的标题，不参与收缩——宁可整组换行也不竖排 */
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .ctrl-label input[type='checkbox'] {
   cursor: pointer;
 }
 .ctrl-btns {
   display: flex;
+  flex-wrap: wrap;
   gap: calc(4px * var(--vcl-scale));
 }
 .ctrl-select {

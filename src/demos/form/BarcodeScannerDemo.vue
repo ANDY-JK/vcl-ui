@@ -1098,6 +1098,8 @@ const { start, stop, videoRef, canvasRef, scanning, error } = useBarcodeScanner(
   padding: 0;
   cursor: pointer;
   font-family: inherit;
+  /* 格式勾选是真实控件：窄屏/触屏下热区撑满底行 44px（桌面视觉不变） */
+  min-height: var(--vcl-touch-target);
 }
 /* 勾选框对齐原型 .bs-check：选中＝白底 + 主色内描边（实心方，不手画对勾笔画） */
 .fmt-check-box {

@@ -479,9 +479,14 @@ const trendData = computed(() => {
   display: flex;
   gap: calc(8px * var(--vcl-scale));
   margin-bottom: calc(12px * var(--vcl-scale));
+  /* 窄屏换行：横向 flex 行不换行时，文字项会被压到 min-content（中文 1 字宽 → 竖排） */
+  flex-wrap: wrap;
 }
 .kpi {
   flex: 1;
+  /* 数字不折行：「108万」在 22px 字号下需要约 55px，
+     窄屏下 flex 项被压到 min-content → 数字逐字折行成竖条 */
+  min-width: max-content;
   padding: calc(12px * var(--vcl-scale)) calc(8px * var(--vcl-scale));
   text-align: center;
   background: var(--vcl-color-bg);
@@ -490,6 +495,7 @@ const trendData = computed(() => {
 }
 .kpi b {
   display: block;
+  white-space: nowrap;
   font-size: calc(22px * var(--vcl-scale));
   font-weight: 700;
   line-height: 1.2;
@@ -503,6 +509,8 @@ const trendData = computed(() => {
   display: flex;
   gap: calc(12px * var(--vcl-scale));
   align-items: flex-start;
+  /* 窄屏换行：横向 flex 行不换行时，文字项会被压到 min-content（中文 1 字宽 → 竖排） */
+  flex-wrap: wrap;
 }
 @container demo (max-width: 1023px) {
   .main-row {
@@ -540,6 +548,8 @@ const trendData = computed(() => {
   display: flex;
   align-items: center;
   gap: calc(8px * var(--vcl-scale));
+  /* 窄屏换行：横向 flex 行不换行时，文字项会被压到 min-content（中文 1 字宽 → 竖排） */
+  flex-wrap: wrap;
 }
 
 .pills {
@@ -558,6 +568,8 @@ const trendData = computed(() => {
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.12s;
+  /* 筛选芯片是真实控件：窄屏/触屏下热区撑到 44px（桌面视觉不变） */
+  min-height: var(--vcl-touch-target);
 }
 .pill:hover {
   border-color: var(--vcl-color-primary-solid);
@@ -587,6 +599,8 @@ const trendData = computed(() => {
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.12s;
+  /* 窄屏/触屏热区 44px（桌面视觉不变） */
+  min-height: var(--vcl-touch-target);
 }
 .tbl-toggle:hover {
   border-color: var(--vcl-color-primary-solid);
@@ -603,6 +617,8 @@ const trendData = computed(() => {
   display: flex;
   gap: calc(12px * var(--vcl-scale));
   align-items: flex-start;
+  /* 窄屏换行：横向 flex 行不换行时，文字项会被压到 min-content（中文 1 字宽 → 竖排） */
+  flex-wrap: wrap;
 }
 @container demo (max-width: 1023px) {
   .split-row {
@@ -652,6 +668,8 @@ const trendData = computed(() => {
   background: var(--vcl-color-bg);
   font-size: calc(10px * var(--vcl-scale));
   cursor: pointer;
+  /* 窄屏/触屏热区 44px（桌面视觉不变） */
+  min-height: var(--vcl-touch-target);
 }
 .gr-toggle.on {
   background: var(--vcl-color-primary-solid);
