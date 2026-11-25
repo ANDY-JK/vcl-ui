@@ -182,6 +182,10 @@ function onPanelMousedown() {
   display: flex;
   align-items: center;
   justify-content: center;
+  /* 窄屏安全边距：弹窗不贴屏幕边，四周留出可抓握的余量。
+     有了这层 padding，.modal-box 的 max-width:100% 才是「视口宽 − 两侧边距」，
+     弹窗不会顶到屏幕边缘。 */
+  padding: var(--vcl-space-4);
   background: rgba(0, 0, 0, 0.5);
 }
 @supports (backdrop-filter: blur(4px)) {
@@ -199,20 +203,27 @@ function onPanelMousedown() {
   border-radius: var(--vcl-radius-lg);
   box-shadow: var(--vcl-shadow-lg);
   width: calc(520px * var(--vcl-scale));
+  /* 窄屏收敛：固定宽度在 375/360px 视口必然溢出（sm/md/lg/xl 更是 420~980px）。
+     max-width 盖过 width —— 面板宽度 = min(设计宽, 视口宽 − overlay 两侧安全边距)。 */
+  max-width: 100%;
   max-height: 85vh;
   max-height: 85dvh;
 }
 .modal-sm {
   width: calc(420px * var(--vcl-scale));
+  max-width: 100%;
 }
 .modal-md {
   width: calc(580px * var(--vcl-scale));
+  max-width: 100%;
 }
 .modal-lg {
   width: calc(760px * var(--vcl-scale));
+  max-width: 100%;
 }
 .modal-xl {
   width: calc(980px * var(--vcl-scale));
+  max-width: 100%;
 }
 
 .modal-header {
@@ -231,6 +242,7 @@ function onPanelMousedown() {
 }
 
 .modal-close {
+  position: relative;
   display: flex;
   padding: var(--vcl-space-1);
   border: none;
@@ -238,6 +250,17 @@ function onPanelMousedown() {
   color: var(--vcl-color-text-muted);
   cursor: pointer;
   border-radius: var(--vcl-radius-sm);
+}
+/* a11y 触控热区：视觉尺寸不变（图标还是那个图标），可点区在触屏上扩到 44px。
+   绝对定位的伪元素不占布局，头部高度不变。 */
+.modal-close::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--vcl-touch-target);
+  height: var(--vcl-touch-target);
+  transform: translate(-50%, -50%);
 }
 @media (hover: hover) {
   .modal-close:hover {
@@ -250,7 +273,10 @@ function onPanelMousedown() {
   min-width: 0;
   max-width: 100%;
   overflow-y: auto;
-  overflow-x: hidden;
+  /* 正文横向溢出不再被静默切掉：宽表格/长代码块改为可横滑，
+     普通长文本由 overflow-wrap 折行（两者并存，先折行后横滑）。 */
+  overflow-x: auto;
+  overflow-wrap: break-word;
   padding: calc(10px * var(--vcl-scale));
 }
 .modal-footer {

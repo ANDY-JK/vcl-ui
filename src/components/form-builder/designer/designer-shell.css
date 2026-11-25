@@ -34,6 +34,8 @@
   right: calc(12px * var(--vcl-scale));
   z-index: 30;
   width: calc(280px * var(--vcl-scale));
+  /* 窄屏收敛：浮层宽度不超过视口，否则右侧被裁掉 */
+  max-width: calc(100vw - calc(24px * var(--vcl-scale)));
   padding: calc(10px * var(--vcl-scale)) 0 calc(8px * var(--vcl-scale));
   background: var(--vcl-color-surface, #fff);
   border: 1px solid var(--vcl-color-border, #e2e8f0);

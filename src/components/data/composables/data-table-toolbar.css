@@ -102,7 +102,12 @@
 .filter-chip-close {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   padding: 0;
+  /* a11y-target：热区固定 24px（WCAG 2.5.8 AA 实际渲染值），不随 --vcl-scale 缩水。
+     关闭钮嵌在筛选 chip 内，44px 会把 chip 撑成大药丸，故取 AA 的 24px。 */
+  min-width: 24px;
+  min-height: 24px;
   color: inherit;
   background: none;
   border: none;
@@ -118,6 +123,8 @@
 
 .toolbar-clear {
   margin-inline-start: auto;
+  /* 触控热区：桌面 32px，窄屏/触屏 44px */
+  min-height: var(--vcl-touch-target);
   padding: var(--vcl-space-1) calc(10px * var(--vcl-scale));
   font-size: var(--vcl-fs-12);
   line-height: var(--vcl-text-label-line);
@@ -148,6 +155,13 @@
   align-items: center;
   gap: var(--vcl-space-2);
   margin-inline-start: auto;
+  /* 窄屏按钮多：允许内部换行。否则按钮被压扁，文字钮（如插槽示例）会折成竖条。 */
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+/* 工具栏里的每个按钮都不许被压扁（压扁 = 文字竖排 + 触控目标缩水） */
+.toolbar-right > * {
+  flex-shrink: 0;
 }
 
 /* 全局搜索 */
@@ -158,6 +172,9 @@
 }
 .global-search-input {
   width: calc(180px * var(--vcl-scale));
+  max-width: 100%;
+  /* 触控热区：桌面 32px，窄屏/触屏 44px */
+  min-height: var(--vcl-touch-target);
   padding: var(--vcl-space-1) calc(8px * var(--vcl-scale));
   font-size: var(--vcl-fs-13);
   border: 1px solid var(--vcl-color-border);
@@ -176,6 +193,10 @@
 .global-search-toggle {
   display: flex;
   align-items: center;
+  justify-content: center;
+  /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px，窄屏/触屏 44px */
+  min-width: var(--vcl-touch-target);
+  min-height: var(--vcl-touch-target);
   padding: var(--vcl-space-1);
   border: none;
   border-radius: var(--vcl-radius-sm);
@@ -201,6 +222,12 @@
   justify-content: center;
   /* 2026-10-01：高度原由内容驱动（纯图标钮 22.4 与带字钮 24 设计值并排不齐），固定 24 等高 */
   height: calc(24px * var(--vcl-scale));
+  /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px，窄屏/触屏 44px。
+     热区是实际渲染值，不与 --vcl-scale 相乘。 */
+  min-width: var(--vcl-touch-target);
+  min-height: var(--vcl-touch-target);
+  /* 文字钮（插槽示例等）不折行：折行会把「插槽示例」压成竖条 */
+  white-space: nowrap;
   padding: var(--vcl-space-1);
   border: none;
   border-radius: var(--vcl-radius-sm);
@@ -228,6 +255,23 @@
   line-height: var(--vcl-text-label-line);
   font-family: inherit;
   font-variant-numeric: tabular-nums;
-  min-width: calc(42px * var(--vcl-scale));
+  /* 宽度下限 = 触控热区与设计宽的较大者（桌面 42，窄屏/触屏 44） */
+  min-width: max(var(--vcl-touch-target), calc(42px * var(--vcl-scale)));
   justify-content: center;
+}
+
+/* ── 宿主投进 toolbar-actions 插槽的内容 ──────────────────────────────
+   插槽内容由宿主渲染，不带本组件的 scoped 属性，普通选择器一概管不到它
+   （数据属性只加在组件自己的模板上），所以下面这两条必须用 :slotted()。
+   目标只补**热区下限**、不改视觉尺寸：宿主写多小就还多小，只是手机上点得准。
+   不写 DOM 包装，插槽结构原样保持（宿主可能按 `.table-toolbar > .my-btn` 择元素）。 */
+:slotted(.toolbar-export-btn),
+:slotted(.toolbar-zoom-btn),
+:slotted(button) {
+  min-height: var(--vcl-touch-target);
+}
+
+:slotted(.toolbar-export-btn),
+:slotted(.toolbar-zoom-btn) {
+  min-width: var(--vcl-touch-target);
 }

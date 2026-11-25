@@ -166,6 +166,9 @@
 }
 .ld-device-btn {
   padding: calc(5px * var(--vcl-scale)) calc(10px * var(--vcl-scale));
+  /* 触控热区下限：高度靠 padding 撑，窄屏下只有 22px → 补 min-height。
+     min-height 优先级高于 height，桌面视觉不变。 */
+  min-height: var(--vcl-touch-target);
   border: none;
   background: var(--vcl-color-bg, #fff);
   color: var(--vcl-color-text-muted, #9ca3af);

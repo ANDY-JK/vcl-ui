@@ -446,6 +446,9 @@
 }
 .dt-col-fixed-group button {
   min-width: calc(26px * var(--vcl-scale));
+  /* 触控热区：面板是 340px 的浮层，一行里挤着勾选框/标题/固定组/列宽/操作钮，
+     宽度撑到 44px 会把标题挤没；这里只把高度做成可点的下限（桌面 32、触屏 44）。 */
+  min-height: var(--vcl-touch-target);
   padding: 0 calc(4px * var(--vcl-scale));
 }
 .dt-col-fixed-group button.active {
@@ -458,8 +461,11 @@
   cursor: not-allowed;
 }
 .dt-col-item input[type='checkbox'] {
+  /* a11y-target：热区固定 24px（WCAG 2.5.8 AA），不随缩放缩水 */
   width: calc(15px * var(--vcl-scale));
   height: calc(15px * var(--vcl-scale));
+  min-width: 24px;
+  min-height: 24px;
   accent-color: var(--vcl-color-primary);
   cursor: pointer;
 }
@@ -480,8 +486,10 @@
   font-variant-numeric: tabular-nums;
 }
 .dt-col-width button {
-  min-width: calc(20px * var(--vcl-scale));
-  height: calc(22px * var(--vcl-scale));
+  /* a11y-target：热区固定 24px（WCAG 2.5.8 AA 实际渲染值），不随 --vcl-scale 缩水。
+     列宽微调钮是 340px 面板行里的次级控件，44px 会挤爆整行，故取 AA 的 24px。 */
+  min-width: 24px;
+  min-height: 24px;
   padding: 0 calc(3px * var(--vcl-scale));
   font-size: var(--vcl-fs-12);
 }
@@ -497,7 +505,8 @@
 }
 .dt-col-ops button {
   min-width: calc(24px * var(--vcl-scale));
-  height: calc(24px * var(--vcl-scale));
+  /* 触控热区：桌面 32px，窄屏/触屏 44px（宽度受面板行宽限制，只做高度下限） */
+  min-height: var(--vcl-touch-target);
   padding: 0 calc(6px * var(--vcl-scale));
   font-size: var(--vcl-fs-12);
   display: inline-flex;

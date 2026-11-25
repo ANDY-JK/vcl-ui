@@ -68,7 +68,10 @@
   top: 50%;
   transform: translateY(-50%);
   z-index: 8;
+  /* touch-exempt: 叠在图片上的小圆箭头（22px），放大视觉会盖住图片主体；
+     可点区由 ::before 扩到 24px（WCAG 2.5.8 下限），不遮内容 */
   width: calc(22px * var(--vcl-scale));
+  /* touch-exempt: 同上 */
   height: calc(22px * var(--vcl-scale));
   border: none;
   border-radius: 50%;
@@ -81,8 +84,24 @@
   opacity: 0;
   transition: opacity 0.15s;
 }
+/* a11y-target：热区固定 24px，不得随 --vcl-scale 缩水（伪元素不占布局） */
+.card-arrow::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+}
 @media (hover: hover) {
   .card-wrap:hover .card-arrow {
+    opacity: 1;
+  }
+}
+/* 触屏没有 hover —— 箭头常驻，否则触屏用户根本看不到翻页入口 */
+@media (pointer: coarse) {
+  .card-arrow {
     opacity: 1;
   }
 }
@@ -239,6 +258,7 @@
   margin-top: var(--vcl-space-1);
 }
 .upload-remove {
+  position: relative;
   display: flex;
   padding: var(--vcl-space-1);
   border: none;
@@ -246,6 +266,16 @@
   color: var(--vcl-color-text-muted);
   cursor: pointer;
   border-radius: 50%;
+}
+/* a11y-target：热区固定 24px，不得随 --vcl-scale 缩水（伪元素不占布局） */
+.upload-remove::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
 }
 @media (hover: hover) {
   .upload-remove:hover {

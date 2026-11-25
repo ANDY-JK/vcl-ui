@@ -1,5 +1,8 @@
 .picker-panel {
   width: calc(380px * var(--vcl-scale));
+  /* 窄屏视口约束：面板 Teleport 到 body，380px 在 320/360px 屏上装不下，
+     打开时整块溢出视口（页面被撑出横向滚动） */
+  max-width: calc(100vw - 2 * var(--vcl-space-4));
   max-height: calc(520px * var(--vcl-scale));
   background: var(--vcl-color-surface);
   border: 1px solid var(--vcl-color-border);
@@ -78,11 +81,14 @@
   color: var(--vcl-color-text-secondary);
 }
 .transparent-btn {
-  /* flex 居中：22px 定高 + 常规流排版时内容盒被压偏，文本视觉沉底 */
+  /* 垂直光学居中：22px 定高 + 常规流排版时内容盒被压偏，文本视觉沉底 */
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  position: relative;
   padding: 0 var(--vcl-space-2);
+  /* touch-exempt: 色板行里的小胶囊（22px 高），放大视觉会撑破色板行；
+     可点区改由 ::before 扩到 24px（WCAG 2.5.8 下限） */
   height: calc(22px * var(--vcl-scale));
   border: 1px solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-sm);
@@ -91,6 +97,16 @@
   color: var(--vcl-color-text-muted);
   cursor: pointer;
   transition: all var(--vcl-transition-fast);
+}
+/* a11y-target：热区固定 24px，不得随 --vcl-scale 缩水（伪元素不占布局） */
+.transparent-btn::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
 }
 /* 垂直光学对齐：不写死补偿值，引 --vcl-ink-dy（inkCenter.ts 运行期量字体墨迹算出，
    标准字体≈0、异常字体自适应）；未接入回落 0 = 纯 flex 居中基线 */
@@ -170,7 +186,8 @@
 }
 .panel-preview .confirm-btn {
   padding: var(--vcl-space-1) var(--vcl-space-3);
-  height: calc(28px * var(--vcl-scale));
+  /* 触控热区下限：预览行高 40px，按钮提到 44px 不会撑破行高 */
+  min-height: var(--vcl-touch-target);
   border: none;
   border-radius: var(--vcl-radius-sm);
   background: var(--vcl-color-primary);

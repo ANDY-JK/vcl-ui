@@ -18,6 +18,21 @@
   scrollbar-width: none;
   box-sizing: border-box;
   vertical-align: middle;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 溢出渐隐（状态由脚本量出，见 utils/useOverflowHint.ts） */
+.seg.ov-start {
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%);
+}
+.seg.ov-end {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 100%);
+}
+.seg.ov-mid {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
 }
 
 /* 溢出滚动但不显示滚动条：分段控制器的滚动条比选项本身还显眼，且只在极窄容器出现 */
@@ -44,6 +59,7 @@
   flex-shrink: 0;
   /* 与控件档同高：md 走控件高度的 76%（32/42），比输入框矮一档，内嵌工具条不抢版面 */
   height: calc(32px * var(--vcl-scale));
+  min-height: var(--vcl-touch-target);
   min-width: calc(48px * var(--vcl-scale));
   padding: 0 calc(10px * var(--vcl-scale));
   border: none;
@@ -64,12 +80,23 @@
 }
 
 .seg-sm .seg-btn {
+  /* touch-exempt: sm 档刻意只有 26px 高（工具条内嵌的紧凑档），
+     桌面端不放大以免 sm 与 md 同高；触屏设备由下面的 pointer:coarse 规则提到 44px。 */
   height: calc(26px * var(--vcl-scale));
+  /* touch-exempt: 同上 —— sm 档视觉宽度 40px，触屏另提到 44px */
   min-width: calc(40px * var(--vcl-scale));
   padding: 0 calc(8px * var(--vcl-scale));
   font-size: var(--vcl-text-label-size);
   line-height: var(--vcl-text-label-line);
   letter-spacing: var(--vcl-text-label-tracking);
+}
+
+/* 触屏：sm 档也提到触控热区下限（视觉尺寸跟着放大，sm/md 在触屏上拉平是合理的） */
+@media (pointer: coarse) {
+  .seg-sm .seg-btn {
+    min-height: var(--vcl-touch-target);
+    min-width: var(--vcl-touch-target);
+  }
 }
 
 @media (hover: hover) {

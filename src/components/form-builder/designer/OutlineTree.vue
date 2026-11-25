@@ -332,6 +332,9 @@ function hasMatchInChildren(children: DesignerNode[], q: string): boolean {
   justify-content: center;
   width: calc(16px * var(--vcl-scale));
   height: calc(16px * var(--vcl-scale));
+  /* 箭头视觉只有 16px，但它是可点的：热区撑到 44px，视觉不变 */
+  min-width: var(--vcl-touch-target);
+  min-height: var(--vcl-touch-target);
   cursor: pointer;
   flex-shrink: 0;
   border-radius: calc(3px * var(--vcl-scale));

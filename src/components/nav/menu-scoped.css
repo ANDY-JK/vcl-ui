@@ -133,6 +133,15 @@
   display: flex;
   align-items: center;
   gap: var(--vcl-space-1);
+  /* 窄屏横向菜单放不下时换行，而不是撑破容器。
+     这里刻意**不**用 overflow-x:auto —— 子菜单浮层（.menu-submenu--overlay）
+     是绝对定位在 .menu-item-wrap 内的，一旦本层成了滚动容器，浮层会被
+     滚动容器的裁剪框切掉（浮层在滚动内容里，滚到哪算哪）。换行没有这个问题。 */
+  flex-wrap: wrap;
+}
+/* 单项自身比容器还宽时（长标签）靠省略号收尾，不顶破容器 */
+.menu--horizontal > .menu-item-wrap {
+  min-width: 0;
 }
 .menu--horizontal > .menu-item-wrap > .menu-item {
   padding: var(--vcl-space-2) var(--vcl-space-3);

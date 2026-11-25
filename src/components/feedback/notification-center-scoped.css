@@ -16,6 +16,9 @@
   justify-content: center;
   width: calc(32px * var(--vcl-scale));
   height: calc(32px * var(--vcl-scale));
+  /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px，窄屏/触屏 44px */
+  min-width: var(--vcl-touch-target);
+  min-height: var(--vcl-touch-target);
   padding: 0;
   border: none;
   border-radius: var(--vcl-radius-md);
@@ -76,8 +79,10 @@
 .nc-panel {
   display: flex;
   flex-direction: column;
-  min-width: calc(300px * var(--vcl-scale));
+  /* 窄屏不越界：面板宽度封顶视口，min-width 同步收敛（否则窄屏被撑破视口） */
+  min-width: min(calc(300px * var(--vcl-scale)), 100%);
   width: calc(340px * var(--vcl-scale));
+  max-width: 100%;
   background: var(--vcl-color-surface);
   border: 1px solid var(--vcl-color-border-light);
   border-radius: var(--vcl-radius-lg);
@@ -152,6 +157,9 @@
   justify-content: center;
   width: calc(24px * var(--vcl-scale));
   height: calc(24px * var(--vcl-scale));
+  /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px，窄屏/触屏 44px */
+  min-width: var(--vcl-touch-target);
+  min-height: var(--vcl-touch-target);
   padding: 0;
   border: none;
   border-radius: var(--vcl-radius-sm);

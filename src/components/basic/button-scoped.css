@@ -3,6 +3,9 @@
   align-items: center;
   justify-content: center;
   gap: var(--vcl-space-2);
+  /* 触控热区下限：文字钮（如「确定」）宽度随内容走，这里给宽度也兜一个下限
+     （桌面 32px = 现状多数按钮的宽度，窄屏/触屏 44px） */
+  min-width: var(--vcl-touch-target);
   border: 1.5px solid transparent;
   border-radius: var(--vcl-radius-md);
   font-weight: 500;
@@ -20,6 +23,9 @@
 /* 尺寸 — 弹性高度，移动端不小于 44px 触控标准 */
 .btn-sm {
   height: calc(32px * var(--vcl-scale));
+  /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px = 现状，窄屏/触屏 44px。
+     热区尺寸是实际渲染值，不与 --vcl-scale 相乘。 */
+  min-height: var(--vcl-touch-target);
   padding: 0 calc(12px * var(--vcl-scale));
   /* 2026-10-01：原 15px 与 btn-md 的 ctrl-font-size(14) 倒挂（小按钮字比中按钮大），
      档位递减正序 sm13 < md14 < lg15 */
@@ -28,12 +34,16 @@
 }
 .btn-md {
   height: var(--vcl-ctrl-height, calc(42px * var(--vcl-scale)));
+  /* 触控热区：桌面 32px（现状 42px 不变），窄屏/触屏 44px */
+  min-height: var(--vcl-touch-target);
   padding: 0 var(--vcl-ctrl-padding-x, calc(14px * var(--vcl-scale)));
   font-size: var(--vcl-ctrl-font-size, calc(14px * var(--vcl-scale)));
   border-radius: var(--vcl-ctrl-radius, var(--vcl-radius-md));
 }
 .btn-lg {
   height: calc(var(--vcl-ctrl-height, calc(42px * var(--vcl-scale))) + 6px * var(--vcl-scale));
+  /* 触控热区：桌面 32px（现状 48px 不变），窄屏/触屏 44px */
+  min-height: var(--vcl-touch-target);
   padding: 0 calc(var(--vcl-ctrl-padding-x, calc(14px * var(--vcl-scale))) + 4px * var(--vcl-scale));
   font-size: calc(var(--vcl-ctrl-font-size, calc(14px * var(--vcl-scale))) + 1px);
 }

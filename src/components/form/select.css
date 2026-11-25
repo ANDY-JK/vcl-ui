@@ -2,7 +2,11 @@
   /* 面板 Teleport 到 body 后是 z-auto —— 后续卡片内任何正层级元素都会盖住选项，
      必须显式挂全库下拉层令牌 */
   z-index: var(--vcl-z-dropdown, 2000);
-  min-width: calc(220px * var(--vcl-scale));
+  /* 窄屏视口约束：面板 Teleport 到 body，宽度不再受触发器所在容器约束。
+     原来只有 min-width:220px 没有上限 —— 在 320/360px 屏上，
+     贴着右边缘打开时面板会整体溢出视口（页面被撑出横向滚动）。 */
+  min-width: min(calc(220px * var(--vcl-scale)), calc(100vw - 2 * var(--vcl-space-4)));
+  max-width: calc(100vw - 2 * var(--vcl-space-4));
   max-height: calc(280px * var(--vcl-scale));
   background: var(--vcl-color-surface);
   border: 1px solid var(--vcl-color-border);

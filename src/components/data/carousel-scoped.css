@@ -49,6 +49,10 @@
   justify-content: center;
   width: calc(28px * var(--vcl-scale));
   height: calc(28px * var(--vcl-scale));
+  /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px，窄屏/触屏 44px。
+     箭头字形（‹ ›）尺寸不变，只把可点面撑大。 */
+  min-width: var(--vcl-touch-target);
+  min-height: var(--vcl-touch-target);
   padding: 0;
   border: 1px solid var(--vcl-color-border-light);
   border-radius: var(--vcl-radius-md);
@@ -103,23 +107,37 @@
   bottom: calc(8px * var(--vcl-scale));
   display: inline-flex;
   align-items: center;
-  gap: calc(4px * var(--vcl-scale));
+  /* 圆点热区撑到 24px 后，视觉小点之间由透明热区留白，gap 归零 */
+  gap: 0;
 }
 
 .carousel-dot {
-  width: calc(6px * var(--vcl-scale));
-  height: calc(6px * var(--vcl-scale));
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 0;
   border: none;
+  background: none;
+  cursor: pointer;
+  /* a11y-target：热区固定 24px（WCAG 2.5.8 AA 实际渲染值），不随 --vcl-scale 缩水。
+     视觉小点仍是 6px（见 ::before），热区透明 —— 观感不变，点得准。 */
+  min-width: 24px;
+  min-height: 24px;
+}
+/* 视觉圆点：按钮本体透明，小点交给 ::before 画 */
+.carousel-dot::before {
+  content: '';
+  width: calc(6px * var(--vcl-scale));
+  height: calc(6px * var(--vcl-scale));
   border-radius: 50%;
   background: var(--vcl-color-border);
-  cursor: pointer;
   transition:
     background var(--vcl-transition-fast),
     transform var(--vcl-transition-fast);
 }
 
-.carousel-dot.is-active {
+.carousel-dot.is-active::before {
   background: var(--vcl-color-primary);
   transform: scale(1.25);
 }

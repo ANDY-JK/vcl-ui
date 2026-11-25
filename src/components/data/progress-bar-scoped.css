@@ -73,6 +73,9 @@
   width: calc(42px * var(--vcl-scale));
   flex-shrink: 0;
   height: calc(26px * var(--vcl-scale));
+  /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px，窄屏/触屏 44px */
+  min-width: var(--vcl-touch-target);
+  min-height: var(--vcl-touch-target);
   padding: 0 var(--vcl-space-1);
   border: 1.5px solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-sm);

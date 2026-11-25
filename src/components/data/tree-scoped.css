@@ -50,6 +50,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  /* a11y-target：箭头是**指示件**（真正可点的是整行 tree-node 按钮），
+     刻意固定 24px，不随 --vcl-scale 缩水；撑到 44px 会把树形缩进撑爆。 */
   width: calc(24px * var(--vcl-scale));
   height: calc(24px * var(--vcl-scale));
   color: var(--vcl-color-text-muted);

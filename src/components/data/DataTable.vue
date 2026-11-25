@@ -63,7 +63,7 @@ import {
   calcTableTotalPages,
 } from './composables/utils'
 import { useTableScreenshot, buildTsv } from './composables/useTableScreenshot'
-import { useTableTooltip } from './composables/useTableTooltip'
+import { useTableTooltip, isCoarsePointer } from './composables/useTableTooltip'
 import { useTableCellMenus } from './composables/useTableCellMenus'
 import { useDebounceFn } from '@/components/_internal/useDebounce'
 
@@ -325,6 +325,19 @@ function onCellMouseLeave() {
   hideTooltip()
   hideNoteTooltip()
   hideOriginalTooltip()
+}
+
+/**
+ * 触屏点按单元格：触屏没有 hover，被 ellipsis 截断的长文本永远看不到全文。
+ * 这里给触屏一条「点一下看全文」的路径（同一格再点一次收起，点别处收起）。
+ * 桌面（pointer: fine）直接返回，hover 行为完全不变。
+ */
+function onCellTouchTap(e: MouseEvent, row: TableRow, colKey: string) {
+  if (!isCoarsePointer()) return
+  const td = (e.target as HTMLElement | null)?.closest('td') as HTMLElement | null
+  if (!td) return
+  const rowMeta = rowMetaMap.value.get(row)
+  toggleTooltipFor(td, rowMeta?.texts[colKey] ?? '')
 }
 
 /** 图片加载失败 */
@@ -1387,9 +1400,10 @@ onUnmounted(() => {
 })
 
 // ==================== 截断气泡 ====================
-const { _tooltipText, _tooltipVisible, _tooltipStyle, showTooltip, hideTooltip, onTooltipKeydown } = useTableTooltip({
-  truncateMode: toRef(props, 'truncateMode'),
-})
+const { _tooltipText, _tooltipVisible, _tooltipStyle, showTooltip, toggleTooltipFor, hideTooltip, onTooltipKeydown } =
+  useTableTooltip({
+    truncateMode: toRef(props, 'truncateMode'),
+  })
 
 // ==================== 截断单元格弹窗 — 长文本点击展开完整版 ====================
 const _cellDetailModal = ref<{ visible: boolean; title: string; content: string }>({
@@ -1833,6 +1847,7 @@ provideDataTableContext({
                   @mouseenter="onCellMouseEnter($event, row, col.key)"
                   @mouseleave="onCellMouseLeave"
                   @click.stop="onCellClick(row, col, $event)"
+                  @click="onCellTouchTap($event, row, col.key)"
                   @dblclick.stop="onCellDblClick(row, col, $event)"
                   @paste="(e) => onCellPaste(e, rowMetaMap.get(row)?.key ?? '', col.key, col.accept || 'all')"
                   @drop="(e) => onImageDrop(e, rowMetaMap.get(row)?.key ?? '', col.key)"

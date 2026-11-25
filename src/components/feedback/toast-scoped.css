@@ -24,6 +24,11 @@
 }
 .toast-inline-close {
   display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px，窄屏/触屏 44px */
+  min-width: var(--vcl-touch-target);
+  min-height: var(--vcl-touch-target);
   padding: var(--vcl-space-1);
   border: none;
   background: transparent;

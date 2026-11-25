@@ -22,6 +22,9 @@
   margin-inline-end: var(--nav-mr);
   /* 上下 padding 提供呼吸感 */
   padding: var(--vcl-space-2) var(--vcl-space-3);
+  /* 触控热区（WCAG 2.5.8 / Apple HIG）：导航项是侧栏里最高频的点击目标，
+     桌面 32px（现状 L1 39 / L2 34，均 ≥32 不变），窄屏/触屏 44px。 */
+  min-height: var(--vcl-touch-target);
   /* 公式驱动：字号/透明度由 JS 计算 */
   font-size: var(--nav-font-size);
   opacity: var(--nav-opacity);

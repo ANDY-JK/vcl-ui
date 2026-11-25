@@ -207,6 +207,8 @@
   white-space: nowrap;
   border: 0;
 }
+/* touch-exempt: 纯视觉方框 —— 可点的是包住它与文案的 <label class="remember-me">，
+   原生 input 是 sr-only（.remember-checkbox），实际热区是整个 label。 */
 .checkbox-icon {
   width: calc(16px * var(--vcl-scale));
   height: calc(16px * var(--vcl-scale));

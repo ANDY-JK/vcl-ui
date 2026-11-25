@@ -7,6 +7,7 @@ import { useRovingTabindex } from '@/components/_internal/useRovingTabindex'
 import { useIdSafe } from '@/components/_internal/useIdCompat'
 import type { TabItem } from './types'
 import { registerTabsHost, unregisterTabsHost, tabIdOf, type TabsContext } from './tabs-context'
+import { useOverflowHint } from '@/components/_internal/useOverflowHint'
 
 export type { TabItem }
 
@@ -34,6 +35,11 @@ const emit = defineEmits<{
 }>()
 
 const tablistRef = ref<HTMLElement | null>(null)
+
+/* 横向溢出提示：页签多到装不下时容器可横滑，溢出状态折成一个类名挂上去，
+   CSS 据此在两端画渐隐（见 tabs-scoped.css 的 .tabs.ov-* 规则）。
+   纯 CSS 判不了「到底溢没溢出」，所以这里量一次 scrollWidth/clientWidth。 */
+const { hint: overflowHint } = useOverflowHint(tablistRef)
 
 // TabPanel 关联：TabPanel 与 Tabs 是兄弟节点（provide/inject 不可达），
 // context 登记到「共同父组件 uid」，TabPanel 沿 parent 链查找命中
@@ -91,7 +97,13 @@ const roving = useRovingTabindex({
 </script>
 
 <template>
-  <div ref="tablistRef" class="tabs" :class="[`tabs-${variant}`]" role="tablist" @keydown="onKeydown">
+  <div
+    ref="tablistRef"
+    class="tabs"
+    :class="[`tabs-${variant}`, `ov-${overflowHint}`]"
+    role="tablist"
+    @keydown="onKeydown"
+  >
     <button
       v-for="item in items"
       :id="tabIdOf(tabId, String(item.value ?? item.label))"

@@ -69,7 +69,11 @@
 /* 开关 */
 .item-toggle {
   display: flex;
+  align-items: center;
   flex-shrink: 0;
+  /* 触控热区：开关本体是 46×26 的药丸（视觉件），真正可点的是这层 label，
+     这里给它 44px 的下限（桌面 32px），药丸垂直居中。 */
+  min-height: var(--vcl-touch-target);
 }
 /* 视觉隐藏但保留可聚焦（display:none 会退出 Tab 序，键盘用户无法切换开关） */
 .toggle-input {
@@ -89,6 +93,8 @@
   outline-offset: 2px;
 }
 .toggle-switch {
+  /* a11y-target：药丸是**视觉件**（46×26），热区在外层 label.item-toggle（44px 高），
+     这里刻意固定 26px，不随 --vcl-scale 缩水。 */
   width: calc(46px * var(--vcl-scale));
   height: calc(26px * var(--vcl-scale));
   background: var(--vcl-color-border);
@@ -123,6 +129,8 @@
 /* 操作按钮 */
 .item-action-btn {
   flex-shrink: 0;
+  /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px，窄屏/触屏 44px */
+  min-height: var(--vcl-touch-target);
   padding: var(--vcl-space-1) calc(14px * var(--vcl-scale));
   font-size: calc(15px * var(--vcl-scale));
   border: 1px solid var(--vcl-color-primary-solid);

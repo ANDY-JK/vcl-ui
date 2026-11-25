@@ -41,6 +41,13 @@
   transition: border-color var(--vcl-transition-fast);
   cursor: pointer;
 }
+/* 触屏：控件整体提到触控热区下限（视觉高度跟着变，属于「纯文字/输入型控件」，
+   放大是合理的；桌面端维持 --vcl-ctrl-height 不变） */
+@media (pointer: coarse) {
+  .trigger-wrapper {
+    min-height: var(--vcl-touch-target);
+  }
+}
 .trigger-wrapper.open {
   border-color: var(--vcl-color-primary);
   box-shadow: 0 0 0 3px var(--vcl-color-primary-light);
@@ -81,7 +88,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative;
+  /* touch-exempt: 视觉是 14px 的小叉，嵌在 28px 高的 tag 里 —— 放大视觉会撑破 tag；
+     可点区改由下面的 ::before 伪元素扩到 24px（WCAG 2.5.8 下限） */
   width: calc(14px * var(--vcl-scale));
+  /* touch-exempt: 同上 */
   height: calc(14px * var(--vcl-scale));
   padding: 0;
   border: none;
@@ -91,6 +102,16 @@
   cursor: pointer;
   opacity: 0.6;
   transition: opacity var(--vcl-transition-fast);
+}
+/* a11y-target：热区固定 24px，不得随 --vcl-scale 缩水（伪元素不占布局） */
+.tag-close::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
 }
 @media (hover: hover) {
   .tag-close:hover {
@@ -143,6 +164,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative;
   width: calc(18px * var(--vcl-scale));
   height: calc(18px * var(--vcl-scale));
   padding: 0;
@@ -159,6 +181,16 @@
     opacity var(--vcl-transition-fast),
     background var(--vcl-transition-fast);
 }
+/* a11y-target：清除钮视觉 18px，可点区扩到 24px（伪元素不占布局） */
+.select-clear::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+}
 @media (hover: hover) {
   .select-clear:hover {
     opacity: 1;
@@ -169,10 +201,17 @@
   margin-inline-end: var(--vcl-space-1);
 }
 
-.dropdown-panel:has(> .dp-header),
-.dropdown-panel:has(> .tp-columns) {
-  width: calc(300px * var(--vcl-scale));
-  max-height: none;
-  padding: var(--vcl-space-3);
-  box-sizing: border-box;
+/* 日期/时间面板：固有宽度 300px，不随触发器拉伸。
+   :has() 只在支持它的浏览器里生效（Firefox 121+），旧浏览器回落到基础面板宽度
+   （min-width 220px）—— 少一档宽度自适应，但不会整条规则失效。 */
+@supports selector(:has(*)) {
+  .dropdown-panel:has(> .dp-header),
+  .dropdown-panel:has(> .tp-columns) {
+    width: calc(300px * var(--vcl-scale));
+    /* 窄屏视口约束：300px 在 320px 屏上装不下 */
+    max-width: calc(100vw - 2 * var(--vcl-space-4));
+    max-height: none;
+    padding: var(--vcl-space-3);
+    box-sizing: border-box;
+  }
 }

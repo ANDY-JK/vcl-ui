@@ -56,9 +56,9 @@
   .sidebar.open {
     transform: translateX(0);
   }
-  .sidebar.collapsed {
-    width: min(260px * var(--vcl-scale), 85vw);
-  }
+  /* .sidebar.collapsed 的移动端覆写在下面单独一段 —— 它必须排在
+     `.sidebar.collapsed` 基础规则**之后**，否则被基础规则的 72px 盖掉
+     （同特异性、后者胜），窄屏一折叠侧栏就变成 72px 的残条。 */
 }
 
 .vcl-sidebar-header {
@@ -74,6 +74,14 @@
 .sidebar.collapsed {
   width: calc(72px * var(--vcl-scale));
   min-width: calc(72px * var(--vcl-scale));
+}
+/* 移动端抽屉没有「折叠成图标条」这一档：抽屉要么关着，要么就是完整宽度。
+   必须写在这里（基础 .sidebar.collapsed 之后），否则被上面的 72px 盖掉。 */
+@container layout (max-width: 767px) {
+  .sidebar.collapsed {
+    width: min(260px * var(--vcl-scale), 85vw);
+    min-width: min(260px * var(--vcl-scale), 85vw);
+  }
 }
 .sidebar.collapsed .vcl-sidebar-header {
   flex-direction: column;
@@ -113,6 +121,9 @@
   justify-content: center;
   width: calc(26px * var(--vcl-scale));
   height: calc(26px * var(--vcl-scale));
+  /* 触控热区：桌面 32px，窄屏/触屏 44px */
+  min-width: var(--vcl-touch-target);
+  min-height: var(--vcl-touch-target);
   margin-inline-start: auto;
   padding: 0;
   border: none;
@@ -180,6 +191,10 @@
   justify-content: center;
   width: calc(28px * var(--vcl-scale));
   height: calc(28px * var(--vcl-scale));
+  /* 触控热区（WCAG 2.5.8 / Apple HIG）：热区尺寸是**实际渲染值**，不与 --vcl-scale 相乘。
+     桌面 32px（汉堡钮 28→32，微小变化），窄屏/触屏 44px。 */
+  min-width: var(--vcl-touch-target);
+  min-height: var(--vcl-touch-target);
   margin-inline-end: var(--vcl-space-1);
   border: none;
   border-radius: var(--vcl-radius-sm);
@@ -276,6 +291,9 @@
   justify-content: center;
   width: calc(32px * var(--vcl-scale));
   height: calc(32px * var(--vcl-scale));
+  /* 触控热区：桌面 32px = 现状（视觉零变化），窄屏/触屏 44px */
+  min-width: var(--vcl-touch-target);
+  min-height: var(--vcl-touch-target);
   padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.08); /* 微弱亮边，框出按钮区域 */
   border-radius: var(--vcl-radius-sm);
@@ -346,6 +364,8 @@
   display: flex;
   align-items: center;
   height: calc(32px * var(--vcl-scale));
+  /* 触控热区：桌面 32px = 现状，窄屏/触屏 44px（宽度随文字，不撑） */
+  min-height: var(--vcl-touch-target);
   padding: 0 var(--vcl-space-3);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--vcl-radius-sm);
@@ -408,6 +428,8 @@
   gap: var(--vcl-space-2);
   flex-wrap: nowrap; /* 绝不换行 —— 图标和文字始终同排 */
   height: calc(32px * var(--vcl-scale));
+  /* 触控热区：桌面 32px = 现状，窄屏/触屏 44px */
+  min-height: var(--vcl-touch-target);
   padding: 0 var(--vcl-space-3) 0 var(--vcl-space-2);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--vcl-radius-sm);
@@ -518,6 +540,9 @@
   justify-content: center;
   width: calc(30px * var(--vcl-scale));
   height: calc(30px * var(--vcl-scale));
+  /* 触控热区：桌面 32px，窄屏/触屏 44px */
+  min-width: var(--vcl-touch-target);
+  min-height: var(--vcl-touch-target);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: var(--vcl-radius-md);
   background: rgba(255, 255, 255, 0.03);
@@ -565,6 +590,8 @@
   align-items: center;
   gap: var(--vcl-space-2);
   padding: calc(7px * var(--vcl-scale)) var(--vcl-space-4);
+  /* 触控热区：桌面 32px（现状 36px 不变），窄屏/触屏 44px */
+  min-height: var(--vcl-touch-target);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: var(--vcl-radius-md);
   background: rgba(255, 255, 255, 0.03);
@@ -594,6 +621,8 @@
   font-weight: 500;
   letter-spacing: 0.2px;
   max-width: calc(160px * var(--vcl-scale));
+  /* 可收缩 + 省略号：nowrap 下 min-content = 整段文字宽，不给 min-width:0 就压不下去 */
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -663,4 +692,24 @@
 .vcl-fade-enter-from,
 .vcl-fade-leave-to {
   opacity: 0;
+}
+
+/* 窄屏底栏：进度条从「绝对定位居中」改回正常文档流 ——
+   否则它压在「上一页 / 下一页」按钮上，360px 实测底栏内容被裁掉 89px。
+   三者按比例收缩，两侧标签走省略号（title 兜全值）。 */
+@container layout (max-width: 767px) {
+  .vcl-content-bottombar {
+    gap: var(--vcl-space-2);
+  }
+  .vcl-nav-center {
+    position: static;
+    transform: none;
+    width: auto;
+    flex: 0 1 calc(88px * var(--vcl-scale));
+    min-width: 0;
+  }
+  .vcl-nav-btn {
+    min-width: 0;
+    flex: 0 1 auto;
+  }
 }

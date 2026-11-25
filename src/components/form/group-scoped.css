@@ -43,13 +43,18 @@
   transition: all var(--vcl-transition-fast);
 }
 .is-radio {
+  /* touch-exempt: 单选框的**视觉方块**（18px），真正的热区是包裹它的 label
+     （.choice-item，整行可点、含文字），不是这个 18px 的小圆圈 */
   width: calc(18px * var(--vcl-scale));
+  /* touch-exempt: 同上 */
   height: calc(18px * var(--vcl-scale));
   border-radius: 50%;
   border: 2px solid var(--vcl-color-border);
 }
 .is-checkbox {
+  /* touch-exempt: 复选框的**视觉方块**（18px），真正的热区是包裹它的 label */
   width: calc(18px * var(--vcl-scale));
+  /* touch-exempt: 同上 */
   height: calc(18px * var(--vcl-scale));
   border-radius: var(--vcl-radius-sm);
   border: 2px solid var(--vcl-color-border);
@@ -62,7 +67,9 @@
 }
 /* radio 选中内点：8px 实心圆，与 18px 外圈留出均匀 3px 环隙（14px 内容区居中） */
 .radio-dot {
+  /* touch-exempt: 单选框的选中内点，纯装饰（不可点，热区在 label 上） */
   width: calc(8px * var(--vcl-scale));
+  /* touch-exempt: 同上 */
   height: calc(8px * var(--vcl-scale));
   border-radius: 50%;
   background: var(--vcl-color-primary);
@@ -108,8 +115,10 @@
 .switch-thumb {
   position: absolute;
   top: 50%;
-  /* 2026-10-02：left 随 --vcl-scale 等比（原固定 2px，缩放后与位移口径不一致） */
-  left: calc(2px * var(--vcl-scale));
+  /* 2026-10-02：位移随 --vcl-scale 等比（原固定 2px，缩放后与位移口径不一致）
+     2026-11-25：left → inset-inline-start —— 旋钮语义是「贴在阅读起始侧」，
+     RTL 下必须从右边起（物理 left 会让开与关的方向整体反过来）。 */
+  inset-inline-start: calc(2px * var(--vcl-scale));
   border-radius: 50%;
   background: white;
   transition: transform var(--vcl-transition-fast);
@@ -132,6 +141,13 @@
 .thumb-sm.on {
   /* 32s 轨 − 14s 滑块 − 2s 边 = 14s */
   transform: translateX(calc(14px * var(--vcl-scale)));
+}
+/* RTL：起始侧在右，所以「开」要往左走（与 carousel 的 [dir='rtl'] 同一套写法） */
+[dir='rtl'] .thumb-md.on {
+  transform: translateX(calc(-20px * var(--vcl-scale)));
+}
+[dir='rtl'] .thumb-sm.on {
+  transform: translateX(calc(-14px * var(--vcl-scale)));
 }
 .switch-label {
   font-size: calc(15px * var(--vcl-scale));

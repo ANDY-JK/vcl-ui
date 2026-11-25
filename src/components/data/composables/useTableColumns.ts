@@ -2,7 +2,17 @@
 //    禁止引入外部列宽输入（已移除 Column.width）
 //    需我确认：autoFitSampleSize/minColumnWidth 等参数默认值调整
 // ==================== 列管理（显隐 / 拖拽 / 固定偏移 / 自动列宽） ====================
-import { ref, computed, watch, nextTick, onUnmounted, getCurrentInstance, type ComputedRef, type Ref } from 'vue'
+import {
+  ref,
+  computed,
+  watch,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  getCurrentInstance,
+  type ComputedRef,
+  type Ref,
+} from 'vue'
 import type { Column } from './types'
 import type { TableRow } from '@/components/_internal/api-any'
 import { measureColumnWidth, measureDomTextWidth, sortColumnsByOrder } from './utils'
@@ -410,30 +420,75 @@ export function useTableColumns(
     }, _AUTOFIT_DEBOUNCE_MS)
   })
 
-  // 只在真的有宿主组件时注册卸载清理：单测会直接调用本 composable（不在任何组件里），
-  // 无活动实例时 onUnmounted 无效且会刷 warn（每次跑单测 3 条），把真警告淹掉。
-  // 没有宿主也就没有卸载，不存在"漏清理"的对象。
-  if (getCurrentInstance()) {
-    onUnmounted(() => {
-      if (_dataDebounce) clearTimeout(_dataDebounce)
-      if (_autoFitTimer) clearTimeout(_autoFitTimer)
-    })
-  }
-
   // --- 移动端卡片视图 ---
+  // ADR-003：布局跟**容器**走，不跟视口走。卡片视图判定优先量表格容器（.table-wrap）
+  // 的宽度：窄侧栏 + 宽屏时容器窄就该切卡片；宽容器（侧栏折叠 / 表格全屏）在窄屏下
+  // 该保持表格。视口宽只作「还没量到容器宽」的兜底（首帧 / SSR / 容器不存在）。
   // 无 window（SSR/预渲染）时按最宽档处理：服务端不该渲染出卡片视图，水合后 resize 监听会纠正
   const _windowWidth = ref(typeof window !== 'undefined' ? window.innerWidth : BP_LG)
+  /** 表格容器宽（0 = 尚未量到）：由 ResizeObserver 写入 */
+  const _containerWidth = ref(0)
 
   const isCardView = computed(() => {
     if (!props.cardBreakpoint || props.cardBreakpoint <= 0) return false
+    const cw = _containerWidth.value
+    if (cw > 0) return cw < props.cardBreakpoint
     return _windowWidth.value < props.cardBreakpoint
   })
 
+  /** 写入容器宽；返回是否真的变了（变了才需要重算列宽） */
+  function applyContainerWidth(w: number): boolean {
+    if (!w || w <= 0) return false
+    if (Math.abs(w - _containerWidth.value) < 1) return false
+    _containerWidth.value = w
+    return true
+  }
+
+  /**
+   * 观察表格容器宽度（ResizeObserver）——卡片视图跟容器走的主开关。
+   * 容器变化的三个来源都靠它兜住：侧栏折叠/展开、窗口缩放、表格全屏切换。
+   */
+  let _containerRO: ResizeObserver | null = null
+  function observeContainerWidth() {
+    const el = tableWrapRef.value
+    if (!el || typeof ResizeObserver === 'undefined') return
+    _containerRO?.disconnect()
+    _containerRO = new ResizeObserver((entries) => {
+      let changed = false
+      for (const entry of entries) changed = applyContainerWidth(entry.contentRect.width) || changed
+      if (!changed) return
+      // 双 RAF 等待浏览器完成布局重算
+      nextTick(() => {
+        requestAnimationFrame(() => requestAnimationFrame(applyAutoFit))
+      })
+    })
+    _containerRO.observe(el)
+    applyContainerWidth(el.clientWidth)
+  }
+
   function onWindowResizeCard() {
     _windowWidth.value = window.innerWidth
+    const el = tableWrapRef.value
+    // 容器宽已变 → 卡片视图可能切换，列宽也要重算（applyContainerWidth 之外由 RO 兜底）
+    if (el) applyContainerWidth(el.clientWidth)
     // 双 RAF 等待浏览器完成 resize 后的布局重算
     nextTick(() => {
       requestAnimationFrame(() => requestAnimationFrame(applyAutoFit))
+    })
+  }
+
+  // 只在真的有宿主组件时注册生命周期钩子：单测会直接调用本 composable（不在任何组件里），
+  // 无活动实例时 onMounted/onUnmounted 无效且会刷 warn（每次跑单测 3 条），把真警告淹掉。
+  // 没有宿主也就没有卸载，不存在"漏清理"的对象。
+  if (getCurrentInstance()) {
+    onMounted(() => {
+      observeContainerWidth()
+    })
+    onUnmounted(() => {
+      if (_dataDebounce) clearTimeout(_dataDebounce)
+      if (_autoFitTimer) clearTimeout(_autoFitTimer)
+      _containerRO?.disconnect()
+      _containerRO = null
     })
   }
 
@@ -509,6 +564,7 @@ export function useTableColumns(
     applyAutoFit,
     isCardView,
     _windowWidth,
+    _containerWidth,
     onWindowResizeCard,
     dynamicFixedLeft,
     dynamicFixedRight,

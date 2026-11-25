@@ -71,6 +71,15 @@ function isExternalHttp(p: string) {
   text-decoration: none;
   transition: color var(--vcl-transition-fast);
 }
+/* 触控热区：面包屑链接正文只有 24px 高，触屏上点不准。
+   只在触屏设备放大（pointer:coarse）—— 桌面端鼠标精确点击，不必撑高行距。 */
+@media (pointer: coarse) {
+  .crumb-link {
+    min-height: var(--vcl-touch-target);
+    display: inline-flex;
+    align-items: center;
+  }
+}
 @media (hover: hover) {
   .crumb-link:hover {
     color: var(--vcl-color-primary-on-surface);

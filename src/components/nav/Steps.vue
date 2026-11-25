@@ -11,8 +11,10 @@ export type { Step } from './types'
 <script setup lang="ts">
 // ⛔ 保护 — 步骤条，禁止：clamp() → px，Step 接口，连线样式
 //    需我确认：direction 方向、current 状态管理
+import { ref } from 'vue'
 import IconSvg from '@/components/basic/IconSvg.vue'
 import type { Step } from './types'
+import { useOverflowHint } from '@/components/_internal/useOverflowHint'
 
 /** 导出以供声明文件引用：不导出会触发 TS4082，本组件的 .d.ts 将无法生成 */
 export interface Props {
@@ -36,13 +38,18 @@ withDefaults(defineProps<Props>(), {
   clickable: false,
 })
 
+/* 横向溢出提示：窄屏步骤条装不下时横滑，溢出状态折成类名挂上去，
+   CSS 据此在两端画渐隐（见 steps-scoped.css 的 .steps-horizontal.ov-* 规则） */
+const stepsRef = ref<HTMLElement | null>(null)
+const { hint: overflowHint } = useOverflowHint(stepsRef)
+
 function onStepClick(idx: number, step: Step) {
   emit('step-click', idx, step)
 }
 </script>
 
 <template>
-  <div class="steps" :class="[`steps-${direction}`]">
+  <div ref="stepsRef" class="steps" :class="[`steps-${direction}`, `ov-${overflowHint}`]">
     <div
       v-for="(step, idx) in steps"
       :key="idx"

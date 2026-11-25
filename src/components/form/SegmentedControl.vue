@@ -10,10 +10,11 @@
  * 密排取向：一排全部选项摊平，**不换行、不开下拉**。选项多到放不下时横向滚动，
  * 而不是折行撑高面板 —— 一个 300px 的筛选条不该因为 5 个选项变成两行。
  */
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import IconSvg from '@/components/basic/IconSvg.vue'
 import { useIdSafe } from '@/components/_internal/useIdCompat'
 import { useRovingTabindex } from '@/components/_internal/useRovingTabindex'
+import { useOverflowHint } from '@/components/_internal/useOverflowHint'
 import type { Option } from '@/components/shared/types'
 
 interface Props {
@@ -48,6 +49,11 @@ const emit = defineEmits<{
 }>()
 
 const groupId = useIdSafe('seg')
+
+/* 横向溢出提示：选项多到放不下时整条横滑，溢出状态折成类名挂上去，
+   CSS 据此在两端画渐隐（见 segmented-control-scoped.css 的 .seg.ov-* 规则） */
+const segRef = ref<HTMLElement | null>(null)
+const { hint: overflowHint } = useOverflowHint(segRef)
 
 /** 可聚焦的 key 只含未禁用项：禁用项既不该被 Tab 停靠，也不该被方向键选中 */
 const enabledKeys = computed<SegValue[]>(() =>
@@ -99,8 +105,9 @@ function onKeydown(e: KeyboardEvent): void {
 <template>
   <div
     :id="groupId"
+    ref="segRef"
     class="seg"
-    :class="[`seg-${size}`, { 'seg-block': block, 'seg-disabled': disabled }]"
+    :class="[`seg-${size}`, { 'seg-block': block, 'seg-disabled': disabled }, `ov-${overflowHint}`]"
     role="radiogroup"
     :aria-label="ariaLabel"
     :aria-disabled="disabled || undefined"

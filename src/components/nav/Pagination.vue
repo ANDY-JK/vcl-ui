@@ -5,6 +5,7 @@ import { computed, ref, watch } from 'vue'
 import { useT } from '@/components/_internal/i18n'
 import IconSvg from '@/components/basic/IconSvg.vue'
 import { calcTotalPages } from './utils/pagination-utils'
+import { useOverflowHint } from '@/components/_internal/useOverflowHint'
 
 const t = useT()
 
@@ -93,10 +94,21 @@ function onJumperKeyup(e: KeyboardEvent) {
   if (!Number.isNaN(n)) goTo(Math.min(totalPages.value, Math.max(1, n)))
   jumperValue.value = ''
 }
+
+/* 横向溢出提示：页码多时整条横滑，溢出状态折成类名挂上去，
+   CSS 据此在两端画渐隐（见 pagination-scoped.css 的 .pagination.ov-* 规则） */
+const paginationRef = ref<HTMLElement | null>(null)
+const { hint: overflowHint } = useOverflowHint(paginationRef)
 </script>
 
 <template>
-  <nav class="pagination" role="navigation" :aria-label="t('pagination.navLabel')">
+  <nav
+    ref="paginationRef"
+    class="pagination"
+    :class="`ov-${overflowHint}`"
+    role="navigation"
+    :aria-label="t('pagination.navLabel')"
+  >
     <button
       type="button"
       class="page-btn"

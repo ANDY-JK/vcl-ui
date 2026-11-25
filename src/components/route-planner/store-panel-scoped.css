@@ -118,6 +118,8 @@
   }
 }
 
+/* touch-exempt: 纯装饰箭头字符 —— 可点的是整行分组标题（.group-name），
+   箭头本身不接收点击。 */
 .group-arrow {
   font-size: calc(9px * var(--vcl-scale));
   line-height: 1;

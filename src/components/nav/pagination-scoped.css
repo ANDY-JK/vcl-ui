@@ -2,14 +2,42 @@
   display: flex;
   align-items: center;
   gap: var(--vcl-space-1);
+  /* 页码多时（9 页 + 省略号 + 跳页框 + 总数）窄屏必然溢出：
+     原来没有 overflow，内容直接顶破容器。现在整条横滑。 */
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-inline: var(--vcl-space-1);
+}
+.pagination::-webkit-scrollbar {
+  display: none;
+}
+
+/* 溢出渐隐（状态由脚本量出，见 utils/useOverflowHint.ts） */
+.pagination.ov-start {
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%);
+}
+.pagination.ov-end {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 100%);
+}
+.pagination.ov-mid {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
 }
 
 .page-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: calc(34px * var(--vcl-scale));
+  /* 触控热区下限（WCAG 2.5.8 / HIG 44）：分页钮是纯文字按钮，
+     视觉尺寸跟着放大是合理的 —— 桌面仍是 34px，窄屏/触屏变 44px。 */
+  min-width: max(calc(34px * var(--vcl-scale)), var(--vcl-touch-target));
   height: calc(34px * var(--vcl-scale));
+  min-height: var(--vcl-touch-target);
   padding: 0 var(--vcl-space-1);
   border: 1px solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-sm);
@@ -48,6 +76,9 @@
 }
 
 .page-info {
+  /* 不参与收缩：不收缩就会在窄屏被压成 16px 宽的竖条（「共 86 条」逐字折行） */
+  flex-shrink: 0;
+  white-space: nowrap;
   margin-inline-start: calc(12px * var(--vcl-scale));
   font-size: calc(15px * var(--vcl-scale));
   line-height: var(--vcl-text-subtitle-line);
@@ -57,12 +88,14 @@
 .page-jumper {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
   margin-inline-start: var(--vcl-space-1);
 }
 
 .jumper-input {
   width: calc(56px * var(--vcl-scale));
   height: calc(34px * var(--vcl-scale));
+  min-height: var(--vcl-touch-target);
   padding: 0 var(--vcl-space-1);
   border: 1px solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-sm);

@@ -3,6 +3,30 @@
 }
 .steps-horizontal {
   flex-direction: row;
+  /* 窄屏步骤条横滑：原来每步 flex:1 均分宽度，360px 下 4 步每步只剩 75px，
+     扣掉序号圆点与连线后标题只剩 15px —— 文字被逐字折成竖条。
+     现在步骤保底 min-width（见 .step-text），整体溢出时横滑。 */
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-inline: var(--vcl-space-2);
+}
+.steps-horizontal::-webkit-scrollbar {
+  display: none;
+}
+/* 溢出渐隐（状态由脚本量出，见 utils/useOverflowHint.ts） */
+.steps-horizontal.ov-start {
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%);
+}
+.steps-horizontal.ov-end {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 100%);
+}
+.steps-horizontal.ov-mid {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
 }
 .steps-vertical {
   flex-direction: column;
@@ -49,6 +73,9 @@
 }
 
 .step-text {
+  /* 标题/描述的宽度下限：窄屏下 flex 收缩会把文字压成逐字折行的竖条，
+     72px ≈ 4.8 个 15px 汉字 —— 至少能横着放下 4 个字，不再竖排。 */
+  min-width: calc(72px * var(--vcl-scale));
   padding-top: var(--vcl-space-1);
 }
 .step-label {

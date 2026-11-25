@@ -465,6 +465,8 @@ td.cell-fill-corner {
   position: absolute;
   right: calc(-3px * var(--vcl-scale));
   bottom: calc(-3px * var(--vcl-scale));
+  /* a11y-target：热区固定 8px 不随 --vcl-scale 缩水 —— 这是**拖拽**手柄（按拖动
+     批量填充），不是点按目标；触屏上本来就用不了 HTML5 拖拽，撑大只会挡住相邻单元格。 */
   width: calc(8px * var(--vcl-scale));
   height: calc(8px * var(--vcl-scale));
   border-radius: 50%;
@@ -737,8 +739,12 @@ td.cell-has-note {
 }
 .th-checkbox input,
 .td-checkbox input {
+  /* a11y-target：热区固定 24px（WCAG 2.5.8 AA 实际渲染值），不随 --vcl-scale 缩水。
+     min-* 覆盖 width/height → 勾选框本体由 16px 变 24px（原生样式随之变大）。 */
   width: calc(16px * var(--vcl-scale));
   height: calc(16px * var(--vcl-scale));
+  min-width: 24px;
+  min-height: 24px;
   cursor: pointer;
   accent-color: var(--vcl-color-primary);
 }
@@ -804,6 +810,8 @@ thead .col-fixed-right {
   right: 0;
   top: 0;
   bottom: 0;
+  /* a11y-target：热区固定 8px 不随 --vcl-scale 缩水 —— 这是**拖拽**手柄（拖动改列宽），
+     不是点按目标；撑到 44px 会盖住相邻单元格的内容。 */
   width: calc(8px * var(--vcl-scale));
   cursor: col-resize;
   background: transparent;
@@ -849,6 +857,10 @@ th.drag-over {
   padding: var(--vcl-space-3);
   overflow-y: auto;
   scrollbar-width: auto;
+  /* 卡片视图按**容器**宽排版（ADR-003）：窄卡片竖排「标签在上、值在下」，
+     标签与值都不截断 —— 长标签不再把值挤成一条竖排数字条。 */
+  container-type: inline-size;
+  container-name: card-view;
 }
 /* 卡片滚动条样式：窄滚动条，与表格模式统一 */
 .card-view-scroll::-webkit-scrollbar {
@@ -995,8 +1007,12 @@ th.drag-over {
   margin-bottom: var(--vcl-space-1);
 }
 .card-checkbox input {
+  /* a11y-target：热区固定 24px（WCAG 2.5.8 AA 的实际渲染值），不随 --vcl-scale 缩水。
+     min-* 覆盖 width/height → 勾选框本体由 18px 变 24px（原生样式随之变大）。 */
   width: calc(18px * var(--vcl-scale));
   height: calc(18px * var(--vcl-scale));
+  min-width: 24px;
+  min-height: 24px;
   accent-color: var(--vcl-color-primary);
 }
 
@@ -1023,6 +1039,8 @@ th.drag-over {
   align-items: center;
   gap: var(--vcl-space-1);
   padding: var(--vcl-space-1) calc(10px * var(--vcl-scale));
+  /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px，窄屏/触屏 44px */
+  min-height: var(--vcl-touch-target);
   margin: 0 calc(3px * var(--vcl-scale));
   font-size: var(--vcl-fs-12);
   line-height: 1;
@@ -1235,4 +1253,26 @@ td.cell-has-options {
 }
 .lightbox-action:first-child {
   margin-inline-start: var(--vcl-space-1);
+}
+
+/* 窄卡片：字段竖排（标签一行、值一行），标签与值都拿到整行宽度，谁都不用截断 */
+@container card-view (max-width: 480px) {
+  .card-field {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--vcl-space-1);
+  }
+  .card-field-label {
+    /* 标签独占一行后按行宽正常折行（block 布局不会把 CJK 压成一字一行） */
+    display: block;
+    max-width: 100%;
+  }
+  .card-field-value-wrap {
+    justify-content: flex-start;
+    width: 100%;
+  }
+  .card-field-value {
+    width: 100%;
+    text-align: left;
+  }
 }

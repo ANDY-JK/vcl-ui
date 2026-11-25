@@ -22,19 +22,11 @@
   transition: all 0.15s;
   line-height: 1.5;
   align-self: center;
+  /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px，窄屏/触屏 44px。
+     热区是实际渲染值，不与 --vcl-scale 相乘。 */
+  min-height: var(--vcl-touch-target);
   /* 2026-10-02 靠右：同行末尾推到最右（图例项在左、全不选在右） */
   margin-inline-start: auto;
-}
-/* a11y 触控热区：同 chart-tool-btn，外扩 2px/侧 */
-.cl-toggle-all::before {
-  /* a11y-target：热区固定 24px，不得随 --vcl-scale 缩水（WCAG 2.5.8） */
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 24px;
-  height: 24px;
-  transform: translate(-50%, -50%);
 }
 @media (hover: hover) {
   .cl-toggle-all:hover {
@@ -62,6 +54,8 @@
     opacity 0.15s,
     background 0.15s;
   line-height: 1.6;
+  /* 触控热区：桌面 32px，窄屏/触屏 44px（宽度随文字，不撑） */
+  min-height: var(--vcl-touch-target);
 }
 @media (hover: hover) {
   .cl-item:hover {

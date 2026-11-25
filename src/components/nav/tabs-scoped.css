@@ -1,6 +1,52 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   横向滚动容器 —— 「能滑」必须「看得出能滑」
+   ──────────────────────────────────────────────────────────────────────────
+   页签一多就撑破容器（原来 .tabs 只有 display:flex，无 overflow），
+   窄屏 360px 上页签直接溢出卡片。现在 .tabs 自身是横向滚动容器。
+
+   可发现性：溢出时两端渐隐（mask-image），滚到头/尾自动收起对应那端。
+   渐隐状态由脚本量出来（nav/utils/useOverflowHint.ts）→ 折成一个类名
+   `ov-start / ov-end / ov-mid` 挂上来 —— 纯 CSS 判不了「到底溢没溢出」
+   （scroll() 时间线在装得下内容时照样生效，会让右端一直淡一片）。
+   ══════════════════════════════════════════════════════════════════════════ */
+
 .tabs {
   display: flex;
   gap: 0;
+  /* 窄屏页签溢出时横滑，不撑破容器 */
+  overflow-x: auto;
+  /* 下轴用 clip 而不是 hidden：underline 变体的激活下划线靠 -1.5px 外边距
+     压在容器底边上，hidden 会在 padding 盒边缘把它切掉 1.5px（2px 变 0.5px）；
+     clip + overflow-clip-margin 给这 1.5px 留出绘制余量，视觉与改动前一致。 */
+  overflow-y: clip;
+  overflow-clip-margin: 2px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-inline: var(--vcl-space-2);
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* 渐隐宽度 24px：与 _internal/scroll-edge.css 的边缘遮罩同一口径 */
+.tabs.ov-start {
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%);
+}
+.tabs.ov-end {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 100%);
+}
+.tabs.ov-mid {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+}
+
+/* 页签本身：不被压扁（flex-shrink:0）、文字不逐字折行、触控热区不小于令牌 */
+.tab-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+  min-height: var(--vcl-touch-target);
 }
 
 /* underline */

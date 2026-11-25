@@ -101,6 +101,10 @@
 .ld-btn-icon {
   padding: calc(6px * var(--vcl-scale));
   width: calc(30px * var(--vcl-scale));
+  /* 触控热区下限 44px（窄屏/触屏自动生效，桌面视觉尺寸不变）——
+     min-width/min-height 的优先级高于 width/height，桌面只兜底不放大。 */
+  min-width: var(--vcl-touch-target);
+  min-height: var(--vcl-touch-target);
 }
 .ld-btn.active,
 .ld-tb-btn.active {

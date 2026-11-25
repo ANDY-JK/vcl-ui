@@ -81,6 +81,9 @@
 .ip-close {
   width: clamp(28px * var(--vcl-scale), 4cqw, 36px * var(--vcl-scale));
   height: var(--vcl-ctrl-height);
+  /* 触控热区：桌面 32px，窄屏/触屏 44px（关闭钮只有一个，位置放得下） */
+  min-width: var(--vcl-touch-target);
+  min-height: var(--vcl-touch-target);
   border: none;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.15);
@@ -199,6 +202,10 @@
   transform: translateY(-50%);
   width: clamp(32px * var(--vcl-scale), 5cqw, 44px * var(--vcl-scale));
   height: clamp(32px * var(--vcl-scale), 5cqw, 44px * var(--vcl-scale));
+  /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px，窄屏/触屏 44px。
+     箭头字形尺寸不变，只把可点面撑大。 */
+  min-width: var(--vcl-touch-target);
+  min-height: var(--vcl-touch-target);
   border: none;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.1);
@@ -217,6 +224,15 @@
 @media (hover: hover) {
   .ip-stage:hover .ip-arrow {
     opacity: 1;
+  }
+}
+/* 触屏常显（#移动端可达性）：触屏没有 hover 状态，箭头若只在 :hover 时出现，
+   手机上等于**没有翻页入口**。基准档位（容器 ≤640px）已在下方覆盖窄屏，
+   这里补的是「宽屏平板 / 任何粗指针设备」这一档 —— 与 --vcl-touch-target
+   的判定口径一致（pointer: coarse）。 */
+@media (hover: none), (pointer: coarse) {
+  .ip-arrow {
+    opacity: 0.85;
   }
 }
 @media (hover: hover) {
@@ -322,10 +338,18 @@
   flex-shrink: 0;
   background: rgba(255, 255, 255, 0.04);
   border-top: 1px solid rgba(255, 255, 255, 0.06);
+  /* 按钮多、窄屏放不下：横向滚动而不是被裁掉（被裁掉的按钮点不到） */
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ip-toolbar::-webkit-scrollbar {
+  display: none;
 }
 .ip-toolbar > button {
   width: clamp(28px * var(--vcl-scale), 4cqw, 36px * var(--vcl-scale));
   height: var(--vcl-ctrl-height);
+  /* 不许被压扁（压扁 = 触控目标缩水） */
+  flex-shrink: 0;
   border: none;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.12);

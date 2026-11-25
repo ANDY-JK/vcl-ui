@@ -8,8 +8,9 @@
   container-name: chart-table;
 }
 
-/* 纯 CSS 兜底：容器过窄时纵向堆叠（JS 动态阈值检测为主，此为无 JS 时的降级） */
-@container chart-table (max-width: 600px) {
+/* 纯 CSS 兜底：容器过窄时纵向堆叠（JS 动态阈值检测为主，此为无 JS 时的降级）。
+   阈值取已登记档位 640（原 600 不在 ADR-007 D3 的 480/640/767/1023 档位内）。 */
+@container chart-table (max-width: 640px) {
   .ct-body {
     flex-direction: column;
   }
@@ -48,6 +49,8 @@
   align-items: center;
   gap: calc(3px * var(--vcl-scale));
   padding: var(--vcl-space-1) calc(8px * var(--vcl-scale));
+  /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px，窄屏/触屏 44px */
+  min-height: var(--vcl-touch-target);
   border-radius: var(--vcl-radius-lg);
   border: 1px solid var(--vcl-color-border);
   background: var(--vcl-color-bg);

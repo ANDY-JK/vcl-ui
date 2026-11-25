@@ -52,6 +52,8 @@
   color: var(--vcl-color-sidebar-text);
   font-size: calc(15px * var(--vcl-scale));
   line-height: 1.5;
+  /* 触控热区：输入框是触屏上最常点的目标，桌面 32px、窄屏/触屏 44px */
+  min-height: var(--vcl-touch-target);
 }
 .nav-search-input::placeholder {
   color: var(--vcl-color-sidebar-text);
@@ -61,7 +63,11 @@
   flex-shrink: 0;
   display: flex;
   align-items: center;
+  justify-content: center;
   padding: 2px;
+  /* 触控热区：桌面 32px、窄屏/触屏 44px */
+  min-width: var(--vcl-touch-target);
+  min-height: var(--vcl-touch-target);
   border: none;
   border-radius: var(--vcl-radius-sm);
   background: transparent;
@@ -84,6 +90,8 @@
   width: calc(100% - var(--vcl-space-3) - var(--vcl-space-5));
   margin: 0 var(--vcl-space-5) 0 var(--vcl-space-3);
   padding: var(--vcl-space-2) var(--vcl-space-3);
+  /* 触控热区：与 .nav-level 同口径 —— 桌面 32px、窄屏/触屏 44px */
+  min-height: var(--vcl-touch-target);
   border: none;
   border-radius: var(--vcl-radius-md);
   background: transparent;

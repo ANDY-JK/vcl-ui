@@ -7,7 +7,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--vcl-space-2);
-  height: calc(42px * var(--vcl-scale));
+  /* 触控热区下限：触发器是「图标 + 文字 + 箭头」，放大视觉是合理的 */
+  min-height: var(--vcl-touch-target);
   padding: 0 calc(12px * var(--vcl-scale));
   background: var(--vcl-color-surface);
   border: 1.5px solid var(--vcl-color-border);
@@ -53,6 +54,8 @@
 .provider-tab {
   flex: 1;
   padding: var(--vcl-space-2) var(--vcl-space-3);
+  /* 触控热区下限：面板内的提供者切换页签 */
+  min-height: var(--vcl-touch-target);
   font-size: calc(14px * var(--vcl-scale));
   line-height: var(--vcl-text-control-line);
   border: none;

@@ -118,6 +118,16 @@ function selectCell(row: string, col: string): void {
   height: calc(16px * var(--vcl-scale));
   cursor: pointer;
 }
+
+/* 触控热区 44px（窄屏 / 粗指针设备）：桌面视觉尺寸完全不变，只在需要手指点的场景撑开。
+   min-width/min-height 优先级高于 width/height，所以这里不必改原尺寸声明。 */
+@media (max-width: 767px), (pointer: coarse) {
+  .fb-matrix-cell input[type='radio'] {
+    min-width: var(--vcl-touch-target);
+    min-height: var(--vcl-touch-target);
+  }
+}
+
 .fb-matrix-empty {
   padding: calc(20px * var(--vcl-scale));
   text-align: center;

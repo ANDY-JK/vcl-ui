@@ -2,6 +2,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  /* 窄屏页码钮撑到 44px 后一行放不下：允许换行，别把页码挤成不可达 */
+  flex-wrap: wrap;
   gap: var(--vcl-space-1);
   padding: var(--vcl-space-2) var(--vcl-space-3);
   border-top: 1px solid var(--vcl-color-border-light);
@@ -12,7 +14,8 @@
 
 .pagination-status {
   position: absolute;
-  left: var(--vcl-space-3);
+  /* 状态文案贴在阅读起始侧（LTR 左、RTL 右）—— 物理 left 会让 RTL 下压在页码钮上 */
+  inset-inline-start: var(--vcl-space-3);
   font-size: var(--vcl-fs-12);
   line-height: var(--vcl-text-label-line);
   color: var(--vcl-color-text-muted);
@@ -26,8 +29,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: calc(28px * var(--vcl-scale));
   height: calc(28px * var(--vcl-scale));
+  /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px，窄屏/触屏 44px。
+     热区是实际渲染值，不与 --vcl-scale 相乘；页码文字尺寸不变。 */
+  min-width: var(--vcl-touch-target);
+  min-height: var(--vcl-touch-target);
   padding: 0 var(--vcl-space-1);
   font-size: var(--vcl-fs-12);
   border: 1px solid var(--vcl-color-border);

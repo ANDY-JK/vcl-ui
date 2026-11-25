@@ -145,6 +145,16 @@
   padding-inline-start: var(--vcl-ctrl-padding-x, calc(14px * var(--vcl-scale)));
 }
 
+/* 触屏：输入框整体提到触控热区下限（44px）—— 纯输入型控件，放大视觉是合理的 */
+@media (pointer: coarse) {
+  .fl-wrap {
+    min-height: var(--vcl-touch-target);
+  }
+  .f-input {
+    min-height: var(--vcl-touch-target);
+  }
+}
+
 /* textarea */
 .f-textarea {
   flex: 1;
@@ -220,22 +230,31 @@
   color: var(--vcl-color-text-muted);
   cursor: pointer;
 }
-/* a11y 触控热区（WCAG 2.5.8）：两钮视觉不变，可点区以中心扩到 24px 固定实际值。
-   热区脱流不影响布局；两钮互斥出现、右侧独立角落，24px 圆不相邻钮（O5 v2 台账）。 */
+/* a11y 触控热区（WCAG 2.5.8）：两钮视觉不变，可点区以中心扩到 --vcl-touch-target
+   （桌面 32px、窄屏/触屏 44px）。热区脱流不影响布局；
+   正文右边界同步让出（下面的 padding 规则），否则最后几个字会落在热区底下。 */
 .f-toggle-pwd::before,
 .f-clear::before {
-  /* a11y-target：热区固定 24px，不得随 --vcl-scale 缩水 */
   content: '';
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 24px;
-  height: 24px;
+  width: var(--vcl-touch-target);
+  height: var(--vcl-touch-target);
   transform: translate(-50%, -50%);
 }
 .fl-wrap:has(.f-toggle-pwd) .f-input,
 .fl-wrap:has(.f-clear) .f-input {
   padding-inline-end: calc(34px * var(--vcl-scale));
+}
+/* 触屏：热区扩到 44px 后，正文右边界要跟着让出 */
+@media (pointer: coarse) {
+  @supports selector(:has(*)) {
+    .fl-wrap:has(.f-toggle-pwd) .f-input,
+    .fl-wrap:has(.f-clear) .f-input {
+      padding-inline-end: calc(var(--vcl-touch-target) + 8px * var(--vcl-scale));
+    }
+  }
 }
 .f-input::-ms-reveal,
 .f-input::-ms-clear {
@@ -368,7 +387,11 @@
   align-items: center;
   justify-content: center;
   flex: 1;
+  /* touch-exempt: 竖排的上下箭头，桌面端只有 26px 宽 —— 宽度是组件识别度的一部分，
+     放大视觉会挤掉输入框；触屏设备由下面的 pointer:coarse 规则把热区提到 44px */
   width: calc(26px * var(--vcl-scale));
+  /* a11y-target：热区固定 24px（WCAG 2.5.8 最小目标），不得随 --vcl-scale 缩水 */
+  min-height: 24px;
   border: none;
   background: transparent;
   color: var(--vcl-color-text-secondary);
@@ -377,6 +400,28 @@
 }
 .step-btn + .step-btn {
   border-top: 1px solid var(--vcl-color-border-light);
+}
+/* 触屏：上下箭头改成左右排，两个 44×44 的热区并排，
+   控件高度维持 44px（竖排要 88px，高度翻倍太占版面）。 */
+@media (pointer: coarse) {
+  .stepper-wrap {
+    width: min(100%, calc(200px * var(--vcl-scale)));
+    align-items: center;
+  }
+  .step-controls {
+    flex-direction: row;
+  }
+  .step-btn {
+    min-width: var(--vcl-touch-target);
+    min-height: var(--vcl-touch-target);
+  }
+  .step-btn + .step-btn {
+    border-top: none;
+    border-inline-start: 1px solid var(--vcl-color-border-light);
+  }
+  .step-input {
+    min-height: var(--vcl-touch-target);
+  }
 }
 @media (hover: hover) {
   .step-btn:hover:not(:disabled) {

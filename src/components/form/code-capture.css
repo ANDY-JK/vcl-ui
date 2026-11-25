@@ -42,8 +42,9 @@
   z-index: 3;
 }
 .codecap-iconbtn {
-  width: calc(36px * var(--vcl-scale));
-  height: calc(36px * var(--vcl-scale));
+  /* 触控热区下限：取景框上的图标钮，视觉尺寸跟着放大（顶栏有 44px 的余量） */
+  min-width: var(--vcl-touch-target);
+  min-height: var(--vcl-touch-target);
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -455,7 +456,11 @@
   background: rgba(255, 255, 255, 0.06);
 }
 .codecap-results li button {
+  position: relative;
+  /* touch-exempt: 结果行末尾的小复制钮（26px），放大视觉会撑破列表行；
+     可点区由 ::before 扩到 24px（WCAG 2.5.8 下限） */
   width: calc(26px * var(--vcl-scale));
+  /* touch-exempt: 同上 */
   height: calc(26px * var(--vcl-scale));
   display: flex;
   align-items: center;
@@ -465,6 +470,16 @@
   background: transparent;
   color: rgba(255, 255, 255, 0.7);
   cursor: pointer;
+}
+/* a11y-target：热区固定 24px，不得随 --vcl-scale 缩水（伪元素不占布局） */
+.codecap-results li button::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
 }
 @media (hover: hover) {
   .codecap-results li button:hover {

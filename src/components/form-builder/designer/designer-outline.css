@@ -35,6 +35,8 @@
   border: 1px solid var(--vcl-color-border-light, #e5e7eb);
   border-radius: var(--vcl-radius-sm, calc(6px * var(--vcl-scale)));
   background: var(--vcl-color-bg, #fff);
+  /* 搜索框是输入目标：窄屏/触屏下整框高度撑到 44px（桌面只兜底不放大） */
+  min-height: var(--vcl-touch-target);
 }
 .ldo-search-input {
   flex: 1;
@@ -45,6 +47,9 @@
   line-height: var(--vcl-text-label-line);
   color: var(--vcl-color-text, #1e293b);
   min-width: 0;
+  /* 输入框自身要够高：点 wrapper 的内边距不会聚焦到它。
+     桌面 32px 兜底，窄屏/触屏 44px（wrapper 跟着一起长）。 */
+  min-height: var(--vcl-touch-target);
 }
 .ldo-search-input::placeholder {
   color: var(--vcl-color-text-muted, #9ca3af);
@@ -133,6 +138,10 @@
 .ldo-del-btn {
   width: calc(26px * var(--vcl-scale));
   height: calc(26px * var(--vcl-scale));
+  /* 触控热区下限 44px（窄屏/触屏自动生效，桌面视觉尺寸不变）——
+     min-width/min-height 的优先级高于 width/height，桌面只兜底不放大。 */
+  min-width: var(--vcl-touch-target);
+  min-height: var(--vcl-touch-target);
   border: none;
   border-radius: calc(3px * var(--vcl-scale));
   background: transparent;
