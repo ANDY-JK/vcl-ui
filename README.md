@@ -249,7 +249,7 @@ const handleClick = () => console.log('clicked')
 | 闸口 | 管什么 |
 | --- | --- |
 | `npm run check:responsive` | 静态：100vw 宽度溢出源、无上限的固定宽容器、<44px 的触控热区、`100vh` 缺 `dvh` 回退、`:has()` 缺 `@supports` 兜底 |
-| `npm run test:e2e:responsive` | 真实浏览器窄视口：断言无横向静默裁切、无竖排文字、触控目标达标（Chromium + WebKit） |
+| `npm run test:e2e:responsive` | 真实浏览器窄视口：断言无横向静默裁切、无竖排文字、触控目标达标。Chromium(Pixel 7) + WebKit(iPhone 13) 双内核，2026-11-26 实测 **152/152 全绿**（UA 取证确认 WebKit 走的是 AppleWebKit/605.1.15 Safari 内核） |
 | `npm run test:e2e` | 含 `tests/e2e/mobile-layout.spec.ts`：在桌面 Chromium 里切窄视口跑同一套断言（不额外下载浏览器） |
 
 设计取舍与代价详见 [ADR-007](docs/adr/007-mobile-browser-adaptation.md)。

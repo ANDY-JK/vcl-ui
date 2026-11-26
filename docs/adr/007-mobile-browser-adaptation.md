@@ -93,6 +93,9 @@
 
 - 触控热区有单一令牌与单一来源，闸口卡住回退。
 - 移动端从「没有回归保护」变成有：静态闸口（`check:responsive`）+ 真实浏览器窄屏断言（`tests/e2e/mobile-layout.spec.ts`）+ 跨内核配置（`playwright.responsive.config.ts`，Chromium + WebKit）。
+  2026-11-26 双内核实跑 **152/152 全绿**；UA 取证确认 WebKit 确为
+  `AppleWebKit/605.1.15 ... Version/26`，且 `pointer:coarse` / `hover:none` 命中、
+  `--vcl-touch-target=44px`、汉堡钮 44×44 —— 不是被设备配置悄悄退回桌面的假绿。
 - 浏览器支持面从「散落在 ADR-003 的一句备注」变成可执行配置。
 
 **负**：

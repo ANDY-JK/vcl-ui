@@ -120,7 +120,7 @@ import 'vcl-ui/form/index.css'
 # 静态闸口：100vw 溢出源 / 无上限固定宽容器 / <44px 热区 / vh 缺 dvh / :has() 缺兜底
 npm run check:responsive
 
-# 真实浏览器窄视口断言（Chromium + WebKit）
+# 真实浏览器窄视口断言（Chromium/Pixel 7 + WebKit/iPhone 13，152 例）
 npm run test:e2e:responsive
 ```
 
