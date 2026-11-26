@@ -245,11 +245,14 @@
   --vcl-text-title-line: calc(26px * var(--vcl-scale));
   --vcl-text-title-tracking: 0;
 
-  /* 控件统一尺寸 — 覆盖这些变量可全局调整所有表单控件 */
-  --vcl-ctrl-height: calc(42px * var(--vcl-scale));
+  /* 控件统一尺寸 — 覆盖这些变量可全局调整所有表单控件。
+     [2026-11-26 用户复判「控件太占地方」]：42px 高在信息密集的管理后台里偏松
+     （Element/Ant Design 的默认控件高 32，Arco 36），收一档到 36；
+     触屏档另有 --vcl-touch-target(44px) 兜底，手指目标不受此档影响。 */
+  --vcl-ctrl-height: calc(36px * var(--vcl-scale));
   --vcl-ctrl-font-size: calc(14px * var(--vcl-scale));
   --vcl-ctrl-radius: var(--vcl-radius-md);
-  --vcl-ctrl-padding-x: calc(14px * var(--vcl-scale));
+  --vcl-ctrl-padding-x: calc(12px * var(--vcl-scale));
 
   /* 阴影 */
   --vcl-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);

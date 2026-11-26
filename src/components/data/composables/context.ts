@@ -29,6 +29,10 @@ export interface DataTableContext {
   userResizedCols: Ref<Set<string>>
   dynamicFixedLeft: Ref<Set<string>>
   dynamicFixedRight: Ref<Set<string>>
+  /** 排序入口运行时开关：存「被关掉」的列 key（列设置面板改版 2026-11-26；不覆盖 = 跟列定义走） */
+  sortDisabledOverrides: Ref<Set<string>>
+  /** 筛选入口运行时开关：语义同上 */
+  filterDisabledOverrides: Ref<Set<string>>
   visibleColumns: ComputedRef<Column[]>
   // ---- 列行为（useTableColumns 产出） ----
   isColumnFixed: (col: Column) => 'left' | 'right' | false

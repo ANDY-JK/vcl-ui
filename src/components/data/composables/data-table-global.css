@@ -115,6 +115,7 @@
 .dt-filter-quick-btn {
   padding: calc(4px * var(--vcl-scale)) calc(10px * var(--vcl-scale));
   font-size: var(--vcl-fs-12);
+  line-height: var(--vcl-text-label-line);
   border: 1px solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-sm);
   background: var(--vcl-color-surface);
@@ -210,6 +211,7 @@
 .dt-filter-btn {
   padding: calc(6px * var(--vcl-scale)) calc(18px * var(--vcl-scale));
   font-size: var(--vcl-fs-13);
+  line-height: var(--vcl-text-label-line);
   border-radius: var(--vcl-radius-sm);
   cursor: pointer;
   transition: all var(--vcl-transition-fast);
@@ -289,7 +291,7 @@
 /* ==================== 列设置面板 ==================== */
 .dt-col-settings {
   position: fixed;
-  width: min(380px * var(--vcl-scale), 92vw);
+  width: min(480px * var(--vcl-scale), 96vw);
   max-height: 70vh;
   overflow: hidden;
   background: var(--vcl-color-surface);
@@ -350,6 +352,7 @@
   padding: calc(3px * var(--vcl-scale)) calc(10px * var(--vcl-scale));
   text-align: center;
   white-space: nowrap;
+  line-height: var(--vcl-text-label-line);
   overflow: hidden;
   text-overflow: ellipsis;
   font-size: var(--vcl-fs-12);
@@ -417,14 +420,121 @@
   text-align: right;
   line-height: 1.4;
 }
-.dt-col-item {
-  display: flex;
-  align-items: center;
+/* a11y-target：三个勾选列的轨宽 = 勾选框热区常量（24px，WCAG 2.5.8 实际渲染值），
+   不参与缩放；其余列轨用 fr/auto 自适应。 */
+/* a11y-target：轨宽是热区常量（24px）+ 固定列宽；两行共用同一组列位，表头与行才对齐 */
+.dt-col-item,
+.dt-col-head-labels,
+.dt-col-head-ctrls {
+  display: grid;
+  grid-template-columns:
+    24px 24px 24px
+    minmax(56px, 1fr)
+    76px 150px;
   gap: calc(6px * var(--vcl-scale));
+  align-items: center;
+}
+.dt-col-item {
   /* 左右留出色条空间，避免固定区域色条与 checkbox/按钮重叠 */
   padding: calc(3px * var(--vcl-scale)) calc(6px * var(--vcl-scale));
   font-size: var(--vcl-fs-13);
+  line-height: var(--vcl-text-body-line);
 }
+/* ---- 表头（两行结构，随列表一起滚 —— 原型要点：表头控制行在列表容器内）---- */
+.dt-col-head {
+  position: sticky;
+  top: calc(-1 * var(--vcl-space-1));
+  background: var(--vcl-color-surface);
+  padding-bottom: calc(4px * var(--vcl-scale));
+  border-bottom: 1px solid var(--vcl-color-border-light);
+  margin-bottom: calc(2px * var(--vcl-scale));
+  display: grid;
+  gap: 2px;
+  z-index: 1;
+}
+.dt-col-head-labels {
+  font-size: var(--vcl-fs-11);
+  color: var(--vcl-color-text-muted);
+  line-height: 1.4;
+}
+.dt-col-head-title {
+  /* 列名表头与行内 .dt-col-title 对齐（同列轨 1fr） */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dt-col-head-label {
+  white-space: nowrap;
+  text-align: center;
+}
+.dt-col-head-ctrls {
+  font-size: var(--vcl-fs-11);
+  line-height: var(--vcl-text-label-line);
+}
+.dt-col-head-spacer {
+  /* 占住「列名」那格（1fr 轨），让重置/三段开关落进宽度与顺序列 */
+  min-width: 0;
+}
+.dt-col-master {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  color: var(--vcl-color-text-muted);
+  white-space: nowrap;
+}
+/* a11y-target：热区固定 24px（WCAG 2.5.8 AA），表头全选是标题级控件不随缩放缩水 */
+.dt-col-master input[type='checkbox'] {
+  width: calc(14px * var(--vcl-scale));
+  height: calc(14px * var(--vcl-scale));
+  min-width: 24px;
+  min-height: 24px;
+  accent-color: var(--vcl-color-primary);
+  cursor: pointer;
+}
+.dt-col-reset-width {
+  padding: 1px calc(6px * var(--vcl-scale));
+  font-size: var(--vcl-fs-11);
+  line-height: var(--vcl-text-label-line);
+  border: 1px solid var(--vcl-color-border);
+  border-radius: var(--vcl-radius-sm);
+  background: var(--vcl-color-surface);
+  color: var(--vcl-color-primary-on-surface);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dt-col-reset-width:disabled {
+  opacity: var(--vcl-disabled-opacity);
+  cursor: not-allowed;
+}
+@media (hover: hover) {
+  .dt-col-reset-width:not(:disabled):hover {
+    border-color: var(--vcl-color-primary);
+  }
+}
+.dt-col-fix-master {
+  display: inline-flex;
+  gap: 2px;
+}
+.dt-col-fix-master button {
+  padding: 1px calc(6px * var(--vcl-scale));
+  font-size: var(--vcl-fs-11);
+  line-height: var(--vcl-text-label-line);
+  border: 1px solid var(--vcl-color-border);
+  border-radius: var(--vcl-radius-sm);
+  background: var(--vcl-color-surface);
+  color: var(--vcl-color-text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dt-col-fix-master button.active {
+  background: var(--vcl-color-primary);
+  border-color: var(--vcl-color-primary);
+  color: #fff;
+}
+
 .dt-col-item.hidden .dt-col-title {
   color: var(--vcl-color-text-muted);
   text-decoration: line-through;
@@ -472,8 +582,7 @@
   cursor: pointer;
 }
 .dt-col-title {
-  flex: 1;
-  min-width: 0;
+  min-width: calc(56px * var(--vcl-scale));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -487,23 +596,67 @@
   color: var(--vcl-color-text-muted);
   font-variant-numeric: tabular-nums;
 }
-.dt-col-width button {
-  /* a11y-target：热区固定 24px（WCAG 2.5.8 AA 实际渲染值），不随 --vcl-scale 缩水。
-     列宽微调钮是 340px 面板行里的次级控件，44px 会挤爆整行，故取 AA 的 24px。 */
-  min-width: 24px;
-  min-height: 24px;
-  padding: 0 calc(3px * var(--vcl-scale));
-  font-size: var(--vcl-fs-12);
-}
-.dt-col-width span {
+/* 宽度步进（2026-11-26 改版）：数字在左、上下箭头在右 —— 与 Input number 步进器同形态。 */
+.dt-col-width-value {
   min-width: calc(30px * var(--vcl-scale));
   text-align: center;
+  color: var(--vcl-color-text);
+}
+.dt-col-width-ctl {
+  display: inline-flex;
+  flex-direction: column;
+  border: 1px solid var(--vcl-color-border);
+  border-radius: var(--vcl-radius-sm);
+  overflow: hidden;
+}
+.dt-col-width-ctl button {
+  /* 视觉 13px 高（两枚竖排共 26px，行高不变）；热区用伪元素扩到 44px ——
+     直接 min-height 44 会把每行撑到 88px，面板一半屏幕变成空白。 */
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(18px * var(--vcl-scale));
+  height: calc(13px * var(--vcl-scale));
+  padding: 0;
+  border: none;
+  background: var(--vcl-color-bg-alt);
+  color: var(--vcl-color-text-secondary);
+  cursor: pointer;
+}
+.dt-col-width-ctl button::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--vcl-touch-target);
+  height: var(--vcl-touch-target);
+  translate: -50% -50%;
+}
+.dt-col-width-ctl button + button {
+  border-top: 1px solid var(--vcl-color-border-light);
+}
+.dt-col-width-ctl button:disabled {
+  opacity: var(--vcl-disabled-opacity);
+  cursor: not-allowed;
+}
+@media (hover: hover) {
+  .dt-col-width-ctl button:hover:not(:disabled) {
+    background: var(--vcl-color-bg-hover, rgba(0, 0, 0, 0.06));
+    color: var(--vcl-color-primary-on-surface);
+  }
 }
 .dt-col-ops {
   display: flex;
   align-items: center;
   gap: calc(4px * var(--vcl-scale));
   flex-shrink: 0;
+  justify-content: flex-end;
+}
+/* 上移/下移并排（与固定三段同属「顺序 / 固定」那一格） */
+.dt-col-move {
+  display: inline-flex;
+  gap: 2px;
 }
 /* touch-exempt: 同上，列设置面板的单行宽度预算有限；高度已达 44px 热区。 */
 .dt-col-ops button {

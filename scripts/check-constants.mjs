@@ -182,6 +182,7 @@ console.log(`[3] CSS 未登记断点 ${cssHits.length}（已登记 ${[...allowed
 const ELLIPSIS_VERDICTS = new Map([
   ['cl-text', 'title'],
   ['ct-title', 'title'],
+  ['dt-col-head-title', 'title'],
   ['ip-thumb-label', 'title'],
   ['ip-title', 'title'],
   ['tree-node-label', 'title'],

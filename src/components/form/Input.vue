@@ -400,7 +400,9 @@ const floatingRaised = computed(() => {
             @pointercancel="clearHold"
             @click="onBtnClick(1)"
           >
-            <IconSvg type="plus" size="sm" />
+            <!-- 桌面竖排用上下箭头（语义 = 数值增减方向）；触屏横排时 CSS 换 chevron 左右 -->
+            <IconSvg type="arrow-up" size="sm" class="step-icon-vert" />
+            <IconSvg type="chevron-left" size="sm" class="step-icon-horz" />
           </button>
           <button
             type="button"
@@ -414,7 +416,8 @@ const floatingRaised = computed(() => {
             @pointercancel="clearHold"
             @click="onBtnClick(-1)"
           >
-            <IconSvg type="minus" size="sm" />
+            <IconSvg type="arrow-down" size="sm" class="step-icon-vert" />
+            <IconSvg type="chevron-right" size="sm" class="step-icon-horz" />
           </button>
         </div>
       </div>

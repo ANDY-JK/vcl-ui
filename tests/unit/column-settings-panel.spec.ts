@@ -51,6 +51,8 @@ interface Ctx {
   columnOrder: ReturnType<typeof ref<string[]>>
   userResizedCols: ReturnType<typeof ref<Set<string>>>
   dynamicFixedLeft: ReturnType<typeof ref<Set<string>>>
+  sortDisabledOverrides: ReturnType<typeof ref<Set<string>>>
+  filterDisabledOverrides: ReturnType<typeof ref<Set<string>>>
   dynamicFixedRight: ReturnType<typeof ref<Set<string>>>
   visibleColumns: ReturnType<typeof computed<Column[]>>
   isColumnFixed: (col: Column) => 'left' | 'right' | false
@@ -98,6 +100,9 @@ function makeCtx(over: Partial<Ctx> = {}): Ctx {
     userResizedCols,
     dynamicFixedLeft,
     dynamicFixedRight,
+    // 2026-11-26 列设置改版新增：排序/筛选入口的运行时开关
+    sortDisabledOverrides: ref(new Set<string>()),
+    filterDisabledOverrides: ref(new Set<string>()),
     visibleColumns,
     isColumnFixed,
     fixLeftCascade,
@@ -134,12 +139,35 @@ const q = <T extends Element = HTMLElement>(sel: string) => document.querySelect
 const items = () => [...document.querySelectorAll('.dt-col-item')] as HTMLElement[]
 const itemByTitle = (title: string) =>
   items().find((el) => el.querySelector('.dt-col-title')?.textContent?.trim() === title)!
+/**
+ * 2026-11-26 列设置改版后，顶部那排孤立按钮没了：
+ *   全部隐藏/全部显示 → 表头第一个「☑ 全」（无文字，靠 title / aria-label 区分）
+ *   重置列宽           → .dt-col-reset-width
+ *   全部固定左/右/取消固定 → .dt-col-fix-master 里的三段开关
+ * quickBtn 按**语义名**找，与按钮文案解耦 —— 改版换位置不用改断言。
+ */
+const masterCheckbox = (index: number) =>
+  document.querySelectorAll<HTMLInputElement>('.dt-col-master input[type=checkbox]')[index]
+const resetWidthBtn = () => q<HTMLButtonElement>('.dt-col-reset-width')
+const fixMasterBtn = (label: '左' | '右' | '无') =>
+  ([...document.querySelectorAll('.dt-col-fix-master button')] as HTMLButtonElement[]).find(
+    (b) => b.textContent?.trim() === label,
+  )
 const quickBtn = (label: string) => {
-  const btns = [...document.querySelectorAll('.dt-col-quick-actions button')] as HTMLButtonElement[]
-  return btns.find((b) => b.textContent?.trim() === label)
+  if (label === '全部隐藏' || label === '全部显示') return masterCheckbox(0)
+  if (label === '重置列宽') return resetWidthBtn()
+  if (label === '全部固定左') return fixMasterBtn('左')
+  if (label === '全部固定右') return fixMasterBtn('右')
+  if (label === '取消固定') return fixMasterBtn('无')
+  return undefined
 }
 const searchInput = () => q<HTMLInputElement>('.dt-col-search')
-const widthText = (title: string) => itemByTitle(title).querySelector('.dt-col-width span')?.textContent?.trim()
+// 2026-11-26 改版：宽度步进 = [数值, 上(加宽), 下(收窄)]
+const widthText = (title: string) => itemByTitle(title).querySelector('.dt-col-width-value')?.textContent?.trim()
+const widerOf = (title: string) =>
+  itemByTitle(title).querySelectorAll('.dt-col-width-ctl button')[0] as HTMLButtonElement
+const narrowerOf = (title: string) =>
+  itemByTitle(title).querySelectorAll('.dt-col-width-ctl button')[1] as HTMLButtonElement
 const opsOf = (title: string) => [...itemByTitle(title).querySelectorAll('.dt-col-ops button')] as HTMLButtonElement[]
 const footerFixed = () => q('.dt-col-footer-fixed')?.textContent?.trim() ?? ''
 
@@ -323,12 +351,16 @@ describe('全部显示 / 全部隐藏', () => {
     expect(ctx.hiddenColumns.value.has('city')).toBe(false)
   })
 
-  it('**全部隐藏后按钮文案变「全部显示」**（同一按钮双语义）', async () => {
+  it('**全部隐藏后 ☑ 全变「全不勾」状态**（2026-11-26 改版：按钮文案换成三态勾选）', async () => {
     await openPanel()
-    quickBtn('全部隐藏')!.click()
+    const m = quickBtn('全部隐藏')! as HTMLInputElement
+    expect(m.checked, '初始全可见 → 勾着').toBe(true)
+    m.click()
     await nextTick()
-    expect(quickBtn('全部显示'), '按钮应切换文案').toBeTruthy()
-    expect(quickBtn('全部隐藏')).toBeUndefined()
+    const m2 = quickBtn('全部隐藏')! as HTMLInputElement
+    expect(m2.checked, '全隐藏后 → 不勾').toBe(false)
+    // 元素仍存在（不是「文案换成另一颗按钮」—— 是同一个勾选框状态翻转）
+    expect(m2).toBeTruthy()
   })
 
   it('**点「全部显示」清空隐藏集合**', async () => {
@@ -339,23 +371,21 @@ describe('全部显示 / 全部隐藏', () => {
     expect(ctx.hiddenColumns.value.size).toBe(0)
   })
 
-  it('**只要不是全可见，按钮就显示「全部显示」**（一处隐藏也提示可一键恢复）', async () => {
-    ctx.hiddenColumns.value = new Set(['age'])
+  it('**部分隐藏时 ☑ 全是「半勾」**（indeterminate，一眼看出没全隐）', async () => {
+    ctx.hiddenColumns.value = new Set(['city'])
     await openPanel()
-    expect(quickBtn('全部显示'), '部分隐藏时也是「全部显示」').toBeTruthy()
-    expect(quickBtn('全部隐藏')).toBeUndefined()
-
-    quickBtn('全部显示')!.click()
-    await nextTick()
-    expect(ctx.hiddenColumns.value.size).toBe(0)
+    const m = quickBtn('全部隐藏')! as HTMLInputElement
+    expect(m.checked, '部分隐藏 → 不是全勾').toBe(false)
+    expect(m.indeterminate, '部分隐藏 → 半勾').toBe(true)
   })
+
 })
 
 /* ═══════════ 列宽微调与重置 ═══════════ */
 
 describe('列宽', () => {
-  const minusOf = (title: string) => itemByTitle(title).querySelectorAll('.dt-col-width button')[0] as HTMLButtonElement
-  const plusOf = (title: string) => itemByTitle(title).querySelectorAll('.dt-col-width button')[1] as HTMLButtonElement
+  const minusOf = narrowerOf
+  const plusOf = widerOf
 
   it('**默认宽度回退到表头最小宽与 60 的较大者**', async () => {
     ctx.headerMinW = () => 42
@@ -590,15 +620,22 @@ describe('快捷固定', () => {
     await nextTick()
     expect(quickBtn('全部固定左')!.classList.contains('active')).toBe(true)
 
+    // 2026-11-26 三段开关：再点同一段是幂等（保持固定）；取消要点「无」
     quickBtn('全部固定左')!.click()
     await nextTick()
-    expect(ctx.dynamicFixedLeft.value.size, '再点应取消').toBe(0)
-    expect(quickBtn('全部固定左')!.classList.contains('active')).toBe(false)
+    expect(ctx.dynamicFixedLeft.value.size, '再点同段 → 仍固定（幂等）').toBeGreaterThan(0)
+    quickBtn('取消固定')!.click()
+    await nextTick()
+    expect(ctx.dynamicFixedLeft.value.size, '点「无」→ 取消').toBe(0)
   })
 
-  it('**「取消固定」在无任何固定时禁用**', async () => {
+  it('**「无」段在无固定时是选中态**（三段开关：无 = 当前状态，不是动作按钮）', async () => {
+    // 2026-11-26 改版：取消固定从「禁用的动作按钮」变成三段开关的「无」段 ——
+    // 没固定时「无」正是当前值，必须可点（点了幂等），且高亮可见。
     await openPanel()
-    expect(quickBtn('取消固定')!.disabled).toBe(true)
+    const noneBtn = quickBtn('取消固定')!
+    expect(noneBtn.disabled, '三段开关的段永远可点').toBe(false)
+    expect(noneBtn.classList.contains('active'), '无固定 → 「无」段高亮').toBe(true)
   })
 
   it('**有固定时「取消固定」可用并清空两侧**', async () => {
@@ -712,5 +749,57 @@ describe('固定区不变量：连续前缀 / 连续后缀', () => {
     vm.unfixFromMenu(order[order.length - 1]!)
     await nextTick()
     expect(isSuffix(ctx.dynamicFixedRight.value, order), '取消后仍为后缀').toBe(true)
+  })
+})
+/* ═══════════ 2026-11-26 改版新增：排序/筛选运行时开关 + 反选 ═══════════ */
+
+describe('排序 / 筛选运行时开关（2026-11-26 改版）', () => {
+  it('**每行有排序/筛选两个勾选框**（列定义不支持时禁用而非隐藏）', async () => {
+    await openPanel()
+    const item = itemByTitle('姓名')
+    expect(item.querySelector<HTMLInputElement>('.dt-col-sort-check')!.checked).toBe(true)
+    expect(item.querySelector<HTMLInputElement>('.dt-col-filter-check')!.checked).toBe(true)
+  })
+
+  it('**取消一列的排序 → sortDisabledOverrides 记录该列**（表格本体读同一 Map 渲染表头）', async () => {
+    await openPanel()
+    const item = itemByTitle('姓名')
+    item.querySelector<HTMLInputElement>('.dt-col-sort-check')!.click()
+    await nextTick()
+    expect(ctx.sortDisabledOverrides.value.has('name'), '被关掉的列进覆盖集').toBe(true)
+    // 再点恢复
+    item.querySelector<HTMLInputElement>('.dt-col-sort-check')!.click()
+    await nextTick()
+    expect(ctx.sortDisabledOverrides.value.has('name')).toBe(false)
+  })
+
+  it('**表头 ☑ 全（排序）：半勾 → 点击全关**', async () => {
+    // 先关掉一列 → 半勾态
+    ctx.sortDisabledOverrides.value = new Set(['name'])
+    await openPanel()
+    const master = document.querySelectorAll<HTMLInputElement>('.dt-col-master input[type=checkbox]')[1]
+    expect(master.indeterminate, '部分关闭 → 半勾').toBe(true)
+    master.click()
+    await nextTick()
+    expect(ctx.sortDisabledOverrides.value.size, '半勾时点 = 全关（3 列都进覆盖集）').toBe(4)
+  })
+
+  it('**表头 ☑ 全（排序）：全关 → 点击全开**', async () => {
+    ctx.sortDisabledOverrides.value = new Set(['name', 'code', 'city', 'age'])
+    await openPanel()
+    const master = document.querySelectorAll<HTMLInputElement>('.dt-col-master input[type=checkbox]')[1]
+    expect(master.checked).toBe(false)
+    master.click()
+    await nextTick()
+    expect(ctx.sortDisabledOverrides.value.size, '全关时点 = 全开').toBe(0)
+  })
+
+  it('**筛选 ☑ 全独立于排序 ☑ 全**（两个维度互不影响）', async () => {
+    await openPanel()
+    const sortMaster = document.querySelectorAll<HTMLInputElement>('.dt-col-master input[type=checkbox]')[1]
+    sortMaster.click()
+    await nextTick()
+    expect(ctx.sortDisabledOverrides.value.size).toBe(4)
+    expect(ctx.filterDisabledOverrides.value.size, '筛选不动').toBe(0)
   })
 })

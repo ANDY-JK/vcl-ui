@@ -50,6 +50,12 @@ export function useTableColumns(
   // --- 列显隐 ---
   const hiddenColumns = ref<Set<string>>(new Set())
 
+  // --- 排序 / 筛选入口的运行时开关（列设置面板改版 2026-11-26）---
+  // 存「被关掉」的列 key：不覆盖 = 跟列定义走（col.sortable / col.filterable）。
+  // 面板表头 ☑ 全 / 反选 都是维度级批量写这里；DataTable 渲染表头时合成判断。
+  const sortDisabledOverrides = ref<Set<string>>(new Set())
+  const filterDisabledOverrides = ref<Set<string>>(new Set())
+
   // --- 动态固定列（右键菜单操作，级联规则：第N列固定 → 1~N 全固定） ---
   const dynamicFixedLeft = ref<Set<string>>(new Set())
   const dynamicFixedRight = ref<Set<string>>(new Set())
@@ -552,6 +558,8 @@ export function useTableColumns(
 
   return {
     hiddenColumns,
+    sortDisabledOverrides,
+    filterDisabledOverrides,
     visibleColumns,
     displayColumns,
     resizing,

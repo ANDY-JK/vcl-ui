@@ -37,7 +37,9 @@ const _colSettingsShow = ref(false)
 const _colSettingsAbove = ref(false)
 const _colSettingsStyle = ref<Record<string, string>>({})
 const colSettingsRef = ref<HTMLElement | null>(null)
-const _colSettingsWidth = 380
+// 面板宽度：380 → 480（2026-11-26 改版）。原型口径就是 ~480：
+// 新表头有 6 条列轨（勾选/排序/筛选/列名/宽度/顺序固定），380px 下列名列被压到只剩一个字。
+const _colSettingsWidth = 480
 /** 面板列列表：全部列（含隐藏列），按当前拖拽顺序 */
 const _settingsColumns = computed(() => sortColumnsByOrder(props.columns, _columnOrder.value))
 /** 列名搜索关键词 */
@@ -112,8 +114,60 @@ function toggleAllColsVisible(show: boolean) {
     hiddenColumns.value = new Set(_settingsColumns.value.map((c) => c.key).slice(1))
   }
 }
-/** 当前是否全部列可见（驱动「全部隐藏/全部显示」切换按钮文案） */
-const allColumnsVisible = computed(() => hiddenColumns.value.size === 0)
+/* ===== 排序 / 筛选的运行时开关（2026-11-26 列设置改版）=====
+   原型要点②：排序/筛选以前只有「列定义时写死」，14 列想全关要点 14 次。
+   这里给**每列一个运行时覆盖**：Map 存「被关掉的列 key」，不覆盖 = 跟列定义走。
+   面板内改完经 context 同步给表格本体（DataTable.vue 读这两个 Map 渲染表头）。 */
+const sortDisabledOverrides = injectDataTableContext().sortDisabledOverrides
+const filterDisabledOverrides = injectDataTableContext().filterDisabledOverrides
+
+/** 列的排序入口当前是否可用（列定义与覆盖开关的合成） */
+function isSortOn(col: Column): boolean {
+  return col.sortable !== false && !sortDisabledOverrides.value.has(col.key)
+}
+function isFilterOn(col: Column): boolean {
+  return col.filterable !== false && !filterDisabledOverrides.value.has(col.key)
+}
+function toggleSortOn(col: Column) {
+  const next = new Set(sortDisabledOverrides.value)
+  if (isSortOn(col)) next.add(col.key)
+  else next.delete(col.key)
+  sortDisabledOverrides.value = next
+}
+function toggleFilterOn(col: Column) {
+  const next = new Set(filterDisabledOverrides.value)
+  if (isFilterOn(col)) next.add(col.key)
+  else next.delete(col.key)
+  filterDisabledOverrides.value = next
+}
+
+/** 三态：all / some / none（只看当前**过滤结果**？不 —— 全选是维度级操作，看全量列） */
+type MasterState = 'all' | 'some' | 'none'
+function masterStateOf(on: (c: Column) => boolean): MasterState {
+  const cols = _settingsColumns.value
+  const n = cols.filter(on).length
+  if (n === 0) return 'none'
+  if (n === cols.length) return 'all'
+  return 'some'
+}
+const visibleMasterState = computed<MasterState>(() =>
+  hiddenColumns.value.size === 0 ? 'all' : hiddenColumns.value.size >= _settingsColumns.value.length ? 'none' : 'some',
+)
+const sortMasterState = computed<MasterState>(() => masterStateOf(isSortOn))
+const filterMasterState = computed<MasterState>(() => masterStateOf(isFilterOn))
+
+/** 维度级全开 / 全关（表头 ☑ 全：点一下全关、再点全开；半勾时点 = 全开） */
+function toggleAllSortable(off: boolean) {
+  sortDisabledOverrides.value = off
+    ? new Set(_settingsColumns.value.filter((c) => c.sortable !== false).map((c) => c.key))
+    : new Set()
+}
+function toggleAllFilterable(off: boolean) {
+  filterDisabledOverrides.value = off
+    ? new Set(_settingsColumns.value.filter((c) => c.filterable !== false).map((c) => c.key))
+    : new Set()
+}
+
 /** 是否已存在手动调整的列宽（驱动「重置列宽」按钮亮起/置灰） */
 const _userResizeTick = ref(0)
 watch(columnWidths, () => {
@@ -221,13 +275,6 @@ const allFixedRight = computed(() => {
   const keys = visibleColumns.value.map((c) => c.key)
   return keys.length > 0 && keys.every((k) => dynamicFixedRight.value.has(k))
 })
-/** 是否没有任何动态固定（驱动「取消固定」置灰；静态 fixed 由 props 决定，不受本按钮影响） */
-const nothingFixed = computed(() => dynamicFixedLeft.value.size === 0 && dynamicFixedRight.value.size === 0)
-/** 固定开关：激活时再点取消，未激活时全部固定到该侧 */
-function toggleAllFixed(side: 'left' | 'right') {
-  const active = side === 'left' ? allFixedLeft.value : allFixedRight.value
-  setAllFixed(active ? null : side)
-}
 /** 列头右键「取消固定」：从该列断开区域（保留外侧固定） */
 function onUnfixFromMenu(colKey: string) {
   const keys = _settingsColumns.value.map((c) => c.key)
@@ -268,44 +315,93 @@ defineExpose({
       @click.stop
     >
       <input v-model="colKeyword" class="dt-col-search" :placeholder="t('table.searchCols')" />
-      <div class="dt-col-quick-actions">
-        <button
-          type="button"
-          :title="allColumnsVisible ? t('table.hideAllKeepFirst') : t('table.showAllCols')"
-          @click="allColumnsVisible ? toggleAllColsVisible(false) : toggleAllColsVisible(true)"
-        >
-          {{ allColumnsVisible ? t('table.hideAllCols') : t('table.showAllCols') }}
-        </button>
-        <button
-          type="button"
-          class="dt-reset-width-btn"
-          :disabled="!hasManualWidths"
-          :title="t('table.resetColWidthsHint')"
-          @click="resetColumnWidths"
-        >
-          {{ t('table.resetColWidths') }}
-        </button>
-        <button
-          type="button"
-          :class="{ active: allFixedLeft }"
-          :title="allFixedLeft ? t('table.unfixAllLeft') : t('table.fixAllLeft')"
-          @click="toggleAllFixed('left')"
-        >
-          {{ t('table.fixAllLeftShort') }}
-        </button>
-        <button
-          type="button"
-          :class="{ active: allFixedRight }"
-          :title="allFixedRight ? t('table.unfixAllRight') : t('table.fixAllRight')"
-          @click="toggleAllFixed('right')"
-        >
-          {{ t('table.fixAllRightShort') }}
-        </button>
-        <button type="button" :disabled="nothingFixed" :title="t('table.clearAllFixed')" @click="setAllFixed(null)">
-          {{ t('table.unfixAll') }}
-        </button>
-      </div>
       <div class="dt-col-list">
+        <!-- 表头两行：上行是「列 / 排序 / 筛选 / 列名 / 宽度 / 顺序·固定」标签 + 维度级控制（全选 / 重置 / 三段固定），
+             下行是三态全选 ☑（全勾 / 半勾 / 全不勾）。原型要点：全选跟着列走，顶部不再另起一套按钮。 -->
+        <div class="dt-col-head">
+          <div class="dt-col-head-labels">
+            <span class="dt-col-head-cell" :title="t('table.colVisHeadHint')">{{ t('table.dimVisible') }}</span>
+            <span class="dt-col-head-cell" :title="t('table.colSortHeadHint')">{{ t('table.dimSort') }}</span>
+            <span class="dt-col-head-cell" :title="t('table.colFilterHeadHint')">{{ t('table.dimFilter') }}</span>
+            <span class="dt-col-head-cell dt-col-head-title" :title="t('table.colNameHead')">{{
+              t('table.colNameHead')
+            }}</span>
+            <span class="dt-col-head-cell dt-col-head-label">{{ t('table.widthHead') }}</span>
+            <span class="dt-col-head-cell dt-col-head-label">{{ t('table.orderFixedHead') }}</span>
+          </div>
+          <div class="dt-col-head-ctrls">
+            <label class="dt-col-master" :title="t('table.masterVisibleHint')">
+              <input
+                type="checkbox"
+                :checked="visibleMasterState === 'all'"
+                :indeterminate="visibleMasterState === 'some'"
+                :aria-label="t('table.masterVisibleAria')"
+                @change="
+                  toggleAllColsVisible(
+                    visibleMasterState !== 'all',
+                  ) /* 全开→点=全隐藏；半勾/全不勾→点=全显示（三态同语义） */
+                "
+              />
+              <span>{{ t('table.masterAll') }}</span>
+            </label>
+            <label class="dt-col-master" :title="t('table.masterSortHint')">
+              <input
+                type="checkbox"
+                :checked="sortMasterState === 'all'"
+                :indeterminate="sortMasterState === 'some'"
+                :aria-label="t('table.masterSortAria')"
+                @change="toggleAllSortable(sortMasterState !== 'none')"
+              />
+              <span>{{ t('table.masterAll') }}</span>
+            </label>
+            <label class="dt-col-master" :title="t('table.masterFilterHint')">
+              <input
+                type="checkbox"
+                :checked="filterMasterState === 'all'"
+                :indeterminate="filterMasterState === 'some'"
+                :aria-label="t('table.masterFilterAria')"
+                @change="toggleAllFilterable(filterMasterState !== 'none')"
+              />
+              <span>{{ t('table.masterAll') }}</span>
+            </label>
+            <span class="dt-col-head-spacer" />
+            <button
+              type="button"
+              class="dt-col-reset-width"
+              :disabled="!hasManualWidths"
+              :title="t('table.resetColWidthsHint')"
+              @click="resetColumnWidths"
+            >
+              {{ t('table.resetColWidths') }}
+            </button>
+            <span class="dt-col-fix-master" role="group" :aria-label="t('table.fixMasterAria')">
+              <button
+                type="button"
+                :class="{ active: allFixedLeft }"
+                :title="t('table.fixAllLeft')"
+                @click="setAllFixed('left')"
+              >
+                {{ t('table.leftShort') }}
+              </button>
+              <button
+                type="button"
+                :class="{ active: !allFixedLeft && !allFixedRight }"
+                :title="t('table.clearAllFixed')"
+                @click="setAllFixed(null)"
+              >
+                {{ t('common.none') }}
+              </button>
+              <button
+                type="button"
+                :class="{ active: allFixedRight }"
+                :title="t('table.fixAllRight')"
+                @click="setAllFixed('right')"
+              >
+                {{ t('table.rightShort') }}
+              </button>
+            </span>
+          </div>
+        </div>
         <div
           v-for="{ col, i } in _filteredSettingsColumns"
           :key="col.key"
@@ -322,31 +418,64 @@ defineExpose({
             :aria-label="t('table.showCol', { name: colTitle(col) })"
             @change="toggleColVisible(col.key)"
           />
+          <!-- 排序 / 筛选入口开关（列定义 disabled 时勾选框也 disabled：静态不支持的不给假开关） -->
+          <input
+            type="checkbox"
+            class="dt-col-sort-check"
+            :checked="isSortOn(col)"
+            :disabled="col.sortable === false"
+            :aria-label="t('table.colSortAria', { name: colTitle(col) })"
+            @change="toggleSortOn(col)"
+          />
+          <input
+            type="checkbox"
+            class="dt-col-filter-check"
+            :checked="isFilterOn(col)"
+            :disabled="col.filterable === false"
+            :aria-label="t('table.colFilterAria', { name: colTitle(col) })"
+            @change="toggleFilterOn(col)"
+          />
           <span class="dt-col-title" :title="colTitle(col)">{{ colTitle(col) }}</span>
           <span class="dt-col-width">
-            <button
-              type="button"
-              :disabled="colWidthPx(col) <= Math.max(headerMinW(col), 30)"
-              :title="t('table.narrower')"
-              @click="adjustColWidth(col.key, -10)"
-            >
-              −
-            </button>
-            <span :title="t('table.colWidthPx', { n: colWidthPx(col) })">{{ colWidthPx(col) }}</span>
-            <button type="button" :title="t('table.wider')" @click="adjustColWidth(col.key, 10)">+</button>
+            <!-- 步进形态与 Input number 一致：上下箭头（桌面竖排语义 = 数值方向），
+                 数字在中间只读展示（列宽在面板里是微调，不开放自由输入 ——
+                 自由输入要失焦校验/钳制，面板窄放不下错误文案，与 input-stepper 行为对齐） -->
+            <span class="dt-col-width-value" :title="t('table.colWidthPx', { n: colWidthPx(col) })">{{
+              colWidthPx(col)
+            }}</span>
+            <span class="dt-col-width-ctl">
+              <button
+                type="button"
+                :disabled="colWidthPx(col) >= 2000"
+                :title="t('table.wider')"
+                @click="adjustColWidth(col.key, 10)"
+              >
+                <IconSvg type="chevron-up" size="xs" />
+              </button>
+              <button
+                type="button"
+                :disabled="colWidthPx(col) <= Math.max(headerMinW(col), 30)"
+                :title="t('table.narrower')"
+                @click="adjustColWidth(col.key, -10)"
+              >
+                <IconSvg type="chevron-down" size="xs" />
+              </button>
+            </span>
           </span>
           <span class="dt-col-ops">
-            <button type="button" :disabled="i === 0" :title="t('table.moveUp')" @click="moveCol(col.key, -1)">
-              <IconSvg type="arrow-up" size="xs" />
-            </button>
-            <button
-              type="button"
-              :disabled="i === _settingsColumns.length - 1"
-              :title="t('table.moveDown')"
-              @click="moveCol(col.key, 1)"
-            >
-              <IconSvg type="arrow-down" size="xs" />
-            </button>
+            <span class="dt-col-move">
+              <button type="button" :disabled="i === 0" :title="t('table.moveUp')" @click="moveCol(col.key, -1)">
+                <IconSvg type="arrow-up" size="xs" />
+              </button>
+              <button
+                type="button"
+                :disabled="i === _settingsColumns.length - 1"
+                :title="t('table.moveDown')"
+                @click="moveCol(col.key, 1)"
+              >
+                <IconSvg type="arrow-down" size="xs" />
+              </button>
+            </span>
             <span class="dt-col-fixed-group" :class="{ disabled: hiddenColumns.has(col.key) }">
               <button
                 type="button"

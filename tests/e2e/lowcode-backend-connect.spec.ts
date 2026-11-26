@@ -287,7 +287,11 @@ test('两个标签页：一个刚改名、另一个拿旧版本号删除 → 被
   await stableA.locator('[data-test="rename-btn"]').click()
   await stableA.locator('[data-test="rename-input"]').fill(`并发删除表（甲改）-${RUN}`)
   await stableA.locator('[data-test="rename-save"]').click()
-  await expect(a.locator('.lcn-demo-nav').locator('.lcn-demo-item').filter({ hasText: '甲改' })).toBeVisible({
+  // 定位器必须带 RUN 后缀：只 filter('甲改') 会撞上**之前运行**留在 store 里的同名旧表
+  // （脏 store 跨运行持久化，第 3 次跑整链时 strict mode 撞出 3 个元素 → 假红，TD-135）
+  await expect(
+    a.locator('.lcn-demo-nav').locator('.lcn-demo-item').filter({ hasText: `并发删除表（甲改）-${RUN}` }),
+  ).toBeVisible({
     timeout: 15_000,
   })
 

@@ -411,6 +411,8 @@ const {
   _resizeJustEnded,
   dynamicFixedLeft,
   dynamicFixedRight,
+  sortDisabledOverrides,
+  filterDisabledOverrides,
   _columnOrder,
   _dragCol,
   _dragOverCol,
@@ -420,6 +422,12 @@ const {
   onColDrop,
   onColDragEnd,
 } = useTableColumns(props, tableWrapRef, _displayDataRef as ComputedRef<TableRow[]>, _actionColWidth)
+
+/* ---- 排序 / 筛选入口的最终可用性（列定义 ⋀ 运行时开关，2026-11-26 列设置改版）----
+   列设置面板表头的 ☑ 全 / 反选写 sortDisabledOverrides / filterDisabledOverrides，
+   表头与卡片视图渲染一律走这两个 helper —— 6 处 v-if 不在模板里写长表达式。 */
+const _sortOn = (col: Column) => col.sortable !== false && !sortDisabledOverrides.value.has(col.key)
+const _filterOn = (col: Column) => col.filterable !== false && !filterDisabledOverrides.value.has(col.key)
 /** 存在左侧固定列时，选择框列并入左侧固定（未开启固定则随内容滚动） */
 const _hasFixedLeftCol = computed(() => _displayColumns.value.some((c) => isColumnFixed(c) === 'left'))
 /** 存在右侧固定列时，操作列并入右侧固定（未开启固定则随内容滚动） */
@@ -1467,6 +1475,8 @@ provideDataTableContext({
   userResizedCols: _userResizedCols,
   dynamicFixedLeft,
   dynamicFixedRight,
+  sortDisabledOverrides,
+  filterDisabledOverrides,
   visibleColumns,
   isColumnFixed,
   fixLeftCascade,
@@ -1653,11 +1663,11 @@ provideDataTableContext({
                     <slot name="header-cell" :column="col">
                       <span class="th-title">{{ colTitle(col) }}</span>
                     </slot>
-                    <span v-if="col.sortable !== false || col.filterable !== false" class="th-actions">
+                    <span v-if="_sortOn(col) || _filterOn(col)" class="th-actions">
                       <!-- 排序指示：纯装饰（内部图标 aria-hidden）。排序语义由 th 上的
                            aria-sort 与 onThKeydown 承载——aria-label 放这个无角色 span 上
                            会被 axe 判 aria-prohibited-attr（无效属性） -->
-                      <span v-if="col.sortable !== false" class="sort-arrows">
+                      <span v-if="_sortOn(col)" class="sort-arrows">
                         <IconSvg
                           type="chevron-up"
                           size="sm"
@@ -1674,7 +1684,7 @@ provideDataTableContext({
                         />
                       </span>
                       <span
-                        v-if="col.filterable !== false"
+                        v-if="_filterOn(col)"
                         class="th-filter-icon"
                         :class="{
                           'has-filter': isFilterActive(col.key),
@@ -2097,10 +2107,10 @@ provideDataTableContext({
                 }"
                 @contextmenu.prevent="showContextMenu(col, $event)"
               >
-                <span class="card-field-label" @click.stop="col.sortable !== false && toggleSort(col)">
+                <span class="card-field-label" @click.stop="_sortOn(col) && toggleSort(col)">
                   {{ colTitle(col) }}
                   <span
-                    v-if="col.sortable !== false"
+                    v-if="_sortOn(col)"
                     class="sort-arrows card-sort-arrows"
                     :class="{ 'sort-active': sortState.key === col.key }"
                   >
@@ -2118,7 +2128,7 @@ provideDataTableContext({
                     />
                   </span>
                   <span
-                    v-if="col.filterable !== false"
+                    v-if="_filterOn(col)"
                     class="card-filter-icon"
                     :class="{ 'has-filter': isFilterActive(col.key) }"
                     @click.stop="toggleFilter(col, $event)"

@@ -401,6 +401,12 @@
 .step-btn + .step-btn {
   border-top: 1px solid var(--vcl-color-border-light);
 }
+/* 步进图标双形态：桌面竖排 → 上下箭头；触屏横排 → 左右 chevron。
+   增减的语义是「数值方向」，竖排时 up/down 自解释；横排后 up/down 会指错方向，
+   所以两套图标都渲染，按排布形态切换显隐（aria-label 不变，读屏不受影响）。 */
+.step-icon-horz {
+  display: none;
+}
 /* 触屏：上下箭头改成左右排，两个 44×44 的热区并排，
    控件高度维持 44px（竖排要 88px，高度翻倍太占版面）。 */
 @media (pointer: coarse) {
@@ -421,6 +427,12 @@
   }
   .step-input {
     min-height: var(--vcl-touch-target);
+  }
+  .step-icon-vert {
+    display: none;
+  }
+  .step-icon-horz {
+    display: block;
   }
 }
 @media (hover: hover) {
