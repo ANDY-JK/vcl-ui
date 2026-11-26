@@ -330,15 +330,24 @@ function hasMatchInChildren(children: DesignerNode[], q: string): boolean {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  position: relative;
   width: calc(16px * var(--vcl-scale));
   height: calc(16px * var(--vcl-scale));
-  /* 箭头视觉只有 16px，但它是可点的：热区撑到 44px，视觉不变 */
-  min-width: var(--vcl-touch-target);
-  min-height: var(--vcl-touch-target);
   cursor: pointer;
   flex-shrink: 0;
   border-radius: calc(3px * var(--vcl-scale));
   transition: background 0.15s;
+}
+/* 箭头视觉只有 16px：直接 min-* 44px 会把树节点行高撑到 44px、缩进层级全错位
+   （2026-11-26 审计实测）。热区用伪元素扩，视觉盒不动。 */
+.ldo-expand-toggle::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--vcl-touch-target);
+  height: var(--vcl-touch-target);
+  translate: -50% -50%;
 }
 @media (hover: hover) {
   .ldo-expand-toggle:hover {

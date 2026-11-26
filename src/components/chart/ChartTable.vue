@@ -190,7 +190,7 @@ function onChartReady(inst: ECharts) {
     <div class="ct-header">
       <!-- @slot header: 图表头部区域；不传则回退 tableTitle 属性标题 -->
       <slot name="header">
-        <span v-if="tableTitle" class="ct-title">{{ tableTitle }}</span>
+        <span v-if="tableTitle" class="ct-title" :title="tableTitle">{{ tableTitle }}</span>
       </slot>
       <div class="ct-toggles">
         <button

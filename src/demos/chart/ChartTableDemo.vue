@@ -568,7 +568,11 @@ const trendData = computed(() => {
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.12s;
-  /* 筛选芯片是真实控件：窄屏/触屏下热区撑到 44px（桌面视觉不变） */
+  /* 筛选芯片是真实控件：窄屏/触屏下热区撑到 44px（桌面视觉不变）。
+     等宽弹性基准：390px 下 6 个维度以前排成 4+1+1，最后两个孤零零各占一行，
+     给 flex 基准后变成 3+3，按钮铺满行宽而不是散落。 */
+  flex: 1 1 calc(88px * var(--vcl-scale));
+  min-width: calc(88px * var(--vcl-scale));
   min-height: var(--vcl-touch-target);
 }
 .pill:hover {
@@ -643,15 +647,19 @@ const trendData = computed(() => {
     width: 100%;
     height: calc(320px * var(--vcl-scale));
   }
-  .split-table {
-    height: auto;
-  }
 }
 .split-table {
   flex: 1;
   min-width: 0;
   height: calc(420px * var(--vcl-scale));
   overflow: auto;
+}
+/* 窄屏表格高度覆写必须放在**基础规则之后**：
+   此前写在前面，同特异性下被基础规则的 420px 盖掉，窄屏 split 视图图表矮、表格高，错位。 */
+@container demo (max-width: 1023px) {
+  .split-table {
+    height: auto;
+  }
 }
 
 .hint {

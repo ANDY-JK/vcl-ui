@@ -11,15 +11,6 @@
 .fb-rt-toolbar button {
   min-width: calc(24px * var(--vcl-scale));
   height: calc(24px * var(--vcl-scale));
-  /* 触控热区 44px（窄屏 / 粗指针设备）：桌面视觉尺寸完全不变，只在需要手指点的场景撑开。
-   min-width/min-height 优先级高于 width/height，所以这里不必改原尺寸声明。 */
-  @media (max-width: 767px), (pointer: coarse) {
-    .fb-rt-toolbar button {
-      min-width: var(--vcl-touch-target);
-      min-height: var(--vcl-touch-target);
-    }
-  }
-
   border: none;
   border-radius: calc(3px * var(--vcl-scale));
   background: transparent;
@@ -144,15 +135,6 @@
 .fb-rt-panel-actions button {
   min-width: auto;
   height: calc(26px * var(--vcl-scale));
-  /* 触控热区 44px（窄屏 / 粗指针设备）：桌面视觉尺寸完全不变，只在需要手指点的场景撑开。
-   min-width/min-height 优先级高于 width/height，所以这里不必改原尺寸声明。 */
-  @media (max-width: 767px), (pointer: coarse) {
-    .fb-rt-panel-actions button {
-      min-width: var(--vcl-touch-target);
-      min-height: var(--vcl-touch-target);
-    }
-  }
-
   padding: 0 calc(12px * var(--vcl-scale));
   border: 1px solid var(--vcl-color-border, #e2e8f0);
   background: var(--vcl-color-bg, #fff);
@@ -173,5 +155,18 @@
 @media (hover: hover) {
   .fb-rt-panel-actions button.is-primary:hover {
     opacity: 0.9;
+  }
+}
+
+/* ===== 触控热区（2026-11-26 修）=====
+   此前把 @media 写在了规则块**内部**：原生 CSS 嵌套会把它解释成后代选择器
+   `.fb-rt-toolbar button .fb-rt-toolbar button`（按钮里再套按钮，永远不命中），
+   构建产物实测如此 —— 规则从未生效，而静态闸口看不出「产物选择器不命中」。
+   改为文件末尾的顶层 @media。工具条本就 flex-wrap，撑大后自动折行，不挤坏布局。 */
+@media (max-width: 767px), (pointer: coarse) {
+  .fb-rt-toolbar button,
+  .fb-rt-panel-actions button {
+    min-width: var(--vcl-touch-target);
+    min-height: var(--vcl-touch-target);
   }
 }

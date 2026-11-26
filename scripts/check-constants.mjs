@@ -181,6 +181,7 @@ console.log(`[3] CSS 未登记断点 ${cssHits.length}（已登记 ${[...allowed
 // .combobox-tag / .tree-node-item 是容器，截断发生在其内部已登记的 .tag-text / .item-label 上。
 const ELLIPSIS_VERDICTS = new Map([
   ['cl-text', 'title'],
+  ['ct-title', 'title'],
   ['ip-thumb-label', 'title'],
   ['ip-title', 'title'],
   ['tree-node-label', 'title'],

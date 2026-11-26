@@ -2684,6 +2684,10 @@ const lineMode = ref<'callback' | 'key'>('callback')
   color: var(--vcl-color-primary-on-surface);
   cursor: pointer;
   font-size: calc(13px * var(--vcl-scale));
+  /* 窄屏并排：四个按钮各占一整行太散，给一个 flex 基准让它们两两成行，
+     装不下才换行；min-width 防止被压成竖排文字。 */
+  flex: 1 1 calc(140px * var(--vcl-scale));
+  min-width: calc(120px * var(--vcl-scale));
 }
 .demo-modal-row {
   display: flex;

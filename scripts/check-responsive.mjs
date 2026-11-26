@@ -173,6 +173,30 @@ function selectorVariants(sel) {
     .filter((x) => x.length > 0)
 }
 
+/** 去掉伪元素后缀与伪类，得到「核心选择器」，用于跨规则比对 */
+function normSelectorCore(sel) {
+  return sel
+    .replace(/::?(before|after|marker|placeholder|selection)\s*$/i, '')
+    .replace(/::?[a-z-]+(\([^)]*\))?/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+/**
+ * 收集「伪元素扩热区」的选择器：`.x::after { width: var(--vcl-touch-target) … }`
+ * → 登记 `x`。命中即认定 `.x` 本体的小尺寸是**刻意的视觉盒**，热区由伪元素承担
+ * （图标钮标准写法），R3 不再对 `.x` 本体报 min-* 不足。
+ */
+function collectPseudoExpanded(css) {
+  const set = new Set()
+  for (const b of parseBlocks(css)) {
+    if (!b.selector || !/::(before|after)\s*$/.test(b.selector.trim())) continue
+    if (!b.decls.some((d) => d.value.includes('var(--vcl-touch-target)'))) continue
+    for (const v of selectorVariants(b.selector)) set.add(normSelectorCore(v))
+  }
+  return set
+}
+
 /**
  * 收集「已在窄屏档改过宽度」的选择器。
  *
@@ -258,6 +282,8 @@ for (const abs of files) {
     const cssWithComments = seg.text
     const touchSel = touchScopedSelectors(css)
     const adaptedSel = responsiveAdaptedSelectors(css)
+    /** 伪元素扩热区登记表：`选择器(去伪元素) → 该伪元素用了令牌` */
+    const pseudoExpanded = collectPseudoExpanded(css)
     const lineOf = (idx) => {
       const upto = raw.slice(0, seg.offset + idx)
       return upto.split('\n').length
@@ -354,6 +380,10 @@ for (const abs of files) {
             // 同块里另一条同轴的 min- 声明用令牌兜底也算达标
             const minProp = `min-${axis}`
             if (decls.find((x) => x.prop === minProp && x.value.includes('var(--vcl-touch-target)') && x !== d)) continue
+            // 伪元素扩热区模式：本元素是视觉盒，热区由同名 ::after/::before（用令牌定尺寸）承担。
+            // 判据：文件里存在 `.选择器::after|::before` 块且其中用了 touch-target 令牌。
+            // 视觉盒保持小尺寸 + 伪元素铺热区，是图标钮的标准写法（与 min-* 直撑同等达标）。
+            if (pseudoExpanded.has(normSelectorCore(selector))) continue
             push(rel, lineOf(blockStart + d.index), 'R3', `${selector} 的 ${d.prop}:${d.value} = ${px}px < ${TOUCH_TARGET_MIN}px，未用 var(--vcl-touch-target) 下限`)
           }
         }

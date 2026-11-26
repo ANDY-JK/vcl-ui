@@ -82,6 +82,11 @@
     width: min(260px * var(--vcl-scale), 85vw);
     min-width: min(260px * var(--vcl-scale), 85vw);
   }
+  /* 顶栏工具条窄屏有 548px 内容挤在 240px 里，能滚但看不出还能滚。
+     右端渐隐提示「往右还有」；mask 只画在滚动区，不影响按钮本身点击。 */
+  .topbar-tools {
+    mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent 100%);
+  }
 }
 .sidebar.collapsed .vcl-sidebar-header {
   flex-direction: column;

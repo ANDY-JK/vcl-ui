@@ -115,8 +115,13 @@ body {
    也不放进媒体查询：这些控件在 768px 窄桌面/平板竖屏下同样是 19~22px，
    连 WCAG 2.5.8 的 24px AA 地板都没到。令牌在桌面=32px、窄屏/触屏=44px，
    比 24 更高且全站同源，直接用它做无条件地板。 */
+/* 只给「包着勾选框/单选框的 label」加下限 —— 这类 label 才是可点热区。
+   不能写通用 `label`：它会连绝对定位的浮动标题 `.fl-label` 一起撑到 44px，
+   文字被 top:50% + translateY(-50%) 推到控件顶边之外 —— 用户看到的就是
+   Select 页面「配送地区」贴上一段文字（2026-11-26 实测）。 */
 :where(
-  label,
+  label:has(input[type='checkbox']),
+  label:has(input[type='radio']),
   select,
   input:not([type='checkbox']):not([type='radio']),
   .register-link,

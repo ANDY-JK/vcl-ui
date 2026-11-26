@@ -45,4 +45,10 @@ describe('check:responsive 闸门自测', () => {
     expect(out, '100vh 缺 dvh 没报').toContain('R4')
     expect(out, ':has() 缺兜底没报').toContain('R5')
   })
+
+  it('**伪元素扩热区视为达标**（图标钮视觉盒不动、热区由 ::after 承担）', () => {
+    // 仓库真量：OutlineTree 的 16px 展开箭头就是这种写法（min-* 直撑会把树行高撑到 44）
+    const { code } = run('src/components/form-builder/designer')
+    expect(code, '伪元素扩热区被判违规 → 闸口不认识这个模式').toBe(0)
+  })
 })

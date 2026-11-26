@@ -21,6 +21,8 @@
   }
   .ct-body .ct-table {
     width: 100% !important;
+    /* min-width:180px 不清掉的话，窄卡片里表格列横向被裁（容器只有 ~320px） */
+    min-width: 0;
     height: 50%;
     padding-inline-start: 0;
     padding-top: var(--vcl-space-2);
@@ -37,6 +39,12 @@
   font-size: calc(15px * var(--vcl-scale));
   line-height: var(--vcl-text-subtitle-line);
   font-weight: 600;
+  /* 标题是 .ct-header（space-between flex 行）里唯一可收缩项：
+     不给 min-width:0 会被压到 min-content，中文逐字折成竖排 */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .ct-toggles {
   display: flex;
