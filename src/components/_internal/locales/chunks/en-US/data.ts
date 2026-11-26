@@ -107,6 +107,7 @@ export default {
     copyTableData: 'Copy table data',
     switchToList: 'Switch to list view',
     switchToCard: 'Switch to card view',
+    cardScrollRegion: 'Table card list, scrollable',
     // Batch edit / pinned rows
     batchEdit: 'Batch edit ({n})',
     batchEditTitle: 'Batch edit — {n} rows selected',

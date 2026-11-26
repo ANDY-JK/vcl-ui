@@ -107,6 +107,7 @@ export default {
     copyTableData: '复制表格数据',
     switchToList: '切换为列表模式',
     switchToCard: '切换为卡片模式',
+    cardScrollRegion: '表格卡片列表，可滚动',
     // 批量修改 / 标记行
     batchEdit: '批量修改 ({n})',
     batchEditTitle: '批量修改 — 已选 {n} 行',

@@ -444,6 +444,8 @@
   display: inline-flex;
   gap: 2px;
 }
+/* touch-exempt: 列设置浮层只有 340px，一行里挤着勾选框/标题/固定组/列宽/操作钮。
+   宽度撑到 44px 会把列标题挤没（比点不中还难用），故只把高度做到热区下限。 */
 .dt-col-fixed-group button {
   min-width: calc(26px * var(--vcl-scale));
   /* 触控热区：面板是 340px 的浮层，一行里挤着勾选框/标题/固定组/列宽/操作钮，
@@ -503,6 +505,7 @@
   gap: calc(4px * var(--vcl-scale));
   flex-shrink: 0;
 }
+/* touch-exempt: 同上，列设置面板的单行宽度预算有限；高度已达 44px 热区。 */
 .dt-col-ops button {
   min-width: calc(24px * var(--vcl-scale));
   /* 触控热区：桌面 32px，窄屏/触屏 44px（宽度受面板行宽限制，只做高度下限） */

@@ -299,6 +299,8 @@
   border-top: 1px solid var(--vcl-color-border-light, #f1f5f9);
   margin-top: calc(8px * var(--vcl-scale));
 }
+/* touch-exempt: 数据页签按钮成组排在属性面板里，44px 宽会把相邻页签挤出可视区；
+   高度已达 44px 热区，宽度保留设计尺寸。 */
 .ld-data-page-btn {
   min-width: calc(26px * var(--vcl-scale));
   height: calc(26px * var(--vcl-scale));

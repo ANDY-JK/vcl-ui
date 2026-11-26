@@ -88,8 +88,13 @@ onMounted(() => {
         "
       >
         <div>
-          <label style="font-size: calc(12px * var(--vcl-scale)); color: var(--vcl-color-text-muted)">Key</label>
+          <label
+            for="storage-ls-key"
+            style="font-size: calc(12px * var(--vcl-scale)); color: var(--vcl-color-text-muted)"
+            >Key</label
+          >
           <input
+            id="storage-ls-key"
             v-model="lsKey"
             style="
               width: 100%;
@@ -101,8 +106,13 @@ onMounted(() => {
           />
         </div>
         <div>
-          <label style="font-size: calc(12px * var(--vcl-scale)); color: var(--vcl-color-text-muted)">Value</label>
+          <label
+            for="storage-ls-value"
+            style="font-size: calc(12px * var(--vcl-scale)); color: var(--vcl-color-text-muted)"
+            >Value</label
+          >
           <input
+            id="storage-ls-value"
             v-model="lsValue"
             style="
               width: 100%;
@@ -186,8 +196,13 @@ onMounted(() => {
         "
       >
         <div>
-          <label style="font-size: calc(12px * var(--vcl-scale)); color: var(--vcl-color-text-muted)">Key</label>
+          <label
+            for="storage-db-key"
+            style="font-size: calc(12px * var(--vcl-scale)); color: var(--vcl-color-text-muted)"
+            >Key</label
+          >
           <input
+            id="storage-db-key"
             v-model="dbKey"
             style="
               width: 100%;
@@ -199,10 +214,13 @@ onMounted(() => {
           />
         </div>
         <div>
-          <label style="font-size: calc(12px * var(--vcl-scale)); color: var(--vcl-color-text-muted)"
+          <label
+            for="storage-db-ttl"
+            style="font-size: calc(12px * var(--vcl-scale)); color: var(--vcl-color-text-muted)"
             >TTL（秒，0=永不过期）</label
           >
           <input
+            id="storage-db-ttl"
             v-model.number="dbTTL"
             type="number"
             style="
@@ -216,10 +234,13 @@ onMounted(() => {
         </div>
       </div>
       <div style="margin-bottom: calc(12px * var(--vcl-scale))">
-        <label style="font-size: calc(12px * var(--vcl-scale)); color: var(--vcl-color-text-muted)"
+        <label
+          for="storage-db-value"
+          style="font-size: calc(12px * var(--vcl-scale)); color: var(--vcl-color-text-muted)"
           >Value（JSON）</label
         >
         <textarea
+          id="storage-db-value"
           v-model="dbValue"
           rows="4"
           style="

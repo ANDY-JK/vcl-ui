@@ -337,6 +337,7 @@
   padding: calc(8px * var(--vcl-scale)) 0 calc(4px * var(--vcl-scale));
   flex-wrap: wrap;
 }
+/* touch-exempt: 收集端分页钮成组排布，44px 宽会把整组挤出窄屏；高度已达 44px 热区。 */
 .ldc-page-btn {
   display: inline-flex;
   align-items: center;

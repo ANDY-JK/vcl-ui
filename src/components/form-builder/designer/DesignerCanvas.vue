@@ -218,7 +218,7 @@ const { ZOOM_MIN, ZOOM_MAX, zoom, zoomPercent, zoomStyle, zoomIn, zoomOut, reset
   >
     <!-- 画布工具条 -->
     <div class="ldc-canvas-toolbar">
-      <div class="ldc-crumb">
+      <div class="ldc-crumb" tabindex="0" :aria-label="t('fbt.canvasBreadcrumbRegion')">
         <span class="ldc-crumb-item ldc-crumb-root">{{ t('fbt.canvasRoot') }}</span>
         <template v-for="(node, i) in breadcrumbPath" :key="node.id">
           <span class="ldc-crumb-sep">/</span>

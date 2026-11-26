@@ -1,0 +1,15 @@
+.chart-tool-btn {
+  width: calc(28px * var(--vcl-scale));
+  height: calc(28px * var(--vcl-scale));
+  min-width: var(--vcl-touch-target);
+  min-height: calc(18px * var(--vcl-scale));
+}
+.panel {
+  width: calc(520px * var(--vcl-scale));
+}
+.footer {
+  height: 100vh;
+}
+.panel:has(> .header) {
+  width: 300px;
+}

@@ -1,0 +1,25 @@
+/* a11y-target：刻意固定 24px 的关闭钮，视觉不放大 */
+.tag-close {
+  width: 24px;
+  height: 24px;
+}
+.chart-tool-btn {
+  width: calc(28px * var(--vcl-scale));
+  height: calc(28px * var(--vcl-scale));
+  min-width: var(--vcl-touch-target);
+  min-height: var(--vcl-touch-target);
+}
+/* touch-exempt: 密排面板里的宽度预算有限，高度已达热区下限 */
+.ldc-page-btn {
+  min-width: calc(28px * var(--vcl-scale));
+  min-height: var(--vcl-touch-target);
+}
+@supports selector(:has(*)) {
+  .panel:has(> .header) {
+    width: 300px;
+  }
+}
+.footer {
+  height: 100vh;
+  height: 100dvh;
+}

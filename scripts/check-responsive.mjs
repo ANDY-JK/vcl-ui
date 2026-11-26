@@ -280,7 +280,12 @@ for (const abs of files) {
       if (!selector || selector.startsWith('@')) continue
       const blockStart = block.start + selector.length + 1
       const byProp = new Map(decls.map((d) => [d.prop, d]))
-      const hasTouchToken = /var\(--vcl-touch-target\)/.test(block.body)
+      // 热区按轴独立判定：宽度归宽度、高度归高度。
+      // 不能用「同块出现一次 var(--vcl-touch-target) 就整块放行」——
+      // 负向对照实测过：min-width 用令牌、min-height 改回 calc(18px*scale)，
+      // 老判据照样绿，而用户碰到的是「按钮只能点中上半截」。
+      const tokenAt = (axis) =>
+        decls.some((d) => d.prop === `min-${axis}` && d.value.includes('var(--vcl-touch-target)'))
       // 豁免标记的查找范围＝整条规则（含选择器之前的那段注释），
       // 与 scripts/scale-rules.mjs 的 hasA11yTargetMark 同口径（向前 240 字符窗口）。
       const exemptAnywhere = (decl) => {
@@ -315,11 +320,14 @@ for (const abs of files) {
       }
 
       // ---- R3: 触控热区下限 ----
-      if (rel.startsWith('src/components/') && !isTokens) {
+      // 默认只扫 src/components（demo 是展示层，不是交付物）；自测 --root 指到夹具时
+      // 夹具路径不在 src/components 下，所以要按「有没有显式 --root」放宽，
+      // 否则自测夹具里注入的热区回退根本不会被判到（自测假绿）。
+      if ((argIdx > -1 || rel.startsWith('src/components/')) && !isTokens) {
         const lower = selector.toLowerCase()
         if (HIDDEN_HINTS.some((h) => lower.includes(h))) continue
         const clickable = CLICKABLE_HINTS.some((h) => lower.includes(h))
-        if (clickable && !hasTouchToken) {
+        if (clickable) {
           // 该选择器在「触屏档 @media」里已被放大过 → 放行（桌面视觉不变的那种写法）
           if (selectorVariants(selector).some((v) => touchSel.has(v))) continue
           for (const d of decls) {
@@ -340,14 +348,12 @@ for (const abs of files) {
             // 既有 a11y-target 约定：刻意固定的 24px 热区，不重复报
             if (precedingComment(cssWithComments, block.bodyStart + d.index, block.start).includes(A11Y_TARGET)) continue
             if (exemptAnywhere(d)) continue
-            // 同块里另有更大的 min- 声明也算达标
-            const other = decls.find(
-              (x) =>
-                x !== d &&
-                /^min-(width|height)$/.test(x.prop) &&
-                Number((x.value.match(/calc\((\d+(?:\.\d+)?)px/) || [])[1] ?? 0) >= TOUCH_TARGET_MIN,
-            )
-            if (other) continue
+            // 该轴已有令牌下限 → 达标（另一轴不足会在它自己的声明上报）
+            const axis = d.prop.endsWith('width') ? 'width' : 'height'
+            if (tokenAt(axis)) continue
+            // 同块里另一条同轴的 min- 声明用令牌兜底也算达标
+            const minProp = `min-${axis}`
+            if (decls.find((x) => x.prop === minProp && x.value.includes('var(--vcl-touch-target)') && x !== d)) continue
             push(rel, lineOf(blockStart + d.index), 'R3', `${selector} 的 ${d.prop}:${d.value} = ${px}px < ${TOUCH_TARGET_MIN}px，未用 var(--vcl-touch-target) 下限`)
           }
         }

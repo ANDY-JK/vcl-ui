@@ -390,7 +390,7 @@ API 表「说明」列不允许空缺（`check:doc-completeness` 闸口）：pro
 
 本仓 `git remote` 为空 → `.github/workflows` 里的 ci / release **从来没有执行过**。质量链因此长期只靠"人记得手动跑"，出现过「整链已红 10 天没人知道」（R5-C14）。现在分两档：
 
-1. **快链**：`npm run quick-check` —— **27 步 / 约 5 分钟**（`typecheck` + `lint` + 快速闸口 + `test:unit`）。
+1. **快链**：`npm run quick-check` —— **28 步 / 约 5 分钟**（`typecheck` + `lint` + 快速闸口 + `test:unit`）。
    完整清单以 `scripts/quality-check.mjs` 的 `QUICK_STEPS` 为准，`npm run quick-check -- --list` 可打印。
    > 上面这两个数字（27 / 55）是**手写**的，历史上漂过两次（"18 步""43 步"）。**要数字就查真源**：
    > 快链看 `QUICK_STEPS.length`，整链看最近一次留痕 `reports/quality-check-latest.json` 的 `executedSteps`。

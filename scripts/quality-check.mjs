@@ -217,7 +217,9 @@ const flag = (name) => {
 const QUICK_STEPS = ['typecheck', 'lint', 'check:constants', 'check:result-consumed', 'check:no-cycles', 'check:icons', 'check:icon-names', 'check:test-skips', 'check:mutation-tool', 'check:mutation-audit', 'check:hover-guard', 'check:tab-sequence', 'check:edit-single-writer', 'check:esc-consume', 'check:public-surface', 'check:async-assert', 'check:debt-evidence', 'check:canwrite-usage', 'check:i18n-usage', 'check:event-codes', 'check:demo-routes', 'check:gate-wiring',
     // check:docs 进快链（#349）：它 1.0s，却是我连续六批加 prop 之后唯一能抓到
     // "API 文档没重新生成"的闸口 —— 单测/类型/lint 全绿也覆盖不到这一层
-    'check:docs', 'check:chain-doc', 'check:css-tokens', 'check:i18n', 'test:unit']
+    // 窄屏/触控闸口进快链（2026-11-25）：它是静态检查（<1s），却守着整条移动端适配的
+    // 防回退线 —— 改一行 CSS 把 44px 热区缩回 18px，其它 26 道闸口和单测全绿也发现不了。
+    'check:responsive', 'check:docs', 'check:chain-doc', 'check:css-tokens', 'check:i18n', 'test:unit']
 const quick = args.includes('--quick')
 if (args.includes('--list')) {
   STEPS.forEach(([n, c], i) => console.log(`${String(i + 1).padStart(2)}. ${n.padEnd(24)} ${c}`))

@@ -2054,6 +2054,8 @@ provideDataTableContext({
           <div
             ref="_cardScrollRef"
             class="card-view-scroll"
+            tabindex="0"
+            :aria-label="t('table.cardScrollRegion')"
             :class="{ 'card-scroll-fixed': !!maxHeight }"
             :style="
               maxHeight

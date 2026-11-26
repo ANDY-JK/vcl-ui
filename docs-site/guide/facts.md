@@ -50,7 +50,7 @@ title: 事实清单（自动生成）
 
 | 事实 | 值 |
 | --- | --- |
-| 整链步数 | **55** |
+| 整链步数 | **56** |
 
 步清单（顺序即执行顺序）：
 
@@ -79,43 +79,44 @@ title: 事实清单（自动生成）
 23. `check:css-tokens`
 24. `check:contrast`
 25. `check:css-breakpoints`
-26. `check:css-fonts`
-27. `check:css-scale`
-28. `check:type-tokens`
-29. `check:offline`
-30. `check:i18n`
-31. `check:demo-props`
-32. `check:error-demo`
-33. `check:template-statements`
-34. `check:vendor-data`
-35. `check:vendor-vulns`
-36. `check:deps`
-37. `test:unit`
-38. `check:console-noise`
-39. `bench:check`
-40. `check:coverage-domains`
-41. `build`
-42. `smoke:entries`
-43. `verify:pkg`
-44. `check:licenses`
-45. `check:release-consistency`
-46. `docs:build`
-47. `check:docs`
-48. `check:doc-completeness`
-49. `gen:facts`
-50. `check:facts`
-51. `check:chain-doc`
-52. `check:tech-debt`
-53. `check:rtl`
-54. `check:rtl-semantics`
-55. `test:e2e`
+26. `check:responsive`
+27. `check:css-fonts`
+28. `check:css-scale`
+29. `check:type-tokens`
+30. `check:offline`
+31. `check:i18n`
+32. `check:demo-props`
+33. `check:error-demo`
+34. `check:template-statements`
+35. `check:vendor-data`
+36. `check:vendor-vulns`
+37. `check:deps`
+38. `test:unit`
+39. `check:console-noise`
+40. `bench:check`
+41. `check:coverage-domains`
+42. `build`
+43. `smoke:entries`
+44. `verify:pkg`
+45. `check:licenses`
+46. `check:release-consistency`
+47. `docs:build`
+48. `check:docs`
+49. `check:doc-completeness`
+50. `gen:facts`
+51. `check:facts`
+52. `check:chain-doc`
+53. `check:tech-debt`
+54. `check:rtl`
+55. `check:rtl-semantics`
+56. `test:e2e`
 
 ## 测试规模（读自最近一次整链留痕）
 
 | 事实 | 值 |
 | --- | --- |
-| 单测文件数 | **499** |
-| 单测用例数 | **7328** |
+| 单测文件数 | _未测（最近没有整链留痕）_ |
+| 单测用例数 | _未测（最近没有整链留痕）_ |
 
 ::: info 这两个数会随每次提交变化
 它们来自 `reports/quality-check-logs/*-test-unit.log`（按后缀匹配，**不依赖步骤序号**；每次整链运行前清空），

@@ -46,6 +46,13 @@ jobs:
       - name: Check CSS tokens
         run: npm run check:css-tokens
 
+      # 窄屏/触控闸口（2026-11-25 移动端适配）：拦截 100vw 宽度溢出源、无上限固定宽容器、
+      # <44px 触控热区、100vh 缺 dvh 回退、:has() 缺 @supports 兜底。
+      # 这是纯静态检查，不需要浏览器；移动端真实浏览器断言由本地
+      # `npm run test:e2e:responsive` 跑（e2e 整体不在 CI，见下方单元测试注释）。
+      - name: Check responsive / touch targets
+        run: npm run check:responsive
+
       # 语言包对账：zh-CN / en-US 分块与键集一一对应
       - name: Check i18n parity
         run: npm run check:i18n
