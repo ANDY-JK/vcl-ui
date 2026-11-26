@@ -226,6 +226,8 @@
   border-color: var(--vcl-color-primary);
 }
 .forgot-password {
+  /* 触屏热区：链接按钮只有一行文字（22px 高）；min-height 优先级高于 height，桌面视觉不变 */
+  min-height: var(--vcl-touch-target);
   color: var(--vcl-color-primary-on-surface);
   text-decoration: none;
   font-weight: 500;
@@ -286,6 +288,8 @@
   padding-top: var(--vcl-space-8);
 }
 .register-link {
+  /* 触屏热区：链接按钮只有一行文字（22px 高）；min-height 优先级高于 height，桌面视觉不变 */
+  min-height: var(--vcl-touch-target);
   color: var(--vcl-color-primary-on-surface);
   text-decoration: none;
   font-weight: 500;

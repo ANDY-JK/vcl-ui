@@ -39,7 +39,13 @@ test('侧栏三档判定跟随 BP_MD / BP_LG（从宽到窄，避开"从移动�
   await expect(page.locator('.vcl-topbar-hamburger')).toBeVisible()
 })
 
-test('表格卡片视图与侧栏共用同一断点（cardBreakpoint 默认 = BP_MD）', async ({ page }) => {
+/**
+ * 卡片视图按**容器宽**判定（ADR-003：布局跟容器走），不按视口宽。
+ * 2026-11-25 起 useTableColumns 用 ResizeObserver 量 `.table-wrap` 的 contentRect：
+ * 侧栏展开时 968px 视口下表格容器只有 636px，仍应走卡片视图 ——
+ * 旧断言写死「视口 > BP_MD 就是表格」，那条口径已被容器驱动取代。
+ */
+test('表格卡片视图按容器宽（不是视口宽）切换', async ({ page }) => {
   await page.goto(`${BASE}/#/data-table`)
   // 页面上第一张表未覆写 cardBreakpoint，走默认值；.table-hscroll 上的 card-view-hidden
   // 就是该表「当前是不是卡片视图」的标记。后面还有一张 :card-breakpoint="9999" 的强制卡表演示，
@@ -47,9 +53,11 @@ test('表格卡片视图与侧栏共用同一断点（cardBreakpoint 默认 = BP
   const hscroll = page.locator('.table-hscroll').first()
   await expect(hscroll).toBeVisible()
 
+  // 窄容器：侧栏占位后表格容器 < BP_MD → 卡片视图
   await setWidth(page, MD - 40)
   await expect(hscroll).toHaveClass(/card-view-hidden/)
 
-  await setWidth(page, MD + 200)
+  // 容器宽足够了才切表格视图：视口需明显大于 BP_MD（给侧栏留位），实测 1200px 时容器 868px。
+  await setWidth(page, 1200)
   await expect(hscroll).not.toHaveClass(/card-view-hidden/)
 })

@@ -110,15 +110,27 @@ body {
 
    只给 min-height、不动视觉宽度：勾选框的视觉大小由 input 自身决定，
    真正被撑开的是包着它的 label（label 才是可点面）。链接要 inline-flex 才吃 min-height。 */
-@media (max-width: 767px), (pointer: coarse) {
-  .demo-wrap :where(label, select, .register-link, .collapse-btn, .search-input, .ctrl-select, .toolbar-export-btn) {
-    min-height: var(--vcl-touch-target);
-  }
-  .demo-wrap a[href] {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--vcl-touch-target);
-  }
+/* demo 页的小控件散落在 .demo-wrap 之外的登录示例壳、路线规划工具条里，
+   所以选择器不能只挂 .demo-wrap —— 这是产物 e2e 实测出的差异（dev 下命中、prod 下没命中）。
+   也不放进媒体查询：这些控件在 768px 窄桌面/平板竖屏下同样是 19~22px，
+   连 WCAG 2.5.8 的 24px AA 地板都没到。令牌在桌面=32px、窄屏/触屏=44px，
+   比 24 更高且全站同源，直接用它做无条件地板。 */
+:where(
+  label,
+  select,
+  input:not([type='checkbox']):not([type='radio']),
+  .register-link,
+  .collapse-btn,
+  .search-input,
+  .ctrl-select,
+  .toolbar-export-btn
+) {
+  min-height: var(--vcl-touch-target);
+}
+a[href] {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--vcl-touch-target);
 }
 
 /* ===== 页面容器：占满 content-body 高度，内部表格自适应剩余空间 ===== */
