@@ -851,6 +851,9 @@ onMounted(() => {
 }
 
 .btn-start-set {
+  /* 热区下限：0.9 缩放下视觉盒只有 23px 高（低于 WCAG 2.5.8 的 24px），
+     令牌托底（桌面 24 / 触屏 44），纯文字按钮撑高不影响布局。 */
+  min-height: var(--vcl-touch-target);
   padding: calc(5px * var(--vcl-scale)) calc(12px * var(--vcl-scale));
   background: #3b82f6;
   color: #fff;

@@ -167,13 +167,24 @@ const PROBE = (MIN_TARGET: number) => {
     if (r.width === 0 && r.height === 0) continue
     // 视觉隐藏的原生控件（≤2px）不算热区 —— 可点的是旁边画的那个
     if (r.width <= 2 && r.height <= 2) continue
-    // 有效热区 = 自身，或包裹它的 label / 可点祖先
+    // 有效热区 = 自身，或包裹它的 label / 可点祖先，或 ::after/::before 扩出的伪元素热区
+    // （图标钮如密码显隐 .f-toggle-pwd 视觉盒只有 22×22，但伪元素热区 24/44px —— 别误判）
     const label = el.closest('label')
     const clickable = el.closest('button, a[href], [role=button], [role=option], [role=menuitem]')
     const target = (label && label !== el ? label : null) ?? (clickable && clickable !== el ? clickable : null)
     const tr = target ? target.getBoundingClientRect() : r
-    const w = Math.max(r.width, tr.width)
-    const h = Math.max(r.height, tr.height)
+    let w = Math.max(r.width, tr.width)
+    let h = Math.max(r.height, tr.height)
+    for (const pseudo of ['::after', '::before']) {
+      const pcs = getComputedStyle(el, pseudo)
+      if (pcs.content === 'none' || pcs.display === 'none') continue
+      const pw = parseFloat(pcs.width)
+      const ph = parseFloat(pcs.height)
+      if (Number.isFinite(pw) && Number.isFinite(ph)) {
+        w = Math.max(w, pw)
+        h = Math.max(h, ph)
+      }
+    }
     if (w < MIN_TARGET || h < MIN_TARGET) {
       small.push({ at: desc(el), w: Math.round(w), h: Math.round(h) })
     }

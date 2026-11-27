@@ -116,7 +116,10 @@ const TRADEOFF: Record<string, Set<string>> = {
 // 但 data-table 那条**修不了**：表格分页被 `table-pagination-a11y.spec` 钉死必须与 nav/Pagination 一致地
 // 使用 <nav>（第 140 轮契约），一页多表就必然出现多个同名「分页导航」地标。契约优先，故回到 9，
 // 并把 data-table 登记进 TRADEOFF 作为有据的已知取舍。
-const BASELINE_TOTAL = 9
+// [2026-11-26 由 9 降为 8] storage demo 的 label/input 补了 for/id 关联（列设置改版轮），
+// `label` 在 storage 页的违规真消失（探针逐条比对：8 条剩余与登记集一致）——
+// 是代码修复，不是内容变短的假消失。TRADEOFF 里 storage 条目保留作回涨探针。
+const BASELINE_TOTAL = 8
 // 基线里各「规则 × 页面」条数（升即红；仅覆盖 TRADEOFF 类别，三方/demo 内联不计入）
 const BASELINE_BY_RULE: Record<string, number> = {
   // [2026-11-08 收紧] 图表 frame 的 role="img" 已挪到画布那块，`nested-interactive` 归零

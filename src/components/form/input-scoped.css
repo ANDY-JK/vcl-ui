@@ -383,13 +383,16 @@
   flex-shrink: 0;
 }
 .step-btn {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   flex: 1;
-  /* touch-exempt: 竖排的上下箭头，桌面端只有 26px 宽 —— 宽度是组件识别度的一部分，
-     放大视觉会挤掉输入框；触屏设备由下面的 pointer:coarse 规则把热区提到 44px */
+  /* touch-exempt: 竖排的上下箭头 —— 宽度是组件识别度的一部分，放大视觉会挤掉输入框；
+     热区由 ::after 伪元素扩（下方），桌面 24 / 触屏 44 都不依赖视觉盒宽度。 */
   width: calc(26px * var(--vcl-scale));
+  /* a11y-target：0.9 缩放下 26px → 23.4px 跌破 WCAG 24 托底；视觉宽锁 24，热区由 ::after 伪元素承担 */
+  min-width: 24px;
   /* a11y-target：热区固定 24px（WCAG 2.5.8 最小目标），不得随 --vcl-scale 缩水 */
   min-height: 24px;
   border: none;
@@ -397,6 +400,17 @@
   color: var(--vcl-color-text-secondary);
   cursor: pointer;
   transition: background var(--vcl-transition-fast);
+}
+/* a11y-target：热区固定 24×24（WCAG 2.5.8），触屏档由下面的 pointer:coarse 提到 44 ——
+   伪元素扩区，视觉盒（26px 宽竖排）不动 */
+.step-btn::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  translate: -50% -50%;
 }
 .step-btn + .step-btn {
   border-top: 1px solid var(--vcl-color-border-light);

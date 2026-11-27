@@ -162,11 +162,25 @@
 }
 .rate-btn {
   display: flex;
+  position: relative;
   padding: 0;
   border: none;
   background: transparent;
   cursor: pointer;
   transition: transform var(--vcl-transition-fast);
+}
+/* 星级相邻间距只有 4px：直接 min-*:44 会让热区互相重叠抢点击。
+   用伪元素扩到 24px（WCAG 2.5.8），触屏档再多铺一点但控制在不重叠范围内。 */
+/* a11y-target：星级相邻只有 4px，热区固定 24×24（WCAG 2.5.8 AA）——
+   44px 会互相重叠抢点击（TD-134 同类坑）；应用 `touch-exempt` 原则。 */
+.rate-btn::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  translate: -50% -50%;
 }
 @media (hover: hover) {
   .rate-btn:not(:disabled):hover {
