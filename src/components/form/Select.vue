@@ -728,6 +728,8 @@ const {
           </button>
         </span>
 
+        <!-- 有标签时仅在标签未上浮（空态、未聚焦）隐藏 placeholder，避免与标签文字重叠；
+             聚焦/展开后标签已上浮，占位文案应回到框内，否则用户面对的是全空白框。 -->
         <input
           :id="selectInputId"
           ref="comboInputRef"
@@ -738,7 +740,11 @@ const {
           class="trigger-input"
           :class="{ readonly: !isInputable }"
           :placeholder="
-            label || comboTags.length ? '' : isDate || isDateRange || isTime ? dateTimePlaceholder : placeholder
+            comboTags.length || (label && !floatingRaised)
+              ? ''
+              : isDate || isDateRange || isTime
+                ? dateTimePlaceholder
+                : placeholder
           "
           :disabled="disabled"
           :readonly="!isInputable"

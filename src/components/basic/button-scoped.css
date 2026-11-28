@@ -47,6 +47,13 @@
   padding: 0 calc(var(--vcl-ctrl-padding-x, calc(14px * var(--vcl-scale))) + 4px * var(--vcl-scale));
   font-size: calc(var(--vcl-ctrl-font-size, calc(14px * var(--vcl-scale))) + 1px);
 }
+/* 触屏档 sm 盒体被 44px 热区撑高（28.8 → 44），字号同步提到控件正文档，
+   否则 11.7px 小字悬在 44px 空盒中，视觉比例失衡 */
+@media (pointer: coarse) {
+  .btn-sm {
+    font-size: var(--vcl-ctrl-font-size);
+  }
+}
 
 /* 变体 */
 .btn-primary {

@@ -37,7 +37,8 @@
 .fl-label.raised {
   top: 0;
   transform: translateY(-50%);
-  font-size: calc(11px * var(--vcl-scale));
+  /* 字号走缩放但保 12px 可读下限：0.9 下原 9.9px 比正文 12.6px 还小一档且明显发虚 */
+  font-size: max(12px, calc(11px * var(--vcl-scale)));
   line-height: var(--vcl-text-caption-line);
   color: var(--vcl-color-primary-on-surface);
   background: var(--fl-label-bg, var(--vcl-color-surface));

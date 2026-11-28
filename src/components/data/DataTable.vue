@@ -1645,6 +1645,9 @@ provideDataTableContext({
                     'col-fixed-right': isColumnFixed(col) === 'right',
                     'drag-over': _dragOverCol === col.key && _dragCol !== col.key,
                     'drag-source': _dragCol === col.key,
+                    'th-align-center': (col.headerAlign || col.align || defaultAlignFor(col)) === 'center',
+                    'th-align-right': (col.headerAlign || col.align || defaultAlignFor(col)) === 'right',
+                    'th-align-left': (col.headerAlign || col.align || defaultAlignFor(col)) === 'left',
                   }"
                   :aria-sort="
                     sortState.key === col.key ? (sortState.order === 'asc' ? 'ascending' : 'descending') : undefined
@@ -1658,7 +1661,7 @@ provideDataTableContext({
                   @drop="onColDrop($event, col.key)"
                   @dragend="onColDragEnd"
                 >
-                  <div class="th-inner">
+                  <div class="th-inner" :class="{ 'has-actions': _sortOn(col) || _filterOn(col) }">
                     <!-- @slot header-cell: 表头单元格自定义渲染（作用域：column） -->
                     <slot name="header-cell" :column="col">
                       <span class="th-title">{{ colTitle(col) }}</span>

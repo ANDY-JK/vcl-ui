@@ -313,13 +313,15 @@
 
 /* ===== 数字步进器 ===== */
 .stepper-wrap {
+  position: relative;
   display: inline-flex;
   align-items: stretch;
   width: calc(160px * var(--vcl-scale));
   border: 1.5px solid var(--vcl-color-border);
   border-radius: var(--vcl-ctrl-radius, var(--vcl-radius-md));
   background: var(--vcl-color-surface);
-  overflow: hidden;
+  /* overflow 必须 visible：骑缝标签要探出上边框；按钮的圆角由 .step-controls 自己裁 */
+  overflow: visible;
   transition:
     border-color var(--vcl-transition-fast),
     box-shadow var(--vcl-transition-fast);
@@ -344,15 +346,26 @@
   font-family: inherit;
   text-align: center;
 }
-/* stepper 模式的静态标签（关联 inputId；stepper-wrap 是 inline-flex，标签独占一行在上方） */
+/* stepper 模式标签 —— 与同页普通 Input 统一为「上浮骑缝」样式：
+   绝对定位在输入框左上、translateY(-50%) 让盒中线压住边框，底色遮边 */
 .step-label {
-  align-self: center;
-  margin-inline-end: var(--vcl-space-2);
-  padding-inline-start: var(--vcl-space-3);
-  font-size: var(--vcl-fs-13);
-  line-height: var(--vcl-text-body-line);
-  color: var(--vcl-color-text-secondary);
+  position: absolute;
+  top: 0;
+  inset-inline-start: calc(var(--vcl-ctrl-padding-x, calc(14px * var(--vcl-scale))) - 4px * var(--vcl-scale));
+  transform: translateY(-50%);
+  z-index: 2;
+  margin-inline-end: 0;
+  padding: 0 var(--vcl-space-1);
+  font-size: max(12px, calc(11px * var(--vcl-scale)));
+  line-height: var(--vcl-text-caption-line);
+  color: var(--vcl-color-primary-on-surface);
+  background: var(--vcl-color-surface);
   white-space: nowrap;
+  pointer-events: none;
+}
+.stepper-wrap.disabled .step-label {
+  background: var(--vcl-color-bg-alt);
+  color: var(--vcl-color-text-muted);
 }
 .step-input::placeholder {
   color: var(--vcl-color-text-muted);
@@ -381,6 +394,10 @@
   flex-direction: column;
   border-inline-start: 1px solid var(--vcl-color-border-light);
   flex-shrink: 0;
+  /* stepper-wrap 已改 overflow:visible（放骑缝标签），按钮的 hover 底色改在这里裁圆角 */
+  border-start-end-radius: var(--vcl-ctrl-radius, var(--vcl-radius-md));
+  border-end-end-radius: var(--vcl-ctrl-radius, var(--vcl-radius-md));
+  overflow: hidden;
 }
 .step-btn {
   position: relative;
@@ -389,12 +406,13 @@
   justify-content: center;
   flex: 1;
   /* touch-exempt: 竖排的上下箭头 —— 宽度是组件识别度的一部分，放大视觉会挤掉输入框；
-     热区由 ::after 伪元素扩（下方），桌面 24 / 触屏 44 都不依赖视觉盒宽度。 */
+     热区由 ::after 伪元素扩，桌面/触屏都不依赖视觉盒宽度。 */
   width: calc(26px * var(--vcl-scale));
-  /* a11y-target：0.9 缩放下 26px → 23.4px 跌破 WCAG 24 托底；视觉宽锁 24，热区由 ::after 伪元素承担 */
+  /* a11y-target：0.9 缩放下 26px → 23.4px 跌破 WCAG 24 托底；视觉宽锁 24 */
   min-width: 24px;
-  /* a11y-target：热区固定 24px（WCAG 2.5.8 最小目标），不得随 --vcl-scale 缩水 */
-  min-height: 24px;
+  /* 视觉高度跟随 stepper-wrap（由输入框高度决定），不再用 24px 硬下限把两枚堆叠撑到 48px；
+     点击热区由 ::after 提供 24×24，overflow:hidden 裁掉的边缘与中线重叠是紧凑步进器的可接受折中。 */
+  min-height: 0;
   border: none;
   background: transparent;
   color: var(--vcl-color-text-secondary);
@@ -402,14 +420,14 @@
   transition: background var(--vcl-transition-fast);
 }
 /* a11y-target：热区固定 24×24（WCAG 2.5.8），触屏档由下面的 pointer:coarse 提到 44 ——
-   伪元素扩区，视觉盒（26px 宽竖排）不动 */
+   伪元素扩区，视觉盒不动 */
 .step-btn::after {
   content: '';
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 24px;
-  height: 24px;
+  width: max(100%, 24px);
+  height: max(100%, 24px);
   translate: -50% -50%;
 }
 .step-btn + .step-btn {

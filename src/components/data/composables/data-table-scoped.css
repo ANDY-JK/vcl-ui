@@ -197,6 +197,42 @@ thead th {
   min-width: 0;
 }
 
+/* 居中/右对齐列：图标绝对定位、脱离 flex 流，标题按 th 的 text-align 真正居中/贴右对齐。
+   注意不能给 .th-inner 加 inline padding —— 那会把标题中心/右缘整体推离列内容对齐线。
+   居中列图标在右缘（文本为空时可容纳）；右对齐列图标移到左缘，避免压住右对齐的数字标题。 */
+th.th-align-center .th-inner.has-actions,
+th.th-align-right .th-inner.has-actions {
+  position: relative;
+  gap: 0;
+}
+th.th-align-center .th-inner.has-actions {
+  justify-content: center;
+}
+th.th-align-right .th-inner.has-actions {
+  justify-content: flex-end;
+}
+th.th-align-center .th-inner.has-actions .th-actions {
+  position: absolute;
+  inset-inline-end: 0;
+  margin-inline-start: 0;
+}
+th.th-align-right .th-inner.has-actions .th-actions {
+  position: absolute;
+  inset-inline-start: 0;
+  margin-inline-start: 0;
+}
+/* 左对齐列同理：图标区脱离 flex 流，标题真正贴内容左缘（此前被图标推开 28~29px）。 */
+th.th-align-left .th-inner.has-actions {
+  position: relative;
+  justify-content: flex-start;
+  gap: 0;
+}
+th.th-align-left .th-inner.has-actions .th-actions {
+  position: absolute;
+  inset-inline-end: 0;
+  margin-inline-start: 0;
+}
+
 th.sortable {
   cursor: pointer;
 }

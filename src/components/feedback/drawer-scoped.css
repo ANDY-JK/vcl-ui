@@ -64,6 +64,7 @@
 }
 
 .drawer-close {
+  position: relative;
   display: flex;
   padding: var(--vcl-space-1);
   border: none;
@@ -71,6 +72,17 @@
   color: var(--vcl-color-text-muted);
   cursor: pointer;
   border-radius: var(--vcl-radius-sm);
+}
+/* a11y 触控热区：视觉尺寸不变（图标还是那个图标），可点区在触屏上扩到 44px。
+   绝对定位的伪元素不占布局，头部高度不变。 */
+.drawer-close::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--vcl-touch-target);
+  height: var(--vcl-touch-target);
+  transform: translate(-50%, -50%);
 }
 @media (hover: hover) {
   .drawer-close:hover {

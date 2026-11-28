@@ -69,6 +69,13 @@
   transition: background var(--vcl-transition-fast);
   text-align: left;
 }
+/* 触屏：选项行高与同档触发器/Input（44px）对齐，避免手指点选时行距过密 */
+@media (pointer: coarse) {
+  .panel-item {
+    min-height: var(--vcl-touch-target);
+    padding-block: calc(10px * var(--vcl-scale));
+  }
+}
 @media (hover: hover) {
   .panel-item:hover:not(.disabled) {
     background: var(--vcl-color-bg-alt);

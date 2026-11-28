@@ -434,6 +434,28 @@
   gap: calc(6px * var(--vcl-scale));
   align-items: center;
 }
+/* 手机档（≤480 视口）：面板内容宽 ~326px，上面 7 条固定轨最小需 ~436px，
+   第 7 列「固定」必被面板 overflow:hidden 裁掉且无可见滚动条。
+   这里把第 7 列（无/左/右）整段换到第二行铺满；表头/行同断点同列位，上下仍逐列对齐。
+   轨宽仍走 --vcl-scale（24px 三勾选轨为 a11y 常量，见上方标记）。 */
+@media (max-width: 480px) {
+  .dt-col-item,
+  .dt-col-head-labels,
+  .dt-col-head-ctrls {
+    /* a11y-target：三个勾选列的轨宽固定 24px 热区，不随 --vcl-scale 缩水 */
+    grid-template-columns:
+      24px 24px 24px
+      minmax(48px, 1fr)
+      calc(64px * var(--vcl-scale))
+      calc(44px * var(--vcl-scale));
+    row-gap: calc(4px * var(--vcl-scale));
+  }
+  .dt-col-ops,
+  .dt-col-fix-master,
+  .dt-col-head-labels > .dt-col-head-label:last-child {
+    grid-column: 1 / -1;
+  }
+}
 .dt-col-item {
   /* 左右留出色条空间，避免固定区域色条与 checkbox/按钮重叠 */
   padding: calc(3px * var(--vcl-scale)) calc(6px * var(--vcl-scale));

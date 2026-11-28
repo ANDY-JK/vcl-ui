@@ -82,8 +82,11 @@
     width: min(260px * var(--vcl-scale), 85vw);
     min-width: min(260px * var(--vcl-scale), 85vw);
   }
-  /* 顶栏工具条窄屏有 548px 内容挤在 240px 里，能滚但看不出还能滚。
-     右端渐隐提示「往右还有」；mask 只画在滚动区，不影响按钮本身点击。 */
+}
+/* 顶栏工具条窄/中屏装不下时能滚，但看不出还能滚 → 右端渐隐提示「往右还有」。
+   阈值从 767 放宽到 1023：768px 档（平板/窄桌面）同样会裁掉右端按钮，原先落进提示真空。
+   mask 只画在滚动区，不影响按钮本身点击；宽屏 1024+ 工具条有余量，不加淡出。 */
+@container layout (max-width: 1023px) {
   .topbar-tools {
     mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent 100%);
   }
@@ -289,16 +292,13 @@
   flex-shrink: 0;
 }
 
-/* 工具栏按钮 — 32×32 暗色图标按钮，默认带微弱底色可辨识 */
+/* 工具栏按钮 — 32×32 暗色图标按钮；触屏热区通过 ::before 扩展，不撑大视觉盒 */
 .topbar-tool-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   width: calc(32px * var(--vcl-scale));
   height: calc(32px * var(--vcl-scale));
-  /* 触控热区：桌面 32px = 现状（视觉零变化），窄屏/触屏 44px */
-  min-width: var(--vcl-touch-target);
-  min-height: var(--vcl-touch-target);
   padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.08); /* 微弱亮边，框出按钮区域 */
   border-radius: var(--vcl-radius-sm);
@@ -308,6 +308,15 @@
   transition: all var(--vcl-transition-fast);
   flex-shrink: 0;
   position: relative;
+}
+.topbar-tool-btn::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, var(--vcl-touch-target));
+  height: max(100%, var(--vcl-touch-target));
+  transform: translate(-50%, -50%);
 }
 @media (hover: hover) {
   .topbar-tool-btn:hover {
@@ -364,13 +373,11 @@
   border-radius: 1px;
 }
 
-/* 工具栏文字按钮 — 纯文字标签，与图标按钮并列等高 */
+/* 工具栏文字按钮 — 纯文字标签，与图标按钮并列等高；触屏热区通过 ::before 扩展 */
 .topbar-tool-text {
   display: flex;
   align-items: center;
   height: calc(32px * var(--vcl-scale));
-  /* 触控热区：桌面 32px = 现状，窄屏/触屏 44px（宽度随文字，不撑） */
-  min-height: var(--vcl-touch-target);
   padding: 0 var(--vcl-space-3);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--vcl-radius-sm);
@@ -383,6 +390,16 @@
   cursor: pointer;
   transition: all var(--vcl-transition-fast);
   flex-shrink: 0;
+  position: relative;
+}
+.topbar-tool-text::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, var(--vcl-touch-target));
+  height: max(100%, var(--vcl-touch-target));
+  transform: translate(-50%, -50%);
 }
 @media (hover: hover) {
   .topbar-tool-text:hover {
@@ -426,15 +443,13 @@
   border-color: rgba(239, 68, 68, 0.25);
 }
 
-/* 工具栏图标+文字按钮 — 图标左、文字右，与纯图标按钮并列等高 */
+/* 工具栏图标+文字按钮 — 图标左、文字右；触屏热区通过 ::before 扩展 */
 .topbar-tool-label {
   display: inline-flex;
   align-items: center;
   gap: var(--vcl-space-2);
   flex-wrap: nowrap; /* 绝不换行 —— 图标和文字始终同排 */
   height: calc(32px * var(--vcl-scale));
-  /* 触控热区：桌面 32px = 现状，窄屏/触屏 44px */
-  min-height: var(--vcl-touch-target);
   padding: 0 var(--vcl-space-3) 0 var(--vcl-space-2);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--vcl-radius-sm);
@@ -446,6 +461,16 @@
   cursor: pointer;
   transition: all var(--vcl-transition-fast);
   flex-shrink: 0;
+  position: relative;
+}
+.topbar-tool-label::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, var(--vcl-touch-target));
+  height: max(100%, var(--vcl-touch-target));
+  transform: translate(-50%, -50%);
 }
 /* 文字 span：行高=字号，靠 flex align-items:center 居中，避免 line-height 撑高干扰对齐 */
 .topbar-tool-label > span {

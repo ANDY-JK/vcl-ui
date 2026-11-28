@@ -416,6 +416,7 @@ function loadPreset(key: string): void {
   margin-left: auto;
   display: flex;
   align-items: center;
+  flex-wrap: wrap; /* 360px 下右侧分组可换行；否则预置按钮被压到单字宽 → 中文竖排 */
   gap: calc(12px * var(--vcl-scale));
   padding-right: calc(4px * var(--vcl-scale));
 }
@@ -433,6 +434,7 @@ function loadPreset(key: string): void {
 }
 .lc-demo-presets {
   display: inline-flex;
+  flex-wrap: wrap; /* 窄屏允许整枚按钮换行，不把「门店提报」压成四行竖排 */
   gap: calc(4px * var(--vcl-scale));
 }
 .lc-demo-preset-btn {
@@ -447,6 +449,8 @@ function loadPreset(key: string): void {
   cursor: pointer;
   font-size: calc(12px * var(--vcl-scale));
   font-weight: 600;
+  white-space: nowrap; /* 中文按钮文字不拆行：拆行会退化为单字竖排 */
+  flex-shrink: 0; /* 压缩交给外层 flex-wrap，不让按钮被压到 min-content */
   transition: all 0.15s ease;
 }
 .lc-demo-preset-btn:hover {

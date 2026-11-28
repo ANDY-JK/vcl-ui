@@ -50,6 +50,16 @@ const RESIZE_COALESCE_MS = 50
  */
 const PREPARE_FALLBACK_H = 200
 
+/**
+ * 「宽度跟随触发器」的上限（**实际渲染** CSS px，不与 --vcl-scale 相乘）。
+ *
+ * Select 在宽表单里触发器可能 1000px+，而选项只有四五条短文字：
+ * 面板若整宽跟随，会摊成又宽又扁的大片空白（实测 1440 下 1140.9×138.7）。
+ * 列表型下拉保留与触发器同宽的手感，但超过这个宽度就封顶，内容按自然宽度铺。
+ * 这个值不参与缩放 —— 与 --vcl-touch-target 同理，是可读性/可用性的物理下限。
+ */
+export const FLOATING_MATCH_WIDTH_CAP = 480
+
 /** 定位锚点模式 */
 export type AnchorMode = 'element' | 'pointer'
 
@@ -59,7 +69,7 @@ interface FloatingOptions {
   minSize?: number
   /** 浮层最小宽度是否跟随触发器（minWidth = trigger.width） */
   matchWidth?: boolean
-  /** 浮层最大宽度是否也跟随触发器（maxWidth = trigger.width），需 matchWidth=true 才生效 */
+  /** 浮层最大宽度是否也跟随触发器（maxWidth = min(trigger.width, FLOATING_MATCH_WIDTH_CAP)），需 matchWidth=true 才生效 */
   maxMatchWidth?: boolean
   /** 浮动面板 z-index，默认 '2000'，弹窗内需调高 */
   zIndex?: string
@@ -315,9 +325,10 @@ export function useFloating(options: FloatingOptions = {}) {
     }
     if (arrowOffset != null) style['--vcl-arrow-offset'] = `${Math.round(arrowOffset)}px`
     if (optMatchWidth() && triggerWidth > 0) {
-      style.minWidth = `${triggerWidth}px`
+      const matchWidth = optMaxMatchWidth() ? Math.min(triggerWidth, FLOATING_MATCH_WIDTH_CAP) : triggerWidth
+      style.minWidth = `${matchWidth}px`
       if (optMaxMatchWidth()) {
-        style.maxWidth = `${triggerWidth}px`
+        style.maxWidth = `${matchWidth}px`
       }
     }
     if (!style.maxWidth) style.maxWidth = `${Math.max(triggerWidth, vw - 16)}px`
@@ -347,7 +358,9 @@ export function useFloating(options: FloatingOptions = {}) {
     // matchWidth=false 时面板宽度独立于触发器（如日历面板固有宽度），定位须按面板真实宽度算，
     // 否则宽触发器会把 fw 抬高，右缘溢出判断多移位、面板与触发器脱开
     const fw = optMatchWidth()
-      ? Math.max(floating.offsetWidth, minSize, r.width)
+      ? optMaxMatchWidth()
+        ? Math.max(minSize, Math.min(r.width, FLOATING_MATCH_WIDTH_CAP))
+        : Math.max(floating.offsetWidth, minSize, r.width)
       : Math.max(floating.offsetWidth, minSize)
     const fh = floating.offsetHeight || minSize
     // 记住真实高度：下次 prepareOpen 用它预定位，不再假设 200px（TD-92，#390）
