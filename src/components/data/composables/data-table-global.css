@@ -430,7 +430,7 @@
   grid-template-columns:
     24px 24px 24px
     minmax(56px, 1fr)
-    76px 150px;
+    76px 50px 150px;
   gap: calc(6px * var(--vcl-scale));
   align-items: center;
 }
@@ -526,6 +526,7 @@
 .dt-col-fix-master {
   display: inline-flex;
   gap: 2px;
+  justify-self: center; /* 与行内 .dt-col-ops 的 justify-content:center 对齐 */
 }
 .dt-col-fix-master button {
   padding: 1px calc(6px * var(--vcl-scale));
@@ -559,9 +560,22 @@
 .dt-col-item.in-right-fixed {
   box-shadow: inset -3px 0 0 0 var(--vcl-color-primary);
 }
+/* 上移/下移独立成列（原型「顺序」列），与表头控制格对齐 */
+.dt-col-move {
+  display: inline-flex;
+  gap: 2px;
+  justify-content: center;
+}
+.dt-col-ops {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
 .dt-col-fixed-group {
   display: inline-flex;
   gap: 2px;
+  justify-self: center; /* 与行内 .dt-col-ops 的 justify-content:center 对齐 */
 }
 /* touch-exempt: 列设置浮层只有 340px，一行里挤着勾选框/标题/固定组/列宽/操作钮。
    宽度撑到 44px 会把列标题挤没（比点不中还难用），故只把高度做到热区下限。 */

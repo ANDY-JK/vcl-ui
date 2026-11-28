@@ -169,7 +169,8 @@ const widerOf = (title: string) =>
   itemByTitle(title).querySelectorAll('.dt-col-width button')[1] as HTMLButtonElement
 const narrowerOf = (title: string) =>
   itemByTitle(title).querySelectorAll('.dt-col-width button')[0] as HTMLButtonElement
-const opsOf = (title: string) => [...itemByTitle(title).querySelectorAll('.dt-col-ops button')] as HTMLButtonElement[]
+// 2026-11-28：↑↓ 独立成 .dt-col-move 列（表头「顺序」），不再与固定三段同格
+const opsOf = (title: string) => [...itemByTitle(title).querySelectorAll('.dt-col-move button')] as HTMLButtonElement[]
 const footerFixed = () => q('.dt-col-footer-fixed')?.textContent?.trim() ?? ''
 
 beforeEach(() => {

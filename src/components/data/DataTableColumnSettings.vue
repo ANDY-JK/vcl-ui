@@ -347,7 +347,10 @@ defineExpose({
               t('table.colNameHead')
             }}</span>
             <span class="dt-col-head-cell dt-col-head-label">{{ t('table.widthHead') }}</span>
-            <span class="dt-col-head-cell dt-col-head-label">{{ t('table.orderFixedHead') }}</span>
+            <span class="dt-col-head-cell dt-col-head-label" :title="t('table.moveHeadHint')">{{
+              t('table.moveHead')
+            }}</span>
+            <span class="dt-col-head-cell dt-col-head-label">{{ t('table.fixedHead') }}</span>
           </div>
           <div class="dt-col-head-ctrls">
             <label class="dt-col-master" :title="t('table.masterVisibleHint')">
@@ -391,15 +394,11 @@ defineExpose({
             >
               {{ t('table.resetColWidths') }}
             </button>
+            <!-- 第 6 格：顺序列表头留空（行的 ↑↓ 在这里），三段开关才落到「固定」列下 -->
+            <span class="dt-col-head-spacer" />
+            <!-- 三段顺序与每行一致：无 / 左 / 右（原型口径）。此前写成 左/无/右，
+                 与行内 无/左/右 相反 —— 用户看到的是「上下对不上」的错乱感。 -->
             <span class="dt-col-fix-master" role="group" :aria-label="t('table.fixMasterAria')">
-              <button
-                type="button"
-                :class="{ active: allFixedLeft }"
-                :title="t('table.fixAllLeft')"
-                @click="setAllFixed('left')"
-              >
-                {{ t('table.leftShort') }}
-              </button>
               <button
                 type="button"
                 :class="{ active: !allFixedLeft && !allFixedRight }"
@@ -407,6 +406,14 @@ defineExpose({
                 @click="setAllFixed(null)"
               >
                 {{ t('common.none') }}
+              </button>
+              <button
+                type="button"
+                :class="{ active: allFixedLeft }"
+                :title="t('table.fixAllLeft')"
+                @click="setAllFixed('left')"
+              >
+                {{ t('table.leftShort') }}
               </button>
               <button
                 type="button"
@@ -495,20 +502,20 @@ defineExpose({
               +
             </button>
           </span>
+          <span class="dt-col-move">
+            <button type="button" :disabled="i === 0" :title="t('table.moveUp')" @click="moveCol(col.key, -1)">
+              <IconSvg type="arrow-up" size="xs" />
+            </button>
+            <button
+              type="button"
+              :disabled="i === _settingsColumns.length - 1"
+              :title="t('table.moveDown')"
+              @click="moveCol(col.key, 1)"
+            >
+              <IconSvg type="arrow-down" size="xs" />
+            </button>
+          </span>
           <span class="dt-col-ops">
-            <span class="dt-col-move">
-              <button type="button" :disabled="i === 0" :title="t('table.moveUp')" @click="moveCol(col.key, -1)">
-                <IconSvg type="arrow-up" size="xs" />
-              </button>
-              <button
-                type="button"
-                :disabled="i === _settingsColumns.length - 1"
-                :title="t('table.moveDown')"
-                @click="moveCol(col.key, 1)"
-              >
-                <IconSvg type="arrow-down" size="xs" />
-              </button>
-            </span>
             <span class="dt-col-fixed-group" :class="{ disabled: hiddenColumns.has(col.key) }">
               <button
                 type="button"
