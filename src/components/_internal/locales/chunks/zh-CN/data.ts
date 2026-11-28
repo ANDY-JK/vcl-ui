@@ -180,6 +180,8 @@ export default {
     showCol: '显示 {name}',
     narrower: '变窄 10px',
     colWidthPx: '列宽 {n}px',
+    colWidthAria: '列宽：{name}',
+    colWidthHint: '直接输入像素值（30~2000），回车生效 / Esc 还原',
     wider: '加宽 10px',
     moveUp: '上移',
     moveDown: '下移',

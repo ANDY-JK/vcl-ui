@@ -453,6 +453,8 @@
   z-index: 1;
 }
 .dt-col-head-labels {
+  /* 与 .dt-col-item 同款内边距：表头两行和数据行的格子才上下对齐（2026-11-28 用户复判） */
+  padding: calc(3px * var(--vcl-scale)) calc(6px * var(--vcl-scale));
   font-size: var(--vcl-fs-11);
   color: var(--vcl-color-text-muted);
   line-height: 1.4;
@@ -469,6 +471,7 @@
   text-align: center;
 }
 .dt-col-head-ctrls {
+  padding: calc(3px * var(--vcl-scale)) calc(6px * var(--vcl-scale));
   font-size: var(--vcl-fs-11);
   line-height: var(--vcl-text-label-line);
 }
@@ -489,10 +492,16 @@
 .dt-col-master input[type='checkbox'] {
   width: calc(14px * var(--vcl-scale));
   height: calc(14px * var(--vcl-scale));
-  min-width: 24px;
-  min-height: 24px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
   accent-color: var(--vcl-color-primary);
   cursor: pointer;
+}
+/* a11y-target：表头全选的热区落在外层 label（24×24），视觉框不放大 */
+.dt-col-master {
+  min-width: 24px;
+  min-height: 24px;
 }
 .dt-col-reset-width {
   padding: 1px calc(6px * var(--vcl-scale));
@@ -572,12 +581,23 @@
   opacity: 0.35;
   cursor: not-allowed;
 }
+/* a11y-target：热区固定 24px（WCAG 2.5.8 AA）落在外层 label 上；
+   原生 checkbox 只负责视觉（~13px），不再被 min-* 撑成大蓝方块（2026-11-28 用户复判）。 */
+.dt-col-check-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+}
+/* touch-exempt: 热区由外层 .dt-col-check-wrap（24×24）承担，本元素只是视觉盒 */
 .dt-col-item input[type='checkbox'] {
-  /* a11y-target：热区固定 24px（WCAG 2.5.8 AA），不随缩放缩水 */
   width: calc(15px * var(--vcl-scale));
   height: calc(15px * var(--vcl-scale));
-  min-width: 24px;
-  min-height: 24px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
   accent-color: var(--vcl-color-primary);
   cursor: pointer;
 }
@@ -596,118 +616,64 @@
   color: var(--vcl-color-text-muted);
   font-variant-numeric: tabular-nums;
 }
-/* 宽度步进（2026-11-26 改版）：数字在左、上下箭头在右 —— 与 Input number 步进器同形态。 */
-.dt-col-width-value {
-  min-width: calc(30px * var(--vcl-scale));
-  text-align: center;
-  color: var(--vcl-color-text);
-}
-.dt-col-width-ctl {
-  display: inline-flex;
-  flex-direction: column;
-  border: 1px solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-sm);
-  overflow: hidden;
-}
-.dt-col-width-ctl button {
-  /* 视觉 13px 高（两枚竖排共 26px，行高不变）；热区用伪元素扩到 44px ——
-     直接 min-height 44 会把每行撑到 88px，面板一半屏幕变成空白。 */
+/* touch-exempt: 热区由 ::after 扩到 24px（WCAG 2.5.8），视觉 16×20 不撑大 */
+.dt-col-width button {
   position: relative;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: calc(18px * var(--vcl-scale));
-  height: calc(13px * var(--vcl-scale));
+  width: calc(16px * var(--vcl-scale));
+  height: calc(20px * var(--vcl-scale));
   padding: 0;
-  border: none;
-  background: var(--vcl-color-bg-alt);
-  color: var(--vcl-color-text-secondary);
-  cursor: pointer;
-}
-.dt-col-width-ctl button::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: var(--vcl-touch-target);
-  height: var(--vcl-touch-target);
-  translate: -50% -50%;
-}
-.dt-col-width-ctl button + button {
-  border-top: 1px solid var(--vcl-color-border-light);
-}
-.dt-col-width-ctl button:disabled {
-  opacity: var(--vcl-disabled-opacity);
-  cursor: not-allowed;
-}
-@media (hover: hover) {
-  .dt-col-width-ctl button:hover:not(:disabled) {
-    background: var(--vcl-color-bg-hover, rgba(0, 0, 0, 0.06));
-    color: var(--vcl-color-primary-on-surface);
-  }
-}
-.dt-col-ops {
-  display: flex;
-  align-items: center;
-  gap: calc(4px * var(--vcl-scale));
-  flex-shrink: 0;
-  justify-content: flex-end;
-}
-/* 上移/下移并排（与固定三段同属「顺序 / 固定」那一格） */
-.dt-col-move {
-  display: inline-flex;
-  gap: 2px;
-}
-/* touch-exempt: 同上，列设置面板的单行宽度预算有限；高度已达 44px 热区。 */
-.dt-col-ops button {
-  min-width: calc(24px * var(--vcl-scale));
-  /* 触控热区：桌面 32px，窄屏/触屏 44px（宽度受面板行宽限制，只做高度下限） */
-  min-height: var(--vcl-touch-target);
-  padding: 0 calc(6px * var(--vcl-scale));
-  font-size: var(--vcl-fs-12);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   border: 1px solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-sm);
   background: var(--vcl-color-surface);
   color: var(--vcl-color-text-secondary);
+  font-size: var(--vcl-fs-11);
   cursor: pointer;
-  transition: all var(--vcl-transition-fast);
 }
-@media (hover: hover) {
-  .dt-col-ops button:hover:not(:disabled) {
-    border-color: var(--vcl-color-primary);
-    color: var(--vcl-color-primary-on-surface);
-  }
+/* a11y-target：−/+ 热区固定 24px（WCAG 2.5.8），视觉盒 16×20 不放大 */
+.dt-col-width button::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  translate: -50% -50%;
 }
-.dt-col-ops button:disabled {
+.dt-col-width button:disabled {
   opacity: var(--vcl-disabled-opacity);
   cursor: not-allowed;
 }
-
-/* ==================== 截断气泡 ==================== */
-.dt-cell-tooltip {
-  background: var(--vcl-color-sidebar, #1e1e2e);
-  color: #fff;
-  font-size: var(--vcl-fs-13);
-  line-height: 1.5;
-  padding: calc(8px * var(--vcl-scale)) calc(12px * var(--vcl-scale));
-  border-radius: calc(6px * var(--vcl-scale));
-  white-space: pre-wrap;
-  word-break: break-word;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-  pointer-events: auto;
+.dt-col-width-input {
+  width: calc(34px * var(--vcl-scale));
+  height: calc(20px * var(--vcl-scale));
+  padding: 0 calc(2px * var(--vcl-scale));
+  border: 1px solid var(--vcl-color-border);
+  border-radius: var(--vcl-radius-sm);
+  background: var(--vcl-color-surface);
+  color: var(--vcl-color-text);
+  font-size: var(--vcl-fs-11);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  outline: none;
+  /* a11y-target：宽度输入框视觉 20px 高，热区用 ::before 撑到 24px */
+  position: relative;
 }
-.dt-cell-tooltip::-webkit-scrollbar {
-  width: calc(4px * var(--vcl-scale));
+.dt-col-width-input:focus {
+  border-color: var(--vcl-color-primary);
 }
-.dt-cell-tooltip::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.3);
-  border-radius: 2px;
+/* a11y-target：热区固定 24px（WCAG 2.5.8），视觉盒 20px 不放大 */
+.dt-col-width-input::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  translate: -50% -50%;
 }
-
-/* 打印时隐藏浮层 */
 @media print {
   .dt-filter-dropdown,
   .dt-context-menu,

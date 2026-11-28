@@ -162,12 +162,13 @@ const quickBtn = (label: string) => {
   return undefined
 }
 const searchInput = () => q<HTMLInputElement>('.dt-col-search')
-// 2026-11-26 改版：宽度步进 = [数值, 上(加宽), 下(收窄)]
-const widthText = (title: string) => itemByTitle(title).querySelector('.dt-col-width-value')?.textContent?.trim()
+// 2026-11-28 改回可编辑：宽度 = [−, input, +] 横排
+const widthText = (title: string) =>
+  itemByTitle(title).querySelector<HTMLInputElement>('.dt-col-width-input')?.value
 const widerOf = (title: string) =>
-  itemByTitle(title).querySelectorAll('.dt-col-width-ctl button')[0] as HTMLButtonElement
+  itemByTitle(title).querySelectorAll('.dt-col-width button')[1] as HTMLButtonElement
 const narrowerOf = (title: string) =>
-  itemByTitle(title).querySelectorAll('.dt-col-width-ctl button')[1] as HTMLButtonElement
+  itemByTitle(title).querySelectorAll('.dt-col-width button')[0] as HTMLButtonElement
 const opsOf = (title: string) => [...itemByTitle(title).querySelectorAll('.dt-col-ops button')] as HTMLButtonElement[]
 const footerFixed = () => q('.dt-col-footer-fixed')?.textContent?.trim() ?? ''
 
@@ -801,5 +802,41 @@ describe('排序 / 筛选运行时开关（2026-11-26 改版）', () => {
     await nextTick()
     expect(ctx.sortDisabledOverrides.value.size).toBe(4)
     expect(ctx.filterDisabledOverrides.value.size, '筛选不动').toBe(0)
+  })
+})
+
+/* ═══════════ 2026-11-28：宽度可自定义 ═══════════ */
+
+describe('列宽直接输入（可自定义）', () => {
+  it('**输入框可编辑**：输入合法像素 → 回车生效并钳制到下限', async () => {
+    await openPanel()
+    const input = itemByTitle('姓名').querySelector<HTMLInputElement>('.dt-col-width-input')!
+    expect(input.readOnly).toBe(false)
+    expect(input.type).toBe('number')
+    input.value = '150'
+    input.dispatchEvent(new Event('change'))
+    await nextTick()
+    expect(ctx.columnWidths.value.name, '自定义宽度生效').toBe(150)
+    expect(ctx.userResizedCols.value.has('name'), '标记为用户调整').toBe(true)
+  })
+
+  it('**超范围输入钳制**：>2000 截到 2000，<下限 提到下限', async () => {
+    await openPanel()
+    const input = itemByTitle('姓名').querySelector<HTMLInputElement>('.dt-col-width-input')!
+    input.value = '9999'
+    input.dispatchEvent(new Event('change'))
+    await nextTick()
+    expect(ctx.columnWidths.value.name).toBe(2000)
+    input.value = '5'
+    input.dispatchEvent(new Event('change'))
+    await nextTick()
+    expect(ctx.columnWidths.value.name).toBe(60) // headerMinW 测试里是 60
+  })
+
+  it('**无输入能力时不给假开关**：−/+ 与 input 同格，没有上下箭头', async () => {
+    await openPanel()
+    const width = itemByTitle('姓名').querySelector('.dt-col-width')!
+    expect(width.querySelectorAll('button').length).toBe(2) // − 和 +
+    expect(width.querySelector('.dt-col-width-ctl')).toBeNull() // 上下箭头已删
   })
 })

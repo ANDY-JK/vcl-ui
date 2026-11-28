@@ -180,6 +180,8 @@ export default {
     showCol: 'Show {name}',
     narrower: 'Narrower 10px',
     colWidthPx: 'Width {n}px',
+    colWidthAria: 'Column width: {name}',
+    colWidthHint: 'Enter pixels (30~2000), Enter to apply / Esc to revert',
     wider: 'Wider 10px',
     moveUp: 'Move up',
     moveDown: 'Move down',

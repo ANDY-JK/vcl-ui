@@ -206,6 +206,26 @@ function adjustColWidth(colKey: string, delta: number) {
   columnWidths.value = { ...columnWidths.value, [colKey]: Math.max(minW, Math.round(cur + delta)) }
   _userResizedCols.value.add(colKey)
 }
+/** 输入框回车：失焦即触发 change（校验与写入在 onColWidthInput 里） */
+function onWidthEnter(e: Event) {
+  ;(e.target as HTMLInputElement).blur()
+}
+/** Esc：还原当前值后失焦，不写入用户输了一半的数字 */
+function onWidthEscape(col: Column, e: Event) {
+  const input = e.target as HTMLInputElement
+  input.value = String(colWidthPx(col))
+  input.blur()
+}
+/** 用户直接输入列宽：空/非数字/超范围都回退到当前宽度（不静默乱写） */
+function onColWidthInput(col: Column, e: Event) {
+  const input = e.target as HTMLInputElement
+  const raw = Number(input.value)
+  const minW = Math.max(headerMinW(col), 30)
+  const next = Number.isFinite(raw) && raw > 0 ? Math.min(2000, Math.max(minW, Math.round(raw))) : colWidthPx(col)
+  input.value = String(next) // 钳制后回写，用户立刻看到实际生效值
+  columnWidths.value = { ...columnWidths.value, [col.key]: next }
+  _userResizedCols.value.add(col.key)
+}
 /** 当前左侧连续固定列数（与右键菜单/表头右键状态同步） */
 const _leftFixedCount = computed(() => {
   const keys = _settingsColumns.value.map((c) => c.key)
@@ -342,7 +362,6 @@ defineExpose({
                   ) /* 全开→点=全隐藏；半勾/全不勾→点=全显示（三态同语义） */
                 "
               />
-              <span>{{ t('table.masterAll') }}</span>
             </label>
             <label class="dt-col-master" :title="t('table.masterSortHint')">
               <input
@@ -352,7 +371,6 @@ defineExpose({
                 :aria-label="t('table.masterSortAria')"
                 @change="toggleAllSortable(sortMasterState !== 'none')"
               />
-              <span>{{ t('table.masterAll') }}</span>
             </label>
             <label class="dt-col-master" :title="t('table.masterFilterHint')">
               <input
@@ -362,7 +380,6 @@ defineExpose({
                 :aria-label="t('table.masterFilterAria')"
                 @change="toggleAllFilterable(filterMasterState !== 'none')"
               />
-              <span>{{ t('table.masterAll') }}</span>
             </label>
             <span class="dt-col-head-spacer" />
             <button
@@ -412,55 +429,71 @@ defineExpose({
             'in-right-fixed': i >= _settingsColumns.length - _rightFixedCount,
           }"
         >
-          <input
-            type="checkbox"
-            :checked="!hiddenColumns.has(col.key)"
-            :aria-label="t('table.showCol', { name: colTitle(col) })"
-            @change="toggleColVisible(col.key)"
-          />
+          <!-- 勾选框：视觉盒缩回 ~13px（0.9 缩放），外层 label 保持 24×24 热区 ——
+               WCAG 24px 要的是可点面积，不是蓝方块本身的大小（2026-11-28 用户复判「按钮太大」）。
+               原生 input 不能可靠挂伪元素，所以用 label 包一层做热区。 -->
+          <label class="dt-col-check-wrap">
+            <input
+              type="checkbox"
+              :checked="!hiddenColumns.has(col.key)"
+              :aria-label="t('table.showCol', { name: colTitle(col) })"
+              @change="toggleColVisible(col.key)"
+            />
+          </label>
           <!-- 排序 / 筛选入口开关（列定义 disabled 时勾选框也 disabled：静态不支持的不给假开关） -->
-          <input
-            type="checkbox"
-            class="dt-col-sort-check"
-            :checked="isSortOn(col)"
-            :disabled="col.sortable === false"
-            :aria-label="t('table.colSortAria', { name: colTitle(col) })"
-            @change="toggleSortOn(col)"
-          />
-          <input
-            type="checkbox"
-            class="dt-col-filter-check"
-            :checked="isFilterOn(col)"
-            :disabled="col.filterable === false"
-            :aria-label="t('table.colFilterAria', { name: colTitle(col) })"
-            @change="toggleFilterOn(col)"
-          />
+          <label class="dt-col-check-wrap">
+            <input
+              type="checkbox"
+              class="dt-col-sort-check"
+              :checked="isSortOn(col)"
+              :disabled="col.sortable === false"
+              :aria-label="t('table.colSortAria', { name: colTitle(col) })"
+              @change="toggleSortOn(col)"
+            />
+          </label>
+          <label class="dt-col-check-wrap">
+            <input
+              type="checkbox"
+              class="dt-col-filter-check"
+              :checked="isFilterOn(col)"
+              :disabled="col.filterable === false"
+              :aria-label="t('table.colFilterAria', { name: colTitle(col) })"
+              @change="toggleFilterOn(col)"
+            />
+          </label>
           <span class="dt-col-title" :title="colTitle(col)">{{ colTitle(col) }}</span>
           <span class="dt-col-width">
-            <!-- 步进形态与 Input number 一致：上下箭头（桌面竖排语义 = 数值方向），
-                 数字在中间只读展示（列宽在面板里是微调，不开放自由输入 ——
-                 自由输入要失焦校验/钳制，面板窄放不下错误文案，与 input-stepper 行为对齐） -->
-            <span class="dt-col-width-value" :title="t('table.colWidthPx', { n: colWidthPx(col) })">{{
-              colWidthPx(col)
-            }}</span>
-            <span class="dt-col-width-ctl">
-              <button
-                type="button"
-                :disabled="colWidthPx(col) >= 2000"
-                :title="t('table.wider')"
-                @click="adjustColWidth(col.key, 10)"
-              >
-                <IconSvg type="chevron-up" size="xs" />
-              </button>
-              <button
-                type="button"
-                :disabled="colWidthPx(col) <= Math.max(headerMinW(col), 30)"
-                :title="t('table.narrower')"
-                @click="adjustColWidth(col.key, -10)"
-              >
-                <IconSvg type="chevron-down" size="xs" />
-              </button>
-            </span>
+            <!-- 可自定义：数字是真实输入框（回车/失焦生效，Esc 还原），旁边 −/+ 只做微调。
+                 之前做成只读数字 + 上下箭头是过度设计 —— 用户要的是直接改宽度。 -->
+            <button
+              type="button"
+              :disabled="colWidthPx(col) <= Math.max(headerMinW(col), 30)"
+              :title="t('table.narrower')"
+              @click="adjustColWidth(col.key, -10)"
+            >
+              −
+            </button>
+            <input
+              class="dt-col-width-input"
+              type="number"
+              inputmode="numeric"
+              :value="colWidthPx(col)"
+              :min="Math.max(headerMinW(col), 30)"
+              :max="2000"
+              :aria-label="t('table.colWidthAria', { name: colTitle(col) })"
+              :title="t('table.colWidthHint')"
+              @change="onColWidthInput(col, $event)"
+              @keydown.enter.prevent="onWidthEnter"
+              @keydown.esc.prevent="onWidthEscape(col, $event)"
+            />
+            <button
+              type="button"
+              :disabled="colWidthPx(col) >= 2000"
+              :title="t('table.wider')"
+              @click="adjustColWidth(col.key, 10)"
+            >
+              +
+            </button>
           </span>
           <span class="dt-col-ops">
             <span class="dt-col-move">
