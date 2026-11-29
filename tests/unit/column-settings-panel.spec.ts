@@ -395,6 +395,12 @@ describe('列宽', () => {
     expect(widthText('姓名'), '小于 60 时取 60').toBe('60')
   })
 
+  // 用户复判（2026-11-29）：−/+ 微调按钮要留（曾误删过一次，这条防回归）
+  it('**宽度格有 −/+ 微调按钮**', async () => {
+    await openPanel()
+    expect(itemByTitle('姓名').querySelectorAll('.dt-col-width button').length).toBe(2)
+  })
+
   it('**点「+」加宽 10px 并标记为用户调整**', async () => {
     await openPanel()
     plusOf('姓名').click()
@@ -834,10 +840,15 @@ describe('列宽直接输入（可自定义）', () => {
     expect(ctx.columnWidths.value.name).toBe(60) // headerMinW 测试里是 60
   })
 
-  it('**无输入能力时不给假开关**：−/+ 与 input 同格，没有上下箭头', async () => {
+  it('**Esc 还原**：改了没确认就退出，宽度不变', async () => {
+    ctx.columnWidths.value = { name: 120 }
+    ctx.userResizedCols.value = new Set(['name'])
     await openPanel()
-    const width = itemByTitle('姓名').querySelector('.dt-col-width')!
-    expect(width.querySelectorAll('button').length).toBe(2) // − 和 +
-    expect(width.querySelector('.dt-col-width-ctl')).toBeNull() // 上下箭头已删
+    const input = itemByTitle('姓名').querySelector<HTMLInputElement>('.dt-col-width-input')!
+    input.value = '300'
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await nextTick()
+    expect(ctx.columnWidths.value.name, 'Esc 不写入').toBe(120)
+    expect(input.value, '框里回显真实宽度').toBe('120')
   })
 })

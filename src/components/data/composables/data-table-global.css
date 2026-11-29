@@ -446,7 +446,7 @@
     grid-template-columns:
       24px 24px 24px
       minmax(48px, 1fr)
-      calc(64px * var(--vcl-scale))
+      calc(68px * var(--vcl-scale))
       calc(44px * var(--vcl-scale));
     row-gap: calc(4px * var(--vcl-scale));
   }
@@ -502,9 +502,10 @@
   min-width: 0;
 }
 .dt-col-master {
-  justify-self: start;
+  justify-self: center;
   display: inline-flex;
   align-items: center;
+  justify-content: center; /* label 内的勾选框也要居中（数据行的 wrap 有 center，表头此前贴左差 5.7px） */
   gap: 2px;
   cursor: pointer;
   color: var(--vcl-color-text-muted);
@@ -660,6 +661,8 @@
   justify-content: center;
   width: calc(16px * var(--vcl-scale));
   height: calc(20px * var(--vcl-scale));
+  /* 不许被压：窄屏轨宽不够时先压输入框，−/+ 被挤到 11.5px 字形就糊了 */
+  flex: 0 0 auto;
   padding: 0;
   border: 1px solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-sm);
@@ -682,9 +685,15 @@
   opacity: var(--vcl-disabled-opacity);
   cursor: not-allowed;
 }
+/* 隐藏浏览器原生 spinner：−/+ 按钮已显式提供，框内不该再叠一套上下箭头 */
 .dt-col-width-input {
+  appearance: textfield;
+  -moz-appearance: textfield;
   width: calc(34px * var(--vcl-scale));
   height: calc(20px * var(--vcl-scale));
+  /* 轨宽不够时缩的是它（−/+ 保持 16px 不糊） */
+  min-width: 0;
+  flex: 0 1 auto;
   padding: 0 calc(2px * var(--vcl-scale));
   border: 1px solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-sm);
@@ -696,6 +705,11 @@
   outline: none;
   /* a11y-target：宽度输入框视觉 20px 高，热区用 ::before 撑到 24px */
   position: relative;
+}
+.dt-col-width-input::-webkit-outer-spin-button,
+.dt-col-width-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 .dt-col-width-input:focus {
   border-color: var(--vcl-color-primary);

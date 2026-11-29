@@ -198,14 +198,6 @@ function moveCol(colKey: string, dir: -1 | 1) {
 function colWidthPx(col: Column): number {
   return Math.round(columnWidths.value[col.key] || Math.max(headerMinW(col), 60))
 }
-/** 面板列宽微调（步进 10px，下限表头最小宽），写入 columnWidths 自动持久化 */
-function adjustColWidth(colKey: string, delta: number) {
-  const col = props.columns.find((c) => c.key === colKey)
-  const minW = col ? Math.max(headerMinW(col), 30) : 30
-  const cur = columnWidths.value[colKey] || minW
-  columnWidths.value = { ...columnWidths.value, [colKey]: Math.max(minW, Math.round(cur + delta)) }
-  _userResizedCols.value.add(colKey)
-}
 /** 输入框回车：失焦即触发 change（校验与写入在 onColWidthInput 里） */
 function onWidthEnter(e: Event) {
   ;(e.target as HTMLInputElement).blur()
@@ -215,6 +207,14 @@ function onWidthEscape(col: Column, e: Event) {
   const input = e.target as HTMLInputElement
   input.value = String(colWidthPx(col))
   input.blur()
+}
+/** 面板列宽微调（步进 10px，下限表头最小宽），写入 columnWidths 自动持久化 */
+function adjustColWidth(colKey: string, delta: number) {
+  const col = props.columns.find((c) => c.key === colKey)
+  const minW = col ? Math.max(headerMinW(col), 30) : 30
+  const cur = columnWidths.value[colKey] || minW
+  columnWidths.value = { ...columnWidths.value, [colKey]: Math.max(minW, Math.round(cur + delta)) }
+  _userResizedCols.value.add(colKey)
 }
 /** 用户直接输入列宽：空/非数字/超范围都回退到当前宽度（不静默乱写） */
 function onColWidthInput(col: Column, e: Event) {
@@ -470,8 +470,8 @@ defineExpose({
           </label>
           <span class="dt-col-title" :title="colTitle(col)">{{ colTitle(col) }}</span>
           <span class="dt-col-width">
-            <!-- 可自定义：数字是真实输入框（回车/失焦生效，Esc 还原），旁边 −/+ 只做微调。
-                 之前做成只读数字 + 上下箭头是过度设计 —— 用户要的是直接改宽度。 -->
+            <!-- 可自定义：真实输入框（回车/失焦生效，Esc 还原，超范围自动钳制），两侧 −/+ 微调。
+                 用户复判（2026-11-29）：−/+ 是必要的，误删后恢复。 -->
             <button
               type="button"
               :disabled="colWidthPx(col) <= Math.max(headerMinW(col), 30)"

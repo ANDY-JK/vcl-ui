@@ -218,6 +218,57 @@ test.describe('移动端布局不变形', () => {
   }
 })
 
+test('列设置面板：窄屏下 −/+ 微调按钮不被压扁（让位给输入框）', async ({ page }) => {
+  // 2026-11-29 实测：360px 下宽度轨只有 57.6px，内容需 63.4px —— 不加 flex 约束时
+  // −/+ 会被挤到 11.5px（字形糊成一团）。约定：按钮 flex:0 0 auto 不缩，输入框承担压缩。
+  for (const width of [360, 414, 768]) {
+    await page.setViewportSize({ width, height: 820 })
+    await page.goto(`${BASE}/#/data-table`, { waitUntil: 'domcontentloaded', timeout: 25_000 })
+    // 同 URL 的 goto 不会触发导航（hash 路由），面板状态会留到下一档 → 那一下点击反而把它关掉。
+    // 强制 reload 拿到干净页面。
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    // 第一个表格所在区域可能不在首屏，滚到它并点开
+    const trigger = page.locator('.col-settings-btn').first()
+    await trigger.waitFor({ state: 'visible', timeout: 15_000 })
+    await trigger.scrollIntoViewIfNeeded()
+    await trigger.click()
+    // demo 页有 30 个表格，每个都有自己的面板（未打开的是 display:none）——
+    // 必须按「可见」筛，否则 querySelector 抓到的是别的表的面板
+    const panel = page.locator('.dt-col-settings:visible').first()
+    await panel.locator('.dt-col-item').first().waitFor({ timeout: 10_000 })
+
+    const r = await panel.evaluate((el) => {
+      const item = el.querySelector('.dt-col-item')!
+      const wrap = item.querySelector('.dt-col-width')!
+      const [minus, input, plus] = [...wrap.children] as HTMLElement[]
+      // 保留小数：取整会把 13.8 抹成 14，反向验证时恰好压线通过（实测过）
+      const w = (node: Element) => +node.getBoundingClientRect().width.toFixed(1)
+      const move = item.querySelector('.dt-col-move')!.getBoundingClientRect()
+      return {
+        minus: w(minus),
+        plus: w(plus),
+        input: w(input),
+        // 宽度格不能压到「顺序」格上（负数=留白，正数=重叠）
+        overlap: +(wrap.getBoundingClientRect().right - move.left).toFixed(1),
+        minusTouchesInput: +(minus.getBoundingClientRect().right - input.getBoundingClientRect().left).toFixed(1),
+        inputTouchesPlus: +(input.getBoundingClientRect().right - plus.getBoundingClientRect().left).toFixed(1),
+      }
+    })
+
+    const problems: string[] = []
+    // 视觉盒 spec = 16px × scale(0.9) = 14.4px。去掉 flex 约束实测 13.8px（被挤 0.6px），
+    // 阈值卡 14.2 才能抓住这种「肉眼几乎看不出但字形已糊」的挤压。
+    if (r.minus < 14.2) problems.push(`− 被压到 ${r.minus}px（应 ≥14.2，spec 14.4）`)
+    if (r.plus < 14.2) problems.push(`+ 被压到 ${r.plus}px（应 ≥14.2，spec 14.4）`)
+    if (r.input < 22) problems.push(`输入框只剩 ${r.input}px（三位数放不下）`)
+    if (r.overlap > 1) problems.push(`宽度格压到顺序格 ${r.overlap}px`)
+    if (r.minusTouchesInput > 1) problems.push(`− 与输入框重叠 ${r.minusTouchesInput}px`)
+    if (r.inputTouchesPlus > 1) problems.push(`输入框与 + 重叠 ${r.inputTouchesPlus}px`)
+
+    expect(problems.join('\n'), `${width}px 下列宽微调按钮被挤压：${JSON.stringify(r)}`).toBe('')
+  }
+})
+
 test('窄屏下侧栏抽屉可开可关（汉堡按钮 → 抽屉出现）', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 820 })
   await page.goto(`${BASE}/#/button`, { waitUntil: 'domcontentloaded' })
