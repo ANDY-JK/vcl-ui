@@ -24,6 +24,8 @@
 .stat-icon {
   width: calc(44px * var(--vcl-scale));
   height: calc(44px * var(--vcl-scale));
+  /* 长数值/趋势会挤压同行 flex 项：图标是定尺寸，不许被压成竖条 */
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -31,6 +33,8 @@
 }
 .stat-body {
   flex: 1;
+  /* flex 项默认 min-width:auto = 按最长内容撑开，必须归零才允许换行而不是撑破卡片 */
+  min-width: 0;
 }
 .stat-value {
   font-size: calc(36px * var(--vcl-scale));
@@ -49,6 +53,13 @@
   gap: var(--vcl-space-1);
   font-size: calc(15px * var(--vcl-scale));
   font-weight: 500;
+}
+/* 统计文案统一按任意字符断行：超长数字/URL 不能溢出卡片（不截断、不加省略号）。
+   overflow-wrap:anywhere 同时把 min-content 算小，flex 子项才真正收得回来。 */
+.stat-value,
+.stat-label,
+.stat-trend {
+  overflow-wrap: anywhere;
 }
 
 /* ===== grid ===== */
@@ -89,6 +100,11 @@
   font-size: calc(15px * var(--vcl-scale));
   line-height: var(--vcl-text-subtitle-line);
   font-weight: 600;
+  /* 长标题按用户决定换行，不截断、不加省略号：
+     · min-width:0 —— flex 子项默认 min-width:auto 会按最长内容撑开头部，归零后才允许收缩
+     · overflow-wrap:anywhere —— 无空格长串（URL/连续字符）按任意字符断开 */
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 /* 卡片头部状态竖条（accent bar）：标题左侧 3px 竖条，颜色随 accent prop。
    2026-10-04 用户需求：卡片头部竖条颜色标识。 */

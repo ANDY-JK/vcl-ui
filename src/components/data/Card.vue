@@ -20,7 +20,11 @@ interface GridProps {
   highlight?: boolean
   /** 摘要形态：压缩内边距的紧凑布局 */
   summary?: boolean
-  /** 允许内容溢出卡片边界（用于包含下拉/弹出组件的场景） */
+  /**
+   * 允许内容溢出卡片边界（卡片默认 overflow:hidden，用于角标折角裁切）。
+   * 插槽内放**非传送**浮层（未 Teleport 的下拉/气泡/菜单）必须开 overflowVisible：
+   * 否则浮层会被裁在卡内，盖不到卡片之上；Teleport 到 body 的浮层不受影响。
+   */
   overflowVisible?: boolean
   /** 卡片头部标题左侧的状态竖条颜色（accent bar）。不传 = 无竖条。
    *  常用于列表/看板里按状态给卡片分类着色（2026-10-04 用户需求）。 */
