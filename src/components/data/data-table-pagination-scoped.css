@@ -1,28 +1,83 @@
 .table-pagination {
-  display: flex;
+  /* 三轨网格：状态（1）| 页码组（2）| 等宽留白（3）。
+     第 3 轨没有元素但会占位，页码组因此在整行里保持居中；状态贴阅读起始侧。
+     [2026-11-29] 状态原先 position:absolute 贴左侧，375 触屏下页码钮撑到 44px 后
+     按钮组被状态文字压住，且状态层还吞掉落在它下面的按钮点击。改为常规流内的
+     网格项后，两者分属不同轨道/不同行：最坏情况是文案被裁切，不会重叠、不会吞点击。
+     窄屏断点跟**容器宽**走（与 DataTable 卡片视图同一口径：ADR-003 / useTableColumns
+     的 ResizeObserver 量 .table-wrap），不跟视口宽走 —— 宽屏里的窄侧栏/窄卡片
+     （如 1024 视口 + 343px 容器）同样需要两行布局。 */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
-  /* 窄屏页码钮撑到 44px 后一行放不下：允许换行，别把页码挤成不可达 */
-  flex-wrap: wrap;
-  gap: var(--vcl-space-1);
+  column-gap: var(--vcl-space-1);
+  row-gap: var(--vcl-space-2);
+  container-type: inline-size;
+  container-name: table-pagination;
   padding: var(--vcl-space-2) var(--vcl-space-3);
   border-top: 1px solid var(--vcl-color-border-light);
   background: var(--vcl-color-bg);
   border-radius: 0 0 var(--vcl-radius-lg) var(--vcl-radius-lg);
-  position: relative;
 }
 
 .pagination-status {
-  position: absolute;
-  /* 状态文案贴在阅读起始侧（LTR 左、RTL 右）—— 物理 left 会让 RTL 下压在页码钮上 */
-  inset-inline-start: var(--vcl-space-3);
+  /* 常规流内、独占第 1 轨，不再浮在按钮上方（inset/absolute 已移除） */
+  grid-column: 1;
+  justify-self: start;
+  /* 勾选后文案变长（「已选 N 行 - 第 …」）：在自身轨道内折行；
+     万一轨道仍比文案窄，裁切而不是越界压住按钮 */
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
   font-size: var(--vcl-fs-12);
   line-height: var(--vcl-text-label-line);
   color: var(--vcl-color-text-muted);
-  white-space: nowrap;
 }
 .pagination-status strong {
   color: var(--vcl-color-primary-on-surface);
+}
+
+/* 页码组：按钮作为一整组参与网格，不被状态行拆散；组内空间不够时自行折行 */
+.pagination-pages {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--vcl-space-1);
+  min-width: 0;
+}
+
+/* 容器窄于 767（与 BP_MD 同档）：状态行整行居中，独占一行放到页码组上方。
+   两行是网格的不同行 —— 状态文案再长、页码钮再大也不会与按钮同层。
+   注意：@container 只能查询「容器的后代」，所以这里只改两个子项，
+   不能改 .table-pagination 自己的 grid-template-columns（它是容器本身）。 */
+@container table-pagination (max-width: 767px) {
+  .pagination-status {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    text-align: center;
+  }
+  .pagination-pages {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+  }
+}
+
+/* 容器查询不可用（旧 WebView）时退回视口宽 + 粗指针兜底：
+   窄视口必堆叠；触屏即使视口宽、容器窄也堆叠，避免旧内核下状态被裁成竖条 */
+@supports not (container-type: inline-size) {
+  @media (max-width: 767px), (pointer: coarse) {
+    .pagination-status {
+      grid-column: 1 / -1;
+      justify-self: stretch;
+      text-align: center;
+    }
+    .pagination-pages {
+      grid-column: 1 / -1;
+      justify-self: stretch;
+    }
+  }
 }
 
 .page-btn {

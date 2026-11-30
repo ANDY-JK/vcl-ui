@@ -40,38 +40,42 @@ const { selectedKeys: _selectedKeys, currentPage: _currentPage, displayPages, se
         >{{ t('table.selected') }} <strong>{{ _selectedKeys.length }}</strong> {{ t('table.rows') }} - </template
       >{{ t('table.pageInfo', { current: _currentPage, total: totalPages }) }}
     </span>
-    <button
-      type="button"
-      class="page-btn"
-      :disabled="_currentPage <= 1"
-      :aria-label="t('table.prevPage')"
-      @click="setPage(_currentPage - 1)"
-    >
-      <IconSvg type="chevron-left" size="sm" />
-    </button>
-    <template v-for="p in displayPages" :key="p">
+    <!-- 页码组单独成项：与状态文案分属网格的不同轨道（窄屏为不同行），
+         状态文字再长也不会盖住按钮、更不会吞掉按钮的点击。 -->
+    <div class="pagination-pages">
       <button
-        v-if="p !== '...'"
         type="button"
         class="page-btn"
-        :class="{ active: p === _currentPage }"
-        :aria-current="p === _currentPage ? 'page' : undefined"
-        @click="setPage(p as number)"
+        :disabled="_currentPage <= 1"
+        :aria-label="t('table.prevPage')"
+        @click="setPage(_currentPage - 1)"
       >
-        {{ p }}
+        <IconSvg type="chevron-left" size="sm" />
       </button>
-      <!-- 省略号是纯装饰：读屏不该把它念成一个页码 -->
-      <span v-else class="page-ellipsis" aria-hidden="true">...</span>
-    </template>
-    <button
-      type="button"
-      class="page-btn"
-      :disabled="_currentPage >= totalPages"
-      :aria-label="t('table.nextPage')"
-      @click="setPage(_currentPage + 1)"
-    >
-      <IconSvg type="chevron-right" size="sm" />
-    </button>
+      <template v-for="p in displayPages" :key="p">
+        <button
+          v-if="p !== '...'"
+          type="button"
+          class="page-btn"
+          :class="{ active: p === _currentPage }"
+          :aria-current="p === _currentPage ? 'page' : undefined"
+          @click="setPage(p as number)"
+        >
+          {{ p }}
+        </button>
+        <!-- 省略号是纯装饰：读屏不该把它念成一个页码 -->
+        <span v-else class="page-ellipsis" aria-hidden="true">...</span>
+      </template>
+      <button
+        type="button"
+        class="page-btn"
+        :disabled="_currentPage >= totalPages"
+        :aria-label="t('table.nextPage')"
+        @click="setPage(_currentPage + 1)"
+      >
+        <IconSvg type="chevron-right" size="sm" />
+      </button>
+    </div>
   </nav>
 </template>
 
