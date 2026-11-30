@@ -996,7 +996,13 @@ th.drag-over {
   justify-content: center;
   cursor: pointer;
   opacity: 0.35;
-  padding: 1px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  /* a11y-target：热区固定 24px，图标本体仍是 14.4px */
+  min-width: 24px;
+  min-height: 24px;
 }
 .card-filter-icon.has-filter {
   opacity: 1;

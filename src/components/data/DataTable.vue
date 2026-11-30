@@ -2139,15 +2139,20 @@ provideDataTableContext({
                       :class="sortArrowClass(col, 'desc')"
                     />
                   </span>
-                  <span
+                  <button
                     v-if="_filterOn(col)"
+                    type="button"
                     class="card-filter-icon"
                     :class="{ 'has-filter': isFilterActive(col.key) }"
+                    :aria-label="t('table.filter')"
+                    aria-haspopup="dialog"
                     @click.stop="toggleFilter(col, $event)"
+                    @keydown.enter.prevent="onFilterKeyTrigger(col, $event)"
+                    @keydown.space.prevent="onFilterKeyTrigger(col, $event)"
                   >
                     <IconSvg type="list" size="sm" />
                     <span v-if="isFilterActive(col.key)" class="filter-dot" />
-                  </span>
+                  </button>
                 </span>
                 <span class="card-field-value-wrap">
                   <!-- 编辑输入框 -->
