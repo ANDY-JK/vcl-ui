@@ -773,14 +773,25 @@ td.cell-has-note {
   text-align: center !important;
   padding: 0 !important;
 }
+/* 热区挂在 label 上，勾选框本体保持 16×缩放 —— 之前把 min-* 直接加在 input 上，
+   可视框本身被撑到 24px（2026-11-29 用户反馈「这玩意这么大」）。 */
+.dt-check-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* a11y-target：热区固定 24px，不随 --vcl-scale 缩水 */
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+}
+/* touch-exempt: 热区由外层 .dt-check-wrap（24×24）承担，本元素只是视觉盒 */
 .th-checkbox input,
 .td-checkbox input {
-  /* a11y-target：热区固定 24px（WCAG 2.5.8 AA 实际渲染值），不随 --vcl-scale 缩水。
-     min-* 覆盖 width/height → 勾选框本体由 16px 变 24px（原生样式随之变大）。 */
   width: calc(16px * var(--vcl-scale));
   height: calc(16px * var(--vcl-scale));
-  min-width: 24px;
-  min-height: 24px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
   cursor: pointer;
   accent-color: var(--vcl-color-primary);
 }
@@ -1042,13 +1053,14 @@ th.drag-over {
   justify-content: flex-end;
   margin-bottom: var(--vcl-space-1);
 }
+/* touch-exempt: 热区由外层 .dt-check-wrap（24×24）承担，本元素只是视觉盒。
+   （此前 min-* 直接加在 input 上，卡片视图的勾选框同样被撑到 24px。） */
 .card-checkbox input {
-  /* a11y-target：热区固定 24px（WCAG 2.5.8 AA 的实际渲染值），不随 --vcl-scale 缩水。
-     min-* 覆盖 width/height → 勾选框本体由 18px 变 24px（原生样式随之变大）。 */
   width: calc(18px * var(--vcl-scale));
   height: calc(18px * var(--vcl-scale));
-  min-width: 24px;
-  min-height: 24px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
   accent-color: var(--vcl-color-primary);
 }
 

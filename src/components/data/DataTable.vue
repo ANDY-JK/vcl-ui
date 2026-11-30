@@ -1610,13 +1610,16 @@ provideDataTableContext({
                   <!-- 视觉隐藏文本：`empty-table-header` 判据要的是 th 的**文本内容**，
                        aria-label 不算文本 —— 只靠 th 的 aria-label 会被判空表头。 -->
                   <span class="dt-sr">{{ t('table.selectAll') }}</span>
-                  <input
-                    type="checkbox"
-                    :aria-label="t('table.selectAll')"
-                    :checked="isAllSelected"
-                    :indeterminate="isIndeterminateSelection"
-                    @click.stop="toggleSelectAll"
-                  />
+                  <!-- 热区与视觉盒分离：label 承担 24px 可点区，input 只画 16px×缩放 -->
+                  <label class="dt-check-wrap">
+                    <input
+                      type="checkbox"
+                      :aria-label="t('table.selectAll')"
+                      :checked="isAllSelected"
+                      :indeterminate="isIndeterminateSelection"
+                      @click.stop="toggleSelectAll"
+                    />
+                  </label>
                 </th>
                 <th
                   v-for="col in _displayColumns"
@@ -1806,12 +1809,15 @@ provideDataTableContext({
                 @contextmenu.prevent="showRowContextMenu(row, $event)"
               >
                 <td v-if="selectable" class="td-checkbox" :class="{ 'col-fixed-left': _hasFixedLeftCol }" @click.stop>
-                  <input
-                    type="checkbox"
-                    :aria-label="t('table.selectRow')"
-                    :checked="_selectedKeySet.has(rowMetaMap.get(row)?.key ?? '')"
-                    @change="toggleRowSelect(row)"
-                  />
+                  <!-- 热区与视觉盒分离：label 承担 24px 可点区，input 只画 16px×缩放 -->
+                  <label class="dt-check-wrap">
+                    <input
+                      type="checkbox"
+                      :aria-label="t('table.selectRow')"
+                      :checked="_selectedKeySet.has(rowMetaMap.get(row)?.key ?? '')"
+                      @change="toggleRowSelect(row)"
+                    />
+                  </label>
                 </td>
                 <td
                   v-for="(col, ci) in _displayColumns"
@@ -2091,12 +2097,15 @@ provideDataTableContext({
               @contextmenu.prevent="showRowContextMenu(row, $event)"
             >
               <div v-if="selectable" class="card-checkbox" @click.stop>
-                <input
-                  type="checkbox"
-                  :aria-label="t('table.selectRow')"
-                  :checked="_selectedKeySet.has(rowMetaMap.get(row)?.key ?? '')"
-                  @change="toggleRowSelect(row)"
-                />
+                <!-- 热区与视觉盒分离：label 承担 24px 可点区，input 只画 18px×缩放 -->
+                <label class="dt-check-wrap">
+                  <input
+                    type="checkbox"
+                    :aria-label="t('table.selectRow')"
+                    :checked="_selectedKeySet.has(rowMetaMap.get(row)?.key ?? '')"
+                    @change="toggleRowSelect(row)"
+                  />
+                </label>
               </div>
               <div
                 v-for="col in _displayColumns"
