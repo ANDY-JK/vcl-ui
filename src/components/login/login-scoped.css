@@ -310,11 +310,15 @@
   .login-left {
     display: none;
   }
-  .login-container {
-    max-width: min(var(--login-max-width, 960px * var(--vcl-scale)), 440px * var(--vcl-scale));
-  }
   .login-right {
     padding: var(--vcl-space-10);
+  }
+}
+/* .login-container 自己就是 container-name:login，写在 @container 里对自身不生效
+   （2026-11-29 窄屏审查）。改按视口断点收窄；阈值沿用既有 767（已登记断点）。 */
+@media (max-width: 767px) {
+  .login-container {
+    max-width: min(var(--login-max-width, 960px * var(--vcl-scale)), 440px * var(--vcl-scale));
   }
 }
 @container login (max-width: 480px) {
