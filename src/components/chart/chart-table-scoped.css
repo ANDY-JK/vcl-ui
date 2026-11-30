@@ -9,20 +9,32 @@
 }
 
 /* 纯 CSS 兜底：容器过窄时纵向堆叠（JS 动态阈值检测为主，此为无 JS 时的降级）。
-   阈值取已登记档位 640（原 600 不在 ADR-007 D3 的 480/640/767/1023 档位内）。 */
+   阈值取已登记档位 640（原 600 不在 ADR-007 D3 的 480/640/767/1023 档位内）。
+   规则一律挂在 .has-table 下：表格关掉后 .ct-body 是单栏，不该再按 50% 分上下，
+   否则图表只剩半高、下半截空白 */
 @container chart-table (max-width: 640px) {
-  .ct-body {
+  .ct-body.has-table {
     flex-direction: column;
   }
-  .ct-body .ct-chart {
+  .ct-body.has-table .ct-chart {
     width: 100% !important;
     height: 50%;
+    /* 纵向堆叠时基础 min-height:200px 会把上下两块顶出容器（矮容器里互遮），清掉 */
+    min-height: 0;
     min-width: 0;
   }
-  .ct-body .ct-table {
+  /* 外层清零还不够：Chart.vue 的 .chart-canvas-area 自带
+     min-height: calc(120px * var(--vcl-scale))，半屏高度不够时画布会顶进表格区。
+     这里让画布跟随 flex 收缩（图例自身 max-height 40% 且可滚动，不会反向撑爆） */
+  .ct-body.has-table .ct-chart :deep(.chart-canvas-area) {
+    min-height: 0;
+  }
+  .ct-body.has-table .ct-table {
     width: 100% !important;
     /* min-width:180px 不清掉的话，窄卡片里表格列横向被裁（容器只有 ~320px） */
     min-width: 0;
+    /* 同上：纵向堆叠里 min-height 交给 flex 均分，不再保底 200px */
+    min-height: 0;
     height: 50%;
     padding-inline-start: 0;
     padding-top: var(--vcl-space-2);
@@ -105,11 +117,19 @@
 .ct-body.vertical .ct-chart {
   width: 100% !important;
   height: 50%;
+  /* 纵向堆叠时基础 min-height:200px 会把上下两块顶出容器（矮容器里互遮），清掉 */
+  min-height: 0;
   min-width: 0;
+}
+/* 同 @container 分支：内层画布的 120px 保底也要让位，否则图例/画布会压到表格上 */
+.ct-body.vertical .ct-chart :deep(.chart-canvas-area) {
+  min-height: 0;
 }
 .ct-body.vertical .ct-table {
   width: 100% !important;
   height: 50%;
+  /* 同上：纵向堆叠里 min-height 交给 flex 均分，不再保底 200px */
+  min-height: 0;
   padding-inline-start: 0;
   padding-top: var(--vcl-space-2);
 }
