@@ -37,7 +37,9 @@ export function buildToolbox(
   if (buttons.includes('saveAsImage')) feature.saveAsImage = { title: i18n.saveImage }
   if (buttons.includes('zoom')) feature.dataZoom = { title: { zoom: i18n.zoomRegion, back: i18n.zoomBack } }
   if (buttons.includes('dataView')) feature.dataView = { title: i18n.dataView, readOnly: true }
-  return { show: true, right: 4, top: 4, feature }
+  // 画布内的图标命中区由 itemSize 决定，拿不到 DOM 的 24px 令牌（ECharts 默认 15）。
+  // 2026-11-29 窄屏审查：触屏上 15×15 点不准，这里固定 24（WCAG 2.5.8 下限）。
+  return { show: true, right: 4, top: 4, itemSize: 24, feature }
 }
 
 /**

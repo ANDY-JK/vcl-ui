@@ -1,5 +1,18 @@
 .cl-root {
-  flex-shrink: 0;
+  /* 图例是可收缩的次级区域：原 flex-shrink:0 让长图例永不退让，窄屏会把画布挤到 58px。
+     flex 项的 min-height 默认是 auto（内容高度），必须显式 0 才真正收得下去。 */
+  flex-shrink: 1;
+  min-height: 0;
+  /* 图例区绝对上限（200px × scale），超出在图例区内滚动，不再挤占画布
+     （画布自身 min-height: 120px × scale 见 Chart.vue）。
+     不用 min(40%, …)：父容器高度不确定时百分比封顶会失效（Chromium 实测 min() 整条不生效），
+     矮容器里的让位交给 flex-shrink + 画布 min-height 兜底。 */
+  max-height: calc(200px * var(--vcl-scale));
+  overflow-y: auto;
+  /* 宿主没有全局 box-sizing 重置时，max-height 默认按 content-box 算，padding/border 会外扩 */
+  box-sizing: border-box;
+  /* 作为 cqw 的基准：图例宽度 = 图表可用宽度（独立使用时退回视口） */
+  container-type: inline-size;
   padding: var(--vcl-space-2) calc(12px * var(--vcl-scale)) calc(4px * var(--vcl-scale));
   border-top: 1px solid var(--vcl-color-border-light);
   margin-top: var(--vcl-space-1);
@@ -75,5 +88,30 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: calc(140px * var(--vcl-scale));
+  min-width: 0;
+  /* 原 140px × scale（0.9 下 126px）太窄，8 个字就被截。放宽到 220px × scale，
+     同时不超过图例区宽度的 60%（300px 图例上 60cqw = 180px；40cqw 只有 120px，反而更窄）。 */
+  max-width: calc(220px * var(--vcl-scale));
+  max-width: min(calc(220px * var(--vcl-scale)), 60cqw);
+}
+
+/* 触屏（粗指针）：长名称允许折两行，桌面仍保持单行省略以免行高跳动 */
+@media (hover: none), (pointer: coarse) {
+  .cl-text {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+}
+
+/* 打印：图表 canvas 默认不打印（tokens.css 有声明），但宿主若强行打印 HTML 图例，
+   取消限高/滚动，避免滚动区外的项在纸上消失。 */
+@media print {
+  .cl-root {
+    max-height: none;
+    overflow: visible;
+  }
 }

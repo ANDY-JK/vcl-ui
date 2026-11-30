@@ -189,7 +189,8 @@ export function autoDataZoom(
       type: 'slider',
       start: 0,
       end: categories.length <= 100 ? 100 : Math.floor(10000 / categories.length),
-      height: 20,
+      // 24px = WCAG 2.5.8 触控目标下限；原 20px 在触屏上拖不住、点不准
+      height: 24,
       bottom: 0,
       textStyle: { color: darkMode ? '#E0E0E0' : '#505560' },
     },
@@ -243,6 +244,31 @@ function buildTooltip(showTooltip: boolean, trigger: 'axis' | 'item' = 'axis'): 
   }
 }
 
+/**
+ * Chart.vue 注入的容器实测宽度（px）。
+ *
+ * 为什么不写进 BuildParams：utils/types.ts 是受保护文件，本批不改；这里按可选附加字段读，
+ * 缺失（SSR/首帧未测量）时退回保守固定上限。
+ */
+type BuildParamsWithWidth = BuildParams & { containerWidth?: number }
+
+/** 标题两侧至少留白（px）——避免文字贴到画布边缘被裁 */
+const TITLE_SIDE_GUTTER = 16
+/** 标题绝对上限（px）：超宽屏也不让一行标题横穿整幅图 */
+const TITLE_MAX_WIDTH = 480
+/** 拿不到容器实测宽度时的保守上限（px）：窄屏也不至于两头被切 */
+const TITLE_FALLBACK_WIDTH = 240
+
+/**
+ * 标题可用宽度：优先按容器实测宽度收紧，而不是一律钉死固定值。
+ * 固定 240 在 800px 宽画布上会把本可完整显示的长标题误截（2026-11-29 复核）。
+ */
+function titleTextWidth(p: BuildParams): number {
+  const measured = (p as BuildParamsWithWidth).containerWidth
+  if (!measured || measured <= 0) return TITLE_FALLBACK_WIDTH
+  return Math.max(80, Math.min(measured - TITLE_SIDE_GUTTER * 2, TITLE_MAX_WIDTH))
+}
+
 /** 构建公共外层：title / tooltip / grid / color / animation（图例由 ChartLegend 独立渲染） */
 export function buildCommonChrome(p: BuildParams): EChartsOption {
   const seriesNames = p.series.map((s) => s.name).filter(Boolean) as string[]
@@ -250,6 +276,8 @@ export function buildCommonChrome(p: BuildParams): EChartsOption {
 
   // grid 填满（无 ECharts legend 占位）
   const gridTop = p.title ? 44 : 16
+  // ⛔ grid 间距属受保护面（本文件头 + docs/protected-files.md）：本批不调整。
+  // 滑条 24px 后底部仍留 26px 给 x 轴文字（原 20px 滑条留 30px），不压标签。
   const gridBottom = dataZoom ? 50 : 30
   const gridLeft = 50
   const gridRight = 50
@@ -265,7 +293,14 @@ export function buildCommonChrome(p: BuildParams): EChartsOption {
           text: p.title,
           left: 'center',
           top: 4,
-          textStyle: { fontSize: 14, color: textColor(p), fontWeight: 600 },
+          textStyle: {
+            fontSize: 14,
+            color: textColor(p),
+            fontWeight: 600,
+            // 长标题不截断会以中心为轴溢出画布两侧，文字两头被 canvas 裁掉。
+            width: titleTextWidth(p),
+            overflow: 'truncate' as const,
+          },
         }
       : undefined,
     tooltip: buildTooltip(p.showTooltip),

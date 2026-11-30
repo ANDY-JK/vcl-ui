@@ -2,6 +2,9 @@
 // 背景：审计发现 chart 域 21 个 builder 为纯函数但 0 测试（回归风险最高、最易补测）
 // 锁定目标：buildChartOption 对每种类型产出正确 series.type 与关键配置；common 智能默认行为
 import { describe, it, expect } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { nextTick, defineComponent } from 'vue'
+import { mount } from '@vue/test-utils'
 import { buildChartOption } from '@/components/chart/options'
 import {
   buildCommonChrome,
@@ -176,5 +179,154 @@ describe('bar/line 高级控制', () => {
     const opt = buildChartOption('line', baseParams('line', { smooth: true, showSymbol: false })) as ChartOption
     expect(opt.series[0].smooth).toBe(true)
     expect(opt.series[0].showSymbol).toBe(false)
+  })
+})
+
+/* ----------------------------------------------------------------
+   窄屏/长标题/触屏回归（本轮修复）
+   ---------------------------------------------------------------- */
+
+const LEGEND_CSS = 'src/components/chart/chart-legend-scoped.css'
+
+/** 取出某个选择器的规则体（按 `{`…`}` 粗切，与 safe-area-contract 同款） */
+function ruleBody(css: string, selector: string): string {
+  const idx = css.indexOf(selector + ' {')
+  expect(idx, `CSS 里应有 ${selector} 规则`).toBeGreaterThanOrEqual(0)
+  const open = css.indexOf('{', idx)
+  const close = css.indexOf('}', open)
+  return css.slice(open + 1, close)
+}
+
+describe('ChartLegend · 图例区可收缩 + 窄屏滚动的 CSS 契约', () => {
+  // 去掉注释再断言：说明文字里会提到旧值（flex-shrink:0 / 140px），不能当成规则
+  const css = readFileSync(LEGEND_CSS, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const root = ruleBody(css, '.cl-root')
+  const text = ruleBody(css, '.cl-text')
+
+  it('图例可收缩：不再是 flex-shrink:0，并解除 min-height:auto 的内容撑高', () => {
+    expect(root).not.toMatch(/flex-shrink:\s*0/)
+    expect(root).toMatch(/flex-shrink:\s*1/)
+    expect(root).toMatch(/min-height:\s*0/)
+  })
+
+  it('图例区限高 + 内部滚动，避免把画布压到 58px', () => {
+    // 绝对上限（不用 min(40%, …)：父高不定时 min() 会整条失效，2026-11-29 复核实测）
+    expect(root).toMatch(/max-height:\s*calc\(200px \* var\(--vcl-scale\)\)/)
+    expect(root).not.toMatch(/min\(40%/)
+    expect(root).toMatch(/overflow-y:\s*auto/)
+    // 宿主无全局 box-sizing 重置时，padding/border 不能算在 max-height 之外
+    expect(root).toMatch(/box-sizing:\s*border-box/)
+    // 桌面滚轮停在图例上时仍能续滚页面（不设 overscroll-behavior: contain）
+    expect(root).not.toMatch(/overscroll-behavior/)
+  })
+
+  it('长名称 max-width 放宽（220px × scale / 60cqw），触屏允许两行', () => {
+    expect(text).toMatch(/max-width:\s*min\(calc\(220px \* var\(--vcl-scale\)\),\s*60cqw\)/)
+    expect(text).not.toMatch(/140px/)
+    // 60cqw 需要图例自身作为容器查询基准，否则会退回视口宽度
+    expect(root).toMatch(/container-type:\s*inline-size/)
+    expect(css).toMatch(/@media \(hover: none\), \(pointer: coarse\)/)
+    expect(css).toMatch(/-webkit-line-clamp:\s*2/)
+    expect(css).toMatch(/white-space:\s*normal/)
+  })
+
+  it('打印时取消限高/滚动，滚动区外的图例项不会丢', () => {
+    expect(css).toMatch(/@media print/)
+    expect(css).toMatch(/max-height:\s*none/)
+    expect(css).toMatch(/overflow:\s*visible/)
+  })
+})
+
+describe('buildCommonChrome · 标题按容器宽度截断', () => {
+  /** 注入 Chart.vue 传入的容器实测宽度（非 BuildParams 正式字段） */
+  function withContainerWidth(width: number) {
+    return Object.assign(baseParams('bar', { title: '一个足够长的标题用来验证截断配置' }), {
+      containerWidth: width,
+    })
+  }
+
+  function titleWidthOf(opt: ReturnType<typeof buildCommonChrome>): number | undefined {
+    return (opt.title as { textStyle: { width?: number } }).textStyle.width
+  }
+
+  it('宽画布（800px）按容器放宽到 480，不再被固定 240 误截', () => {
+    const opt = buildCommonChrome(withContainerWidth(800))
+    expect(titleWidthOf(opt)).toBe(480)
+    const style = (opt.title as { textStyle: { overflow?: string } }).textStyle
+    expect(style.overflow).toBe('truncate')
+  })
+
+  it('窄画布（260px）按容器收紧为 228（两侧各留 16px）', () => {
+    expect(titleWidthOf(buildCommonChrome(withContainerWidth(260)))).toBe(228)
+  })
+
+  it('超宽画布仍有 480px 上限', () => {
+    expect(titleWidthOf(buildCommonChrome(withContainerWidth(1600)))).toBe(480)
+  })
+
+  it('未注入实测宽度（SSR/首帧）时退回保守上限 240', () => {
+    const opt = buildCommonChrome(baseParams('bar', { title: '一个足够长的标题用来验证截断配置' }))
+    expect(titleWidthOf(opt)).toBe(240)
+    expect((opt.title as { textStyle: { overflow?: string } }).textStyle.overflow).toBe('truncate')
+  })
+
+  it('Chart.vue 测量容器宽并注入（800px → 480），宽画布标题不被误截', async () => {
+    const proto = window.HTMLElement.prototype
+    const orig = Object.getOwnPropertyDescriptor(proto, 'clientWidth')
+    // happy-dom 无布局：给所有元素一个 800px 的实测宽
+    Object.defineProperty(proto, 'clientWidth', { configurable: true, get: () => 800 })
+    try {
+      const Chart = (await import('@/components/chart/Chart.vue')).default
+      const w = mount(Chart, {
+        props: {
+          type: 'bar',
+          categories: ['A', 'B'],
+          series: [{ name: 's', data: [1, 2] }],
+          title: '一个足够长的标题用来验证截断配置',
+        },
+        global: {
+          stubs: {
+            BaseChart: defineComponent({
+              name: 'BaseChart',
+              props: { option: { type: Object, default: null } },
+              template: '<div />',
+            }),
+          },
+        },
+      })
+      await nextTick()
+      await nextTick()
+      const passed = w.findComponent({ name: 'BaseChart' }).props('option') as {
+        title: { textStyle: { width?: number } }
+      }
+      expect(passed.title.textStyle.width, 'Chart 应把实测容器宽传给 buildCommonChrome').toBe(480)
+      w.unmount()
+    } finally {
+      if (orig) Object.defineProperty(proto, 'clientWidth', orig)
+      else Reflect.deleteProperty(proto, 'clientWidth')
+    }
+  })
+
+  it('无 title 时不产生 title 配置', () => {
+    const opt = buildCommonChrome(baseParams('bar', { title: '' }))
+    expect(opt.title).toBeUndefined()
+  })
+})
+
+describe('autoDataZoom · 滑条高度', () => {
+  const many = Array.from({ length: 60 }, (_, i) => `c${i}`)
+
+  it('滑条 height=24（WCAG 2.5.8 下限），桌面同样生效', () => {
+    const dz = autoDataZoom(many, false) as { height?: number; bottom?: number }[]
+    expect(dz[0].height).toBe(24)
+    expect(dz[0].bottom).toBe(0)
+  })
+
+  it('grid 间距属受保护面：滑条加高后 gridBottom 仍为 50（余 26px 给 x 轴文字）', () => {
+    const chrome = buildCommonChrome(baseParams('bar', { categories: many }))
+    expect(chrome.grid.bottom).toBe(50)
+    // 无 dataZoom 时留白不变
+    const plain = buildCommonChrome(baseParams('bar'))
+    expect(plain.grid.bottom).toBe(30)
   })
 })

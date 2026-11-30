@@ -33,6 +33,14 @@ describe('buildToolbox', () => {
     const tb = buildToolbox(['dataView'], false, i18n)!
     expect(tb.feature?.dataView).toEqual({ title: 'view', readOnly: true })
   })
+
+  it('画布工具栏图标命中区 24px（ECharts 默认 15，触屏点不准）', () => {
+    // 只有走 canvas 浮层的路径（含 dataView）才由 buildToolbox 产出；
+    // itemSize 决定图标命中矩形，拿不到 DOM 的 --vcl-touch-target 令牌。
+    const tb = buildToolbox(['dataView'], false, i18n)!
+    expect(tb.itemSize).toBe(24)
+    expect(tb.show).toBe(true)
+  })
 })
 
 describe('hasTitleText（键存在 ≠ 有文本）', () => {

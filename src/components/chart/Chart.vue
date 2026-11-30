@@ -9,7 +9,7 @@ const t = useT()
 <script setup lang="ts">
 // ⛔ 保护 — 图表封装，禁止：clamp() → px，ECharts 初始化逻辑，resize 监听删除
 //    需我确认：ChartType 类型扩展、color palette 默认值
-import { computed, ref, watch, onUnmounted } from 'vue'
+import { computed, ref, watch, onMounted, onUnmounted } from 'vue'
 import type { EChartsOption, ECElementEvent } from 'echarts'
 import BaseChart from './BaseChart.vue'
 import ChartLegend from './ChartLegend.vue'
@@ -81,6 +81,42 @@ const emit = defineEmits<{
 }>()
 
 const baseChartRef = ref<InstanceType<typeof BaseChart>>()
+
+/* ================================================================
+   容器实测宽度 → 标题截断宽度
+   ================================================================ */
+
+const rootEl = ref<HTMLDivElement>()
+/**
+ * 容器实测宽度（px），0 = 尚未测量（首帧/SSR）。
+ *
+ * 标题宽度不能写死：固定上限在 800px 宽画布上会把本可完整显示的长标题截掉
+ * （2026-11-29 复核）。这里量 .chart-root 的宽度（与画布同宽），
+ * 传给 buildCommonChrome 按「容器宽 − 两侧留白」截断。
+ */
+const containerWidth = ref(0)
+let rootResizeObserver: ResizeObserver | null = null
+
+function readRootWidth(): number {
+  const w = rootEl.value?.clientWidth ?? 0
+  if (w > 0) containerWidth.value = w
+  return w
+}
+
+onMounted(() => {
+  const el = rootEl.value
+  if (!el) return
+  readRootWidth()
+  // 环境降级：无 ResizeObserver 时保留首帧实测宽度（与 BaseChart 的兜底一致）
+  if (typeof ResizeObserver === 'undefined') return
+  rootResizeObserver = new ResizeObserver((entries) => {
+    const w = entries[0]?.contentRect.width ?? el.clientWidth
+    // 只在宽度变化 ≥8px 时更新：拖拽窗口时每帧重建整份 option 不值当，
+    // 8px 内标题截断差异肉眼不可见（titleTextWidth 两侧还各留 16px）。
+    if (w > 0 && Math.abs(w - containerWidth.value) >= 8) containerWidth.value = w
+  })
+  rootResizeObserver.observe(el)
+})
 
 /* ================================================================
    极简推断
@@ -182,7 +218,7 @@ const resolvedOption = computed<EChartsOption | null>(() => {
   return buildChartOption(props.type, buildParams(cats, srs))
 })
 
-function buildParams(categories: string[], series: ChartSeriesItem[]): BuildParams {
+function buildParams(categories: string[], series: ChartSeriesItem[]): BuildParams & { containerWidth: number } {
   return {
     type: props.type || 'bar',
     categories,
@@ -209,6 +245,8 @@ function buildParams(categories: string[], series: ChartSeriesItem[]): BuildPara
     markArea: props.markArea,
     // 大数据降采样透传（未配置时由各 builder 按点数阈值自动决定）
     sampling: (props as Record<string, unknown>).sampling as BuildParams['sampling'],
+    // 标题截断宽度用（非 BuildParams 正式字段，common.ts 按可选附加字段读取）
+    containerWidth: containerWidth.value,
   }
 }
 
@@ -269,6 +307,8 @@ const wordCloudFailed = ref(false)
 let _isMounted = true
 onUnmounted(() => {
   _isMounted = false
+  rootResizeObserver?.disconnect()
+  rootResizeObserver = null
 })
 watch(
   () => props.type,
@@ -341,7 +381,7 @@ defineExpose({
 </script>
 
 <template>
-  <div class="chart-root" :style="{ height: toSize(height, '100%'), width: toSize(width, '100%') }">
+  <div ref="rootEl" class="chart-root" :style="{ height: toSize(height, '100%'), width: toSize(width, '100%') }">
     <BaseChart
       ref="baseChartRef"
       :key="props.type === 'wordCloud' ? `wc-${wordCloudReady}` : 'chart'"
