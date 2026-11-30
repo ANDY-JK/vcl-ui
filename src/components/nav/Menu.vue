@@ -1,11 +1,13 @@
 <script setup lang="ts">
 // ⛔ 保护 — 多级菜单，禁止：递归渲染结构，hover/click 展开逻辑
 //    需我确认：item 字段扩展、submenu 定位方式
+//    （定位方式已按需求确认改为「Teleport 到 body + fixed」，hover/click 逻辑一字未动）
 import { ref, computed } from 'vue'
 import IconSvg from '@/components/basic/IconSvg.vue'
 import type { MenuItem } from './types'
 import { focusEdge, focusSibling, useMenuRoving } from './menu-keyboard'
 import { useMenuHover } from './menu-hover'
+import { useMenuOverlay } from './menu-overlay'
 
 /** 悬停切换子菜单的进/出延时：同一手感，两向共用一个值 */
 export type { MenuItem }
@@ -120,6 +122,13 @@ function showSubmenu(item: MenuItem): boolean {
 
 const isHoverMode = computed(() => props.mode === 'horizontal' || (props.mode === 'vertical' && props.collapsed))
 
+const isSidePlacement = computed(() => props.mode !== 'horizontal')
+const { setWrapEl, setOverlayEl, overlayStyle } = useMenuOverlay({
+  hoverKey,
+  isHoverMode,
+  isSidePlacement,
+})
+
 /** roving tabindex（#322，逻辑在 menu-keyboard.ts）：整菜单只留一个 Tab 停靠点 */
 const { tabKey, menuTabindex } = useMenuRoving(
   () => props.items,
@@ -144,6 +153,7 @@ const levelStyle = computed(() => {
       <template v-else>
         <li v-if="item.divided" class="menu-divider" role="separator" />
         <li
+          :ref="(el) => setWrapEl(item.key, el)"
           class="menu-item-wrap"
           role="none"
           :class="{ 'has-children': item.children?.length }"
@@ -199,36 +209,44 @@ const levelStyle = computed(() => {
             </div>
           </Transition>
 
-          <!-- SUBMENU: overlay (horizontal dropdown / collapsed floating) -->
-          <div
-            v-if="item.children?.length && isHoverMode"
-            class="menu-submenu menu-submenu--overlay"
-            :class="{ 'menu-submenu--visible': hoverKey === item.key }"
-            role="menu"
-            @mouseenter="cancelLeave()"
-            @mouseleave="scheduleLeave()"
-          >
-            <Menu
-              :items="item.children"
-              :mode="mode === 'horizontal' ? 'vertical' : mode"
-              :selected-key="selectedKey"
-              :multiple="false"
-              :level="level + 1"
-              :theme="theme"
-              @select="
-                (i) => {
-                  emit('select', i)
-                  hoverKey = null
-                }
-              "
-              @update:selected-key="
-                (k) => {
-                  emit('update:selected-key', k)
-                  hoverKey = null
-                }
-              "
-            />
-          </div>
+          <!-- SUBMENU: overlay (horizontal dropdown / collapsed floating)
+               传送到 body：不受任何祖先 overflow 裁剪，可盖在其它内容之上；
+               坐标由 updateOverlayPos 现算（fixed），CSS 只负责外观。 -->
+          <Teleport v-if="item.children?.length && isHoverMode" to="body">
+            <div
+              :ref="(el) => setOverlayEl(item.key, el)"
+              class="menu-submenu menu-submenu--overlay"
+              :class="{
+                'menu-submenu--visible': hoverKey === item.key,
+                'menu--dark': theme === 'dark',
+              }"
+              :style="overlayStyle(item.key)"
+              role="menu"
+              @mouseenter="cancelLeave()"
+              @mouseleave="scheduleLeave()"
+            >
+              <Menu
+                :items="item.children"
+                :mode="mode === 'horizontal' ? 'vertical' : mode"
+                :selected-key="selectedKey"
+                :multiple="false"
+                :level="level + 1"
+                :theme="theme"
+                @select="
+                  (i) => {
+                    emit('select', i)
+                    hoverKey = null
+                  }
+                "
+                @update:selected-key="
+                  (k) => {
+                    emit('update:selected-key', k)
+                    hoverKey = null
+                  }
+                "
+              />
+            </div>
+          </Teleport>
         </li>
       </template>
     </template>

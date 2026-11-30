@@ -81,24 +81,36 @@
   padding-inline-start: var(--vcl-space-4);
 }
 
-/* ====== SUBMENU — OVERLAY (horizontal dropdown / collapsed floating) ====== */
+/* ====== SUBMENU — OVERLAY (horizontal dropdown / collapsed floating) ======
+   浮层经 <Teleport to="body"> 挂到 body 上，因此必须是 fixed（相对视口），
+   top/left 由 Menu.vue 按触发项 getBoundingClientRect 现算并写入行内样式
+   （含视口翻转与 8px 夹取）。本文件只负责外观，不再声明 top/left。 */
 .menu-submenu--overlay {
-  position: absolute;
+  position: fixed;
+  /* 兜底原点：真实坐标由行内 top/left 覆盖（首帧/未定位时也不会跑到文档末尾） */
+  top: 0;
+  left: 0;
   z-index: var(--vcl-z-dropdown, 2000); /* 下拉层：高于弹窗(modal 1000)，不被 Modal 遮挡 */
   min-width: calc(200px * var(--vcl-scale));
+  /* 内容再宽也不许超出视口（行内 top/left 已夹取，这里兜住"浮层自身太宽"） */
+  max-width: calc(100vw - var(--vcl-space-4));
   padding: var(--vcl-space-1);
   background: var(--vcl-color-surface);
   border: 1px solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-lg);
   box-shadow: var(--vcl-shadow-lg);
+  /* 上下都放不下时由行内 max-height 限高，浮层内部滚动而不是溢出视口 */
+  overflow-y: auto;
+  overscroll-behavior: contain;
   opacity: 0;
   visibility: hidden;
   transition:
     opacity var(--vcl-transition-fast),
     visibility var(--vcl-transition-fast);
 }
-/* dark 主题浮层用 sidebar 深色背景，避免白底浅灰字看不见 */
-.menu--dark .menu-submenu--overlay {
+/* dark 主题浮层用 sidebar 深色背景，避免白底浅灰字看不见。
+   浮层已传送出 .menu--dark 祖先，所以主题类由 Menu.vue 直接打在浮层自己身上。 */
+.menu-submenu--overlay.menu--dark {
   background: var(--vcl-color-sidebar);
   border-color: rgba(255, 255, 255, 0.08);
 }
@@ -118,14 +130,11 @@
   width: 100%;
 }
 
-/* collapsed: center icon, no label, floating submenu to the right */
+/* collapsed: center icon, no label, floating submenu to the right
+   （浮层已传送出本层 DOM，定位由 Menu.vue 的 fixed 坐标负责，这里不再写 left/top） */
 .menu--vertical.menu--collapsed > .menu-item-wrap > .menu-item {
   justify-content: center;
   padding: var(--vcl-space-2);
-}
-.menu--vertical.menu--collapsed .menu-submenu--overlay {
-  left: calc(100% + var(--vcl-space-1));
-  top: 0;
 }
 
 /* ====== HORIZONTAL MODE ====== */
@@ -134,9 +143,9 @@
   align-items: center;
   gap: var(--vcl-space-1);
   /* 窄屏横向菜单放不下时换行，而不是撑破容器。
-     这里刻意**不**用 overflow-x:auto —— 子菜单浮层（.menu-submenu--overlay）
-     是绝对定位在 .menu-item-wrap 内的，一旦本层成了滚动容器，浮层会被
-     滚动容器的裁剪框切掉（浮层在滚动内容里，滚到哪算哪）。换行没有这个问题。 */
+     注：子菜单浮层已 Teleport 到 body（fixed 定位），不再受本层 overflow 影响；
+     这里保持换行是为了菜单自身的排版（旧版因浮层是 absolute 子节点而刻意避开
+     overflow-x:auto，该限制已不存在，但换行手感不变）。 */
   flex-wrap: wrap;
 }
 /* 单项自身比容器还宽时（长标签）靠省略号收尾，不顶破容器 */
@@ -146,10 +155,6 @@
 .menu--horizontal > .menu-item-wrap > .menu-item {
   padding: var(--vcl-space-2) var(--vcl-space-3);
   border-radius: var(--vcl-radius-md);
-}
-.menu--horizontal .menu-submenu--overlay {
-  top: calc(100% + var(--vcl-space-1));
-  left: 0;
 }
 
 /* ====== DARK THEME ====== */

@@ -163,7 +163,12 @@ describe('Menu · hover 模式延时开合（horizontal）', () => {
 
     await wrapByLabel(w, '系统管理').trigger('mouseleave')
     vi.advanceTimersByTime(100) // 还在窗口内
-    await w.findAll('.menu-submenu')[0].trigger('mouseenter') // 移回子菜单 → cancelLeave
+    // 浮层已 Teleport 到 body（不受祖先 overflow 裁剪），不在 wrapper 子树里 —— 从 body 取。
+    // 同文件前面的用例没 unmount，body 里可能留着它们的浮层；Teleport 是 append，
+    // 所以**最后追加的那个**才是本次挂载的。
+    const overlays = document.body.querySelectorAll('.menu-submenu')
+    const overlay = overlays[overlays.length - 1] as HTMLElement
+    overlay.dispatchEvent(new MouseEvent('mouseenter')) // 移回子菜单 → cancelLeave
     vi.advanceTimersByTime(200) // 越过窗口
     await w.vm.$nextTick()
     expect(isRowExpanded(w, '系统管理'), '移回子菜单后不该被收起').toBe(true)
