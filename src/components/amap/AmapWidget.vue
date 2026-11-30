@@ -262,4 +262,12 @@ defineExpose({
   border-radius: var(--vcl-radius-md);
   overflow: hidden;
 }
+/* 地图容器是两层 height:100%；宿主没给确定高度时 100% 退化为 auto → 地图 0 高，
+   只剩根盒 min-height 那 270px 空白（2026-11-29 窄屏审查）。让内层绝对定位铺满根盒：
+   根盒已有 min-height 兜底，宿主给了高度时也跟着撑满。 */
+.amap-widget :deep(.el-vue-amap-container) {
+  position: absolute;
+  inset: 0;
+  height: auto;
+}
 </style>
