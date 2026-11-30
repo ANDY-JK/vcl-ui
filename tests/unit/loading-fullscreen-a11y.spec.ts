@@ -3,6 +3,8 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import Loading from '@/components/feedback/Loading.vue'
 
 const mounted: Array<{ unmount: () => void }> = []
@@ -57,5 +59,52 @@ describe('Loading · fullscreen 无障碍与滚动锁', () => {
     track(mount(Loading, { props: {} }))
     await nextTick()
     expect(document.body.style.overflow).not.toBe('hidden')
+  })
+})
+
+// ── 长不可断串不横向溢出（长 URL / 长英文）────────────────────────────
+// fullscreen 遮罩是 fixed inset:0，面板按内容宽度 shrink-to-fit：没有封顶时，
+// 一段长 URL 会把面板顶到视口之外。happy-dom 无排版引擎，故锁「渲染面 + 源码契约」。
+describe('Loading · fullscreen 长串样式契约', () => {
+  const CSS = readFileSync(resolve('src/components/feedback/loading-scoped.css'), 'utf8')
+
+  /** 去掉块注释，避免注释里的字样被当成声明证据 */
+  const withoutComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '')
+
+  function ruleBody(css: string, selector: string): string {
+    const esc = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const m = new RegExp(`(?:^|\\n)[ \\t]*${esc}[ \\t]*\\{([^}]*)\\}`, 'm').exec(css)
+    if (!m) throw new Error(`找不到规则 ${selector}`)
+    return withoutComments(m[1]).replace(/\s+/g, ' ').trim()
+  }
+
+  const hasDecl = (body: string, prop: string, value: string) =>
+    new RegExp(`(?:^|;)\\s*${prop}\\s*:\\s*${value}\\s*(?:;|$)`).test(body)
+
+  it('长文案原样渲染进 fullscreen 面板', async () => {
+    const LONG = `https://example.com/${'f'.repeat(120)}`
+    track(mount(Loading, { props: { fullscreen: true, text: LONG }, attachTo: document.body }))
+    await nextTick()
+    const text = document.querySelector('.loading-fullscreen__content .spinner-text')
+    expect(text?.textContent).toBe(LONG)
+  })
+
+  it('.loading-fullscreen__content 有 max-width:100% + overflow-wrap:anywhere', () => {
+    const body = ruleBody(CSS, '.loading-fullscreen__content')
+    expect(hasDecl(body, 'max-width', '100%'), `实际规则体：${body}`).toBe(true)
+    expect(hasDecl(body, 'overflow-wrap', 'anywhere'), `实际规则体：${body}`).toBe(true)
+  })
+
+  it('面板是 border-box：100% 封顶要把左右 padding 算进去（库内无全局重置）', () => {
+    const body = ruleBody(CSS, '.loading-fullscreen__content')
+    expect(hasDecl(body, 'box-sizing', 'border-box'), `实际规则体：${body}`).toBe(true)
+  })
+
+  it('回归：遮罩定位未改动（fixed + inset:0 + flex 居中）', () => {
+    const body = ruleBody(CSS, '.loading-fullscreen')
+    expect(hasDecl(body, 'position', 'fixed')).toBe(true)
+    expect(hasDecl(body, 'inset', '0')).toBe(true)
+    expect(hasDecl(body, 'display', 'flex')).toBe(true)
+    expect(hasDecl(body, 'justify-content', 'center')).toBe(true)
   })
 })

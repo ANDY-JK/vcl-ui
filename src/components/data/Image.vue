@@ -189,6 +189,12 @@ function onClick() {
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  /* width/size 由内联 style 给出；超过宿主容器宽度时按容器收口，不撑出页面。
+     只约束宽度：height 仍取内联值，object-fit 与填充方式都不变。
+     【取舍】宿主比 width 还窄时盒宽被压、高度不跟缩，极端情况下宽高比会变
+     （如 round 头像在 50px 盒里放 60px 图会呈椭圆）。等比缩放属于组件的
+     「尺寸比例」保护项（见文件头），要改需单独确认，这里不做。 */
+  max-width: 100%;
   background: var(--vcl-color-bg-alt);
   flex-shrink: 0;
   cursor: default;

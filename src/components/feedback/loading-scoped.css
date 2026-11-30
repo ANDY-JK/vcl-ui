@@ -24,6 +24,12 @@
   border-radius: var(--vcl-radius-lg);
   background: var(--vcl-color-surface);
   box-shadow: var(--vcl-shadow-lg);
+  /* 长不可断串（URL/长英文）不能把面板顶出视口：100% 封顶 + 任意处折行。
+     border-box 让 100% 把左右 padding 也算进去（库内没有全局 box-sizing 重置，
+     照 content-box 算的话 max-width 会被 80px 内边距再次顶出去）。 */
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .loading-fullscreen--overlay .loading-fullscreen__content {
   background: var(--vcl-color-surface);

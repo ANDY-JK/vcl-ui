@@ -60,6 +60,9 @@ withDefaults(defineProps<Props>(), {
   line-height: 1.2;
   font-weight: 500;
   color: var(--vcl-color-text);
+  /* 容器的 padding 已是收缩后的宽度：100% 只是不越界；anywhere 让长 URL/长数字折行 */
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .empty-description {
@@ -67,6 +70,8 @@ withDefaults(defineProps<Props>(), {
   font-size: calc(15px * var(--vcl-scale));
   color: var(--vcl-color-text-secondary);
   line-height: 1.5;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .empty-action {

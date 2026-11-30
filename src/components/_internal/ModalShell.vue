@@ -239,6 +239,10 @@ function onPanelMousedown() {
      （介于字阶 22/28 之间，随等比缩放；主屏 1912 @1536 基准 ≈ 30px 观感正常） */
   font-size: calc(24px * var(--vcl-scale));
   font-weight: 600;
+  /* 长不可断串（URL / 长英文）在标题里也要能折行：flex 子项默认 min-width:auto
+     会把标题撑出弹窗右边界，min-width:0 放开收缩，anywhere 允许在任意字符处折。 */
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .modal-close {
@@ -281,6 +285,8 @@ function onPanelMousedown() {
 }
 .modal-footer {
   display: flex;
+  /* 按钮多 / 文案长时换行，而不是把面板顶宽（窄屏下 footer 是横向溢出的主要出口） */
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: calc(8px * var(--vcl-scale));
   padding: calc(16px * var(--vcl-scale)) calc(20px * var(--vcl-scale));

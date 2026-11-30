@@ -38,6 +38,14 @@
   color: var(--vcl-color-text-muted);
   transition: transform var(--vcl-transition-normal);
 }
+
+/* 标题是 .collapse-trigger 的 flex 子项：默认 min-width:auto 会按最长不可断串
+   撑宽触发器，超出部分被 .collapse 的 overflow:hidden 直接裁掉。
+   min-width:0 允许收缩 + anywhere 任意处折行，长标题改为换行显示。 */
+.collapse-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .collapse.open .collapse-arrow {
   transform: rotate(90deg);
 }

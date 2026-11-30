@@ -136,6 +136,13 @@
   width: 100%;
 }
 
+/* 文字承载盒：外层 .base-btn 保持 nowrap（按钮不折行），
+   超长文案在这一层收成省略号，不改按钮高度与内边距。 */
+.btn-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* 加载旋转 */
 .btn-spinner {
   display: flex;

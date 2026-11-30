@@ -18,7 +18,7 @@ withDefaults(defineProps<Props>(), {
 
 <template>
   <div v-if="direction === 'horizontal'" class="divider-h" :class="{ dashed, 'with-text': !!text }">
-    <span v-if="text" class="divider-text">{{ text }}</span>
+    <span v-if="text" class="divider-text" :title="text">{{ text }}</span>
   </div>
   <!-- vertical 模式 text 无效，仅 horizontal 支持文字 -->
   <div v-else class="divider-v" :class="{ dashed }" />
@@ -52,7 +52,13 @@ withDefaults(defineProps<Props>(), {
   font-size: calc(15px * var(--vcl-scale));
   line-height: var(--vcl-text-subtitle-line);
   color: var(--vcl-color-text-muted);
+  /* 保持单行（nowrap），但要能收敛：flex 子项默认 min-width:auto 会把整条线撑爆，
+     min-width:0 允许收缩，超长时以省略号收尾而不是溢出被裁。 */
   white-space: nowrap;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .divider-v {

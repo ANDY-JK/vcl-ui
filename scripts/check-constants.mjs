@@ -197,6 +197,12 @@ const ELLIPSIS_VERDICTS = new Map([
   ['fl-label', 'title'],
   ['preview-name', 'title'],
   ['tag-text', 'title'],
+  // 2026-11-30 长文本收口新增：标签/按钮/分割线按 max-width + ellipsis 收口，元素本身绑 :title
+  ['tag', 'title'],
+  ['tag-label', 'title'],
+  ['tag-sup', 'title'],
+  ['btn-text', 'title'],
+  ['divider-text', 'title'],
   ['item-label', 'title'],
   ['upload-file-name', 'title'],
   ['nav-leaf-label', 'title'],

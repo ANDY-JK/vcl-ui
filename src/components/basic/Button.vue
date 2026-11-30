@@ -72,7 +72,7 @@ const emit = defineEmits<{
       <IconSvg type="loader" :size="size" color="currentColor" />
     </span>
     <IconSvg v-else-if="icon" :type="icon" :size="size" color="currentColor" />
-    <span v-if="text" class="btn-text">{{ text }}</span>
+    <span v-if="text" class="btn-text" :title="text">{{ text }}</span>
     <!-- @slot default: 按钮内容（文字 + 图标组合亦可） -->
     <slot />
     <svg
