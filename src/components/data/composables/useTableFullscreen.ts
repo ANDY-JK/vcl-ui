@@ -92,7 +92,13 @@ export function useFullscreenBounds(wrapRef: Ref<HTMLElement | null>, isActive: 
       wrap.style.top = '0'
       wrap.style.left = '0'
       wrap.style.width = '100vw'
+      // 高度必须写两条声明，顺序不能反：
+      //   1) 100vh —— 不认识 dvh 的老引擎会把下一条当非法值丢弃，留下这条作回退；
+      //   2) 100dvh —— 移动端地址栏展开时 100vh 取的是「大视口」，全屏框底部会被浏览器工具栏盖住，
+      //      dvh 跟随可视区实时变化。支持 dvh 的引擎用后一条覆盖前一条。
+      // （与 app-layout.css 里 height: 100vh; height: 100dvh 的写法同一口径。）
       wrap.style.height = '100vh'
+      wrap.style.height = '100dvh'
     }
   }
 

@@ -144,20 +144,36 @@ describe('useFullscreenBounds · 边界对齐与合帧', () => {
     ])
   })
 
-  it('无外壳 → 按视口铺满（100vw/100vh）', () => {
+  it('无外壳 → 按视口铺满：宽 100vw，高先写 100vh 回退、再写 100dvh 覆盖', () => {
+    const wrap = document.createElement('div')
+    const bounds = useFullscreenBounds(
+      ref<HTMLElement | null>(wrap),
+      () => true,
+    )
+    // 记录 height 的每次赋值：happy-dom 不认 dvh（赋值被静默丢弃），只看最终值看不到第二条声明
+    const heightSet = vi.spyOn(wrap.style, 'height', 'set')
+    bounds.apply()
+    // happy-dom 的 CSSOM 会把 0 序列化成 '0px'，两种写法等价
+    expect([wrap.style.top, wrap.style.left, wrap.style.width]).toEqual(['0px', '0px', '100vw'])
+    expect(heightSet.mock.calls.map((c) => c[0]), '回退必须写在前面，dvh 在后才能覆盖它').toEqual([
+      '100vh',
+      '100dvh',
+    ])
+  })
+
+  it('不支持 dvh 的引擎 → dvh 声明被丢弃，100vh 回退仍在（移动端不会因此塌掉）', () => {
+    // 前置：本环境的 CSSOM 与老浏览器一致，不认 dvh —— 正是这条回退要护的场景
+    const probe = document.createElement('div')
+    probe.style.height = '100dvh'
+    expect(probe.style.height, '前置：happy-dom 应把 dvh 当非法值丢弃').toBe('')
+
     const wrap = document.createElement('div')
     const bounds = useFullscreenBounds(
       ref<HTMLElement | null>(wrap),
       () => true,
     )
     bounds.apply()
-    // happy-dom 的 CSSOM 会把 0 序列化成 '0px'，两种写法等价
-    expect([wrap.style.top, wrap.style.left, wrap.style.width, wrap.style.height]).toEqual([
-      '0px',
-      '0px',
-      '100vw',
-      '100vh',
-    ])
+    expect(wrap.style.height, 'dvh 不被支持时必须保留 100vh 回退').toBe('100vh')
   })
 
   it('未激活 / 无节点 → 不动样式', () => {
@@ -183,7 +199,8 @@ describe('useFullscreenBounds · 边界对齐与合帧', () => {
       ref<HTMLElement | null>(wrap),
       () => true,
     )
-    const spy = vi.spyOn(wrap.style, 'height', 'set')
+    // 用 top 当“apply 执行了几次”的探针：height 现在每次 apply 要写两条声明（vh 回退 + dvh）
+    const spy = vi.spyOn(wrap.style, 'top', 'set')
 
     bounds.schedule()
     bounds.schedule()
@@ -200,7 +217,8 @@ describe('useFullscreenBounds · 边界对齐与合帧', () => {
       ref<HTMLElement | null>(wrap),
       () => true,
     )
-    const spy = vi.spyOn(wrap.style, 'height', 'set')
+    // 用 top 当“apply 执行了几次”的探针：height 现在每次 apply 要写两条声明（vh 回退 + dvh）
+    const spy = vi.spyOn(wrap.style, 'top', 'set')
     bounds.schedule()
     bounds.cancelRaf()
     await new Promise((r) => requestAnimationFrame(() => r(null)))
@@ -213,7 +231,8 @@ describe('useFullscreenBounds · 边界对齐与合帧', () => {
       ref<HTMLElement | null>(wrap),
       () => true,
     )
-    const spy = vi.spyOn(wrap.style, 'height', 'set')
+    // 用 top 当“apply 执行了几次”的探针：height 现在每次 apply 要写两条声明（vh 回退 + dvh）
+    const spy = vi.spyOn(wrap.style, 'top', 'set')
     bounds.onWindowResize()
     bounds.onWindowResize()
     await new Promise((r) => requestAnimationFrame(() => r(null)))
