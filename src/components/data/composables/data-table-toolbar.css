@@ -80,11 +80,33 @@
   align-items: center;
   gap: var(--vcl-space-2);
   padding: var(--vcl-space-3) calc(14px * var(--vcl-scale));
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   background: var(--vcl-color-bg);
   border-bottom: 1px solid var(--vcl-color-border-light);
   border-radius: var(--vcl-radius-lg) var(--vcl-radius-lg) 0 0;
   min-height: calc(40px * var(--vcl-scale));
+  overflow-x: auto;
+  /* 单一横向滚动容器：避免与 .toolbar-right 嵌套滚动（复核 #9） */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  /* 边缘渐隐可发现性提示（纯 CSS，无图标/emoji）：
+     local 渐变遮住滚动阴影表示“已到边”；scroll 渐变表示“还有内容”。
+     仅在内容溢出时可见。物理方向：LTR 左=起始、右=末端；RTL 由下方覆写镜像。 */
+  background:
+    linear-gradient(to right, var(--vcl-color-bg) 30%, transparent) left / 24px 100% local no-repeat,
+    linear-gradient(to left, var(--vcl-color-bg) 30%, transparent) right / 24px 100% local no-repeat,
+    linear-gradient(to right, rgba(0, 0, 0, 0.12), transparent) left / 12px 100% scroll no-repeat,
+    linear-gradient(to left, rgba(0, 0, 0, 0.12), transparent) right / 12px 100% scroll no-repeat;
+}
+.table-toolbar::-webkit-scrollbar {
+  display: none;
+}
+[dir='rtl'] .table-toolbar {
+  background:
+    linear-gradient(to left, var(--vcl-color-bg) 30%, transparent) right / 24px 100% local no-repeat,
+    linear-gradient(to right, var(--vcl-color-bg) 30%, transparent) left / 24px 100% local no-repeat,
+    linear-gradient(to left, rgba(0, 0, 0, 0.12), transparent) right / 12px 100% scroll no-repeat,
+    linear-gradient(to right, rgba(0, 0, 0, 0.12), transparent) left / 12px 100% scroll no-repeat;
 }
 
 .toolbar-count {
@@ -108,6 +130,9 @@
   background: var(--vcl-color-primary-light);
   border: 1px solid rgba(79, 110, 247, 0.2);
   border-radius: 999px;
+  /* 窄屏 nowrap 工具栏下 chip 不得被压缩（否则文字竖排/多行撑高工具栏） */
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .filter-chip-count {
@@ -172,13 +197,45 @@
   align-items: center;
   gap: var(--vcl-space-2);
   margin-inline-start: auto;
-  /* 窄屏按钮多：允许内部换行。否则按钮被压扁，文字钮（如插槽示例）会折成竖条。 */
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  /* 窄屏不换行：同排横向滚动。44px 热区由子按钮 min-width/min-height 保留。
+     justify-content: flex-start + overflow-x:auto 让滚动生效（Chromium 下 flex-end 时
+     scrollLeft 恒为 0 导致首按钮永久不可见，改 flex-start 让首端可滚动）。
+     未溢出时由 > :first-child 的 margin-inline-start: auto 把整组推靠右；溢出时自动恢复。 */
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  justify-content: flex-start;
+  /* 隐藏滚动条但内容可达 */
+  -ms-overflow-style: none; /* IE/Edge legacy */
+  scrollbar-width: none; /* Firefox */
+  /* 边缘渐隐可发现性提示（纯 CSS，无图标/emoji）：
+     local 渐变遮住滚动阴影表示“已到边”；scroll 渐变表示“还有内容”。
+     仅在内容溢出时可见，满足“可发现性”且不干扰不溢出场景。
+     物理方向：LTR 下左=起始、右=末端；RTL 由下方 [dir="rtl"] 覆盖反转。 */
+  background:
+    linear-gradient(to right, var(--vcl-color-bg) 30%, transparent) left / 24px 100% local no-repeat,
+    linear-gradient(to left, var(--vcl-color-bg) 30%, transparent) right / 24px 100% local no-repeat,
+    linear-gradient(to right, rgba(0, 0, 0, 0.12), transparent) left / 12px 100% scroll no-repeat,
+    linear-gradient(to left, rgba(0, 0, 0, 0.12), transparent) right / 12px 100% scroll no-repeat;
+}
+[dir='rtl'] .toolbar-right {
+  /* RTL：滚动起始端在右侧，渐隐方向镜像 */
+  background:
+    linear-gradient(to left, var(--vcl-color-bg) 30%, transparent) right / 24px 100% local no-repeat,
+    linear-gradient(to right, var(--vcl-color-bg) 30%, transparent) left / 24px 100% local no-repeat,
+    linear-gradient(to left, rgba(0, 0, 0, 0.12), transparent) right / 12px 100% scroll no-repeat,
+    linear-gradient(to right, rgba(0, 0, 0, 0.12), transparent) left / 12px 100% scroll no-repeat;
+}
+.toolbar-right::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
 }
 /* 工具栏里的每个按钮都不许被压扁（压扁 = 文字竖排 + 触控目标缩水） */
 .toolbar-right > * {
   flex-shrink: 0;
+}
+/* 未溢出时把整组推靠右（溢出时 margin auto 被忽略，flex-start 保证首端可达）。
+   仅作用于第一个子元素，避免每个按钮之间出现间隙。 */
+.toolbar-right > :first-child {
+  margin-inline-start: auto;
 }
 
 /* 全局搜索 */

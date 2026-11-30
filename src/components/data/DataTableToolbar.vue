@@ -128,7 +128,7 @@ function handleClearSort(): void {
         </button>
       </div>
       <!-- 功能按钮靠右 -->
-      <div class="toolbar-right">
+      <div class="toolbar-right" tabindex="0" role="group" :aria-label="t('table.toolbarActions', 'Table toolbar actions')">
         <!-- 编辑撤销/重做（仅编辑模式；键盘等价 Ctrl+Z / Ctrl+Y，按钮给触屏与可发现性） -->
         <template v-if="editable">
           <button

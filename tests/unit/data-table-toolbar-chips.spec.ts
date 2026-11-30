@@ -393,3 +393,76 @@ describe('DataTableToolbar · 按钮排接线（#498）', () => {
     w.unmount()
   })
 })
+
+describe('DataTableToolbar · 窄屏单排横向滚动契约', () => {
+  it('toolbar 与 toolbar-right 保持单排 nowrap + 横向滚动，按钮不压扁', async () => {
+    const { w } = await mountToolbar({
+      maxHeight: '320px',
+      editable: true,
+      selected: ['r1'],
+      exportable: true,
+      excelExportable: true,
+      colSettings: true,
+    })
+    // 打开搜索让按钮更多，模拟窄屏拥挤场景
+    await w.find('.global-search-toggle').trigger('click')
+    await nextTick()
+
+    const toolbar = w.find('.table-toolbar')
+    const right = w.find('.toolbar-right')
+    expect(toolbar.exists()).toBe(true)
+    expect(right.exists()).toBe(true)
+
+    // 关键 DOM 结构不变：所有工具按钮仍在 .toolbar-right 内
+    expect(right.find('.global-search-toggle').exists()).toBe(true)
+    expect(right.find('.toolbar-export-btn').exists()).toBe(true)
+    expect(right.find('.toolbar-zoom-btn').exists()).toBe(true)
+
+    // CSS 契约：读取样式源文件，锁定窄屏单排 + 横向滚动 + 隐藏滚动条 + 可发现性
+    const fs = await import('node:fs')
+    const path = await import('node:path')
+    const cssPath = path.resolve(
+      process.cwd(),
+      'src/components/data/composables/data-table-toolbar.css',
+    )
+    const css = fs.readFileSync(cssPath, 'utf-8')
+
+    // .table-toolbar: 不换行 + 可横向滚动（单一滚动容器，避免嵌套滚动）
+    const toolbarRule = css.match(/\.table-toolbar\s*\{[^}]+\}/)?.[0] ?? ''
+    expect(toolbarRule).toContain('flex-wrap: nowrap')
+    expect(toolbarRule).toContain('overflow-x: auto')
+    expect(toolbarRule).toContain('scrollbar-width: none')
+
+    // .toolbar-right: 不换行 + flex-start（Chromium 下 flex-end 导致首端不可滚动）
+    const rightRuleStart = css.indexOf('.toolbar-right {')
+    expect(rightRuleStart).toBeGreaterThan(-1)
+    const rightBlock = css.slice(rightRuleStart, css.indexOf('}', rightRuleStart) + 1)
+    expect(rightBlock).toContain('flex-wrap: nowrap')
+    expect(rightBlock).toContain('justify-content: flex-start')
+    expect(rightBlock).not.toContain('justify-content: flex-end')
+
+    // 未溢出时靠右：first-child margin-inline-start: auto（溢出时 auto 归零，首端可达）
+    expect(css).toMatch(/\.toolbar-right\s*>\s*:first-child\s*\{[^}]*margin-inline-start:\s*auto/)
+
+    // 隐藏 webkit 滚动条（toolbar 是单一滚动容器）
+    expect(css).toMatch(/\.table-toolbar::-webkit-scrollbar\s*\{[^}]*display:\s*none/)
+
+    // 可发现性：边缘渐隐/滚动阴影提示（不能纯靠"会滚"猜）
+    const hasDiscoverability =
+      /(\.table-toolbar|\.toolbar-right)[^{]*\{[^}]*background:[^}]*linear-gradient/.test(css) ||
+      /\.table-toolbar::(before|after)\s*\{[^}]*linear-gradient/.test(css)
+    expect(hasDiscoverability, '窄屏横向滚动需有可发现性提示（边缘渐隐/阴影）').toBe(true)
+
+    // RTL：边缘渐隐镜像，避免 dir=rtl 下提示侧反了
+    expect(css).toMatch(/\[dir=['"]rtl['"]\]\s*\.table-toolbar/)
+
+    // filter-chip 不被压缩（nowrap 工具栏下否则文字竖排/撑高）
+    expect(css).toMatch(/\.filter-chip\s*\{[^}]*flex-shrink:\s*0/)
+
+    // 44px 热区保留：工具栏按钮通过 --vcl-touch-target 保留 min-height/min-width
+    expect(css).toContain('--vcl-touch-target')
+    expect(css).toMatch(/\.toolbar-export-btn[\s\S]*?min-height:\s*var\(--vcl-touch-target\)/)
+
+    w.unmount()
+  })
+})

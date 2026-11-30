@@ -87,6 +87,8 @@ export default {
     removeFilter: '移除筛选：{name}',
     clearFilters: '清除筛选',
     clearSort: '清除排序',
+    // 工具栏右侧操作组（无障碍组名）
+    toolbarActions: '表格工具栏操作',
     // 全局搜索
     searchAllCols: '搜索所有列...',
     closeSearch: '关闭搜索',

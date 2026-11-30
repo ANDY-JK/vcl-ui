@@ -87,6 +87,8 @@ export default {
     removeFilter: 'Remove filter: {name}',
     clearFilters: 'Clear filters',
     clearSort: 'Clear sort',
+    // Toolbar action group (a11y label)
+    toolbarActions: 'Table toolbar actions',
     // Global search
     searchAllCols: 'Search all columns...',
     closeSearch: 'Close search',
