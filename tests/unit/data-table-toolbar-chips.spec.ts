@@ -128,7 +128,7 @@ async function mountToolbar(o: Opts = {}) {
           scrollable: st.scrollable,
           scrollProgress: st.scrollProgress,
           cardViewHeight: st.cardViewHeight,
-          onProgressMouseDown: hit('progressDown'),
+          onProgressPointerDown: hit('progressDown'),
           pinnedRowPcts: st.pinnedRowPcts,
           scrollToPinnedRow: (k: string) => calls.push(`scrollTo:${k}`),
         } as unknown as DataTableContext)
@@ -358,7 +358,7 @@ describe('DataTableToolbar · 按钮排接线（#498）', () => {
     const track = w.find('.table-progress-track')
     expect(track.exists()).toBe(true)
     expect(w.find('.table-progress').attributes('style')).toContain('width: 42%')
-    await track.trigger('mousedown')
+    await track.trigger('pointerdown')
     expect(calls).toContain('progressDown')
     w.unmount()
   })

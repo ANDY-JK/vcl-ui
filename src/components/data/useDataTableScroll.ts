@@ -9,7 +9,7 @@
  *  2. **滚动进度条**：可点击跳转 + 可拖拽，替代隐藏的纵向滚动条；溢出检测驱动显隐。
  *
  * 宿主只需传入五个只读来源，拿回状态与三个事件处理器（`onCardScroll` / `onScrollProgress` /
- * `onProgressMouseDown`）以及 `checkScrollable()`。
+ * `onProgressPointerDown`）以及 `checkScrollable()`。
  */
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
@@ -119,21 +119,26 @@ export function useDataTableScroll<T extends Record<string, unknown>>(opts: {
     if (progress) progress.style.width = Math.round(pct * 100) + '%'
   }
 
-  let dragBar: HTMLElement | null = null
-  function onProgressDragMove(e: MouseEvent) {
-    if (dragBar) seekScroll(e.clientX, dragBar)
-  }
-  function onProgressDragEnd() {
-    dragBar = null
-    document.removeEventListener('mousemove', onProgressDragMove)
-    document.removeEventListener('mouseup', onProgressDragEnd)
-  }
-  function onProgressMouseDown(e: MouseEvent) {
-    dragBar = e.currentTarget as HTMLElement
-    seekScroll(e.clientX, dragBar)
-    document.addEventListener('mousemove', onProgressDragMove)
-    document.addEventListener('mouseup', onProgressDragEnd)
-  }
+let dragBar: HTMLElement | null = null
+function onProgressDragMove(e: PointerEvent) {
+  if (dragBar) seekScroll(e.clientX, dragBar)
+}
+function onProgressDragEnd() {
+  dragBar = null
+  document.removeEventListener('pointermove', onProgressDragMove)
+  document.removeEventListener('pointerup', onProgressDragEnd)
+  document.removeEventListener('pointercancel', onProgressDragEnd)
+  document.removeEventListener('pointerout', onProgressDragEnd)
+}
+function onProgressPointerDown(e: PointerEvent) {
+  dragBar = e.currentTarget as HTMLElement
+  seekScroll(e.clientX, dragBar)
+  // pointer 事件同时覆盖鼠标、触屏与手写笔：触屏原先完全拖不动（只绑了 mousedown）
+  document.addEventListener('pointermove', onProgressDragMove)
+  document.addEventListener('pointerup', onProgressDragEnd)
+  document.addEventListener('pointercancel', onProgressDragEnd)
+  document.addEventListener('pointerout', onProgressDragEnd)
+}
   /** 主动检测当前活跃滚动容器是否有纵向溢出，驱动进度条显隐 */
   function checkScrollable() {
     nextTick(() => {
@@ -152,9 +157,15 @@ export function useDataTableScroll<T extends Record<string, unknown>>(opts: {
     nextTick(() => checkScrollable())
   })
   onMounted(() => checkScrollable())
-  onUnmounted(() => {
-    if (progressRafId) cancelAnimationFrame(progressRafId)
-  })
+onUnmounted(() => {
+  if (progressRafId) cancelAnimationFrame(progressRafId)
+  // 组件卸载时清理可能残留的拖拽监听（复核 #6：pointercancel/lostpointercapture 场景）
+  document.removeEventListener('pointermove', onProgressDragMove)
+  document.removeEventListener('pointerup', onProgressDragEnd)
+  document.removeEventListener('pointercancel', onProgressDragEnd)
+  document.removeEventListener('pointerout', onProgressDragEnd)
+  dragBar = null
+})
 
   return {
     effectivePagedData,
@@ -164,7 +175,7 @@ export function useDataTableScroll<T extends Record<string, unknown>>(opts: {
     scrollProgress,
     scrollable,
     onScrollProgress,
-    onProgressMouseDown,
+    onProgressPointerDown,
     checkScrollable,
   }
 }

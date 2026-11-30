@@ -759,7 +759,7 @@ const {
   scrollProgress: _scrollProgress,
   scrollable: _scrollable,
   onScrollProgress,
-  onProgressMouseDown,
+  onProgressPointerDown,
 } = useDataTableScroll({
   isCardViewEffective,
   tableWrapRef,
@@ -1524,7 +1524,7 @@ provideDataTableContext({
   scrollable: _scrollable,
   scrollProgress: _scrollProgress,
   cardViewHeight: _cardViewHeight,
-  onProgressMouseDown,
+  onProgressPointerDown,
   pinnedRowPcts: _pinnedRowPcts,
   scrollToPinnedRow,
 })

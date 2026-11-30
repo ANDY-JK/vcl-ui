@@ -97,7 +97,7 @@ export interface DataTableContext {
   scrollable: Ref<boolean>
   scrollProgress: Ref<number>
   cardViewHeight: Ref<string>
-  onProgressMouseDown: (e: MouseEvent) => void
+  onProgressPointerDown: (e: PointerEvent) => void
   pinnedRowPcts: ComputedRef<{ key: string; pct: number }[]>
   scrollToPinnedRow: (key: string) => void
 }

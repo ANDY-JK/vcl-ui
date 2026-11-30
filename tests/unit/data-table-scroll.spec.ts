@@ -165,11 +165,11 @@ describe('useDataTableScroll · 滚动进度条', () => {
       querySelector: () => null,
     } as unknown as HTMLElement
     // 点在 25% 处 → scrollTop = 0.25 * (1000-200) = 200
-    s.onProgressMouseDown({ clientX: 50, currentTarget: bar } as unknown as MouseEvent)
+    s.onProgressPointerDown({ clientX: 50, currentTarget: bar } as unknown as PointerEvent)
     expect(inner.scrollTo).toHaveBeenCalledWith({ top: 200, behavior: 'instant' })
   })
 
-  it('拖拽：mousemove 持续跳转、mouseup 解绑监听', () => {
+  it('拖拽：pointermove 持续跳转、pointerup 解绑监听', () => {
     const { host } = makeHost()
     const s = useDataTableScroll(host)
     const addSpy = vi.spyOn(document, 'addEventListener')
@@ -180,12 +180,12 @@ describe('useDataTableScroll · 滚动进度条', () => {
       getBoundingClientRect: () => ({ left: 0, width: 200 }),
       querySelector: () => null,
     } as unknown as HTMLElement
-    s.onProgressMouseDown({ clientX: 100, currentTarget: bar } as unknown as MouseEvent)
-    expect(addSpy).toHaveBeenCalledWith('mousemove', expect.any(Function))
-    expect(addSpy).toHaveBeenCalledWith('mouseup', expect.any(Function))
-    // 触发 mouseup → 解绑
+    s.onProgressPointerDown({ clientX: 100, currentTarget: bar } as unknown as PointerEvent)
+    expect(addSpy).toHaveBeenCalledWith('pointermove', expect.any(Function))
+    expect(addSpy).toHaveBeenCalledWith('pointerup', expect.any(Function))
+    // 触发 pointerup → 解绑
     const up = rmSpy.mock.calls
-    document.dispatchEvent(new MouseEvent('mouseup'))
+    document.dispatchEvent(new MouseEvent('pointerup'))
     expect(up.length).toBeGreaterThan(0)
     addSpy.mockRestore()
     rmSpy.mockRestore()

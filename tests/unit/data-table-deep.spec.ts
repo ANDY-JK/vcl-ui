@@ -312,7 +312,7 @@ describe('滚动进度条', () => {
 
     const track = dt.find('.table-progress-track').element as HTMLElement
     boxRect(track, { left: 0, top: 0, width: 100, height: 8 })
-    fire(track, 'mousedown', { clientX: 25 })
+    fire(track, 'pointerdown', { clientX: 25 })
     await nextTick()
 
     expect(calls.length, '应触发一次滚动').toBe(1)
@@ -328,16 +328,16 @@ describe('滚动进度条', () => {
 
     const track = dt.find('.table-progress-track').element as HTMLElement
     boxRect(track, { left: 0, top: 0, width: 100, height: 8 })
-    fire(track, 'mousedown', { clientX: 10 })
+    fire(track, 'pointerdown', { clientX: 10 })
     expect(calls.length).toBe(1)
 
-    fire(document.body, 'mousemove', { clientX: 60 })
+    fire(document.body, 'pointermove', { clientX: 60 })
     expect(calls.length, '拖拽应继续换算').toBe(2)
     expect(calls[1]!.top, '60% × 800 = 480').toBe(480)
 
-    fire(document.body, 'mouseup')
-    fire(document.body, 'mousemove', { clientX: 90 })
-    expect(calls.length, '松手后 mousemove 不该再生效').toBe(2)
+    fire(document.body, 'pointerup')
+    fire(document.body, 'pointermove', { clientX: 90 })
+    expect(calls.length, '松手后 pointermove 不该再生效').toBe(2)
   })
 
   it('**行点击 → 进度条出现锚点，点锚点跳回该行**', async () => {

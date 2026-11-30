@@ -58,7 +58,7 @@ const {
   scrollable: _scrollable,
   scrollProgress: _scrollProgress,
   cardViewHeight: _cardViewHeight,
-  onProgressMouseDown,
+  onProgressPointerDown,
   pinnedRowPcts: _pinnedRowPcts,
   scrollToPinnedRow,
 } = injectDataTableContext()
@@ -274,7 +274,7 @@ function handleClearSort(): void {
     <div
       v-if="_scrollable && (maxHeight || autoHeight || (isCardViewEffective && _cardViewHeight))"
       class="table-progress-track"
-      @mousedown="onProgressMouseDown"
+      @pointerdown="onProgressPointerDown"
     >
       <div class="table-progress" :style="{ width: _scrollProgress + '%' }" />
       <!-- 固定行锚点（支持多处标记） -->
@@ -284,7 +284,7 @@ function handleClearSort(): void {
         class="table-progress-anchor"
         :style="{ left: anchor.pct + '%' }"
         :title="t('table.jumpToPinned')"
-        @mousedown.stop
+        @pointerdown.stop
         @click.stop="scrollToPinnedRow(anchor.key)"
       />
     </div>
