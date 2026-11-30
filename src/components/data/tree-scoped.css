@@ -50,10 +50,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  /* a11y-target：箭头是**指示件**（真正可点的是整行 tree-node 按钮），
-     刻意固定 24px，不随 --vcl-scale 缩水；撑到 44px 会把树形缩进撑爆。 */
-  width: calc(24px * var(--vcl-scale));
-  height: calc(24px * var(--vcl-scale));
+  /* 箭头是独立可点目标（@click.stop），热区必须是实际渲染值。
+     只做到 WCAG 2.5.8 的 24px 下限、不做触屏 44px：44 会给每一级缩进固定 +20px，
+     深层节点会被推出可视区。 */
+  /* a11y-target：热区固定 24px，不随 --vcl-scale 缩水 */
+  width: 24px;
+  height: 24px;
   color: var(--vcl-color-text-muted);
   transition: transform var(--vcl-transition-normal);
   flex-shrink: 0;
@@ -65,13 +67,14 @@
   visibility: hidden;
 }
 
-/* 勾选框（圆角对齐项目 --vcl-radius-sm） */
+/* 勾选框（圆角对齐项目 --vcl-radius-sm）：label 即热区，固定 24px 不随缩放 */
 .tree-check {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: calc(24px * var(--vcl-scale));
-  height: calc(24px * var(--vcl-scale));
+  /* a11y-target：热区固定 24px，不随 --vcl-scale 缩水（13.8pt 触屏另由行高兜底） */
+  width: 24px;
+  height: 24px;
   flex-shrink: 0;
   cursor: pointer;
 }
