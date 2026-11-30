@@ -659,13 +659,17 @@ td.cell-has-note {
   flex-direction: column;
   gap: var(--vcl-space-3);
 }
-.note-editor-title {
+/* 备注/批量弹窗的输入控件：批量弹窗是子组件（DataTableBatchDialog），
+   它的内部元素拿不到父组件的 scope id，普通选择器在这里永远不匹配
+   （2026-11-29 窄屏审查：弹窗里的 select/input 退化成浏览器默认控件、13.33px 字号触发 iOS 放大）。
+   用 :deep() 穿透到子组件内部；本表自己的备注弹窗写在父模板里，同样能被这条后代选择器命中。 */
+.note-editor :deep(.note-editor-title) {
   font-size: var(--vcl-text-subtitle-size);
   line-height: var(--vcl-text-subtitle-line);
   font-weight: 600;
   color: var(--vcl-color-text);
 }
-.note-editor-input {
+.note-editor :deep(.note-editor-input) {
   width: 100%;
   padding: var(--vcl-space-2) calc(12px * var(--vcl-scale));
   font-size: var(--vcl-text-control-size);
@@ -675,10 +679,10 @@ td.cell-has-note {
   outline: none;
   box-sizing: border-box;
 }
-.note-editor-input:focus {
+.note-editor :deep(.note-editor-input:focus) {
   border-color: var(--vcl-color-primary);
 }
-.note-editor-actions {
+.note-editor :deep(.note-editor-actions) {
   display: flex;
   justify-content: flex-end;
   gap: var(--vcl-space-2);
