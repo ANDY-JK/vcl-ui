@@ -170,7 +170,7 @@
 | `titleAs` | `'h1' \| 'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6' \| 'div'` | `'h3'` | 否 | title 的标题标签级。默认 h3：卡片通常是「页标题(h1) → 区块(h2) → 卡片」的第三级。 硬编码某一级会在宿主层级不同时跳级（axe heading-order），故把选择权交给调用方； 传 'div' 表示纯展示标题（卡片不承担文档结构职责时用）。 |
 | `highlight` | `boolean` | — | 否 | 高亮描边（强调当前选中/活动卡片） |
 | `summary` | `boolean` | — | 否 | 摘要形态：压缩内边距的紧凑布局 |
-| `overflowVisible` | `boolean` | — | 否 | 允许内容溢出卡片边界（用于包含下拉/弹出组件的场景） |
+| `overflowVisible` | `boolean` | — | 否 | 允许内容溢出卡片边界（卡片默认 overflow:hidden，用于角标折角裁切）。 插槽内放**非传送**浮层（未 Teleport 的下拉/气泡/菜单）必须开 overflowVisible： 否则浮层会被裁在卡内，盖不到卡片之上；Teleport 到 body 的浮层不受影响。 |
 | `accent` | `'primary' \| 'success' \| 'warning' \| 'danger' \| 'info'` | — | 否 | 卡片头部标题左侧的状态竖条颜色（accent bar）。不传 = 无竖条。 常用于列表/看板里按状态给卡片分类着色（2026-10-04 用户需求）。 |
 | `corner` | `string` | — | 否 | 角标文案（如「NEW」「热」「异常」）。传入即渲染；dot 形态下文字视觉隐藏、读屏仍读。 折角形态属装饰性几何三角；语义三角（排序/涨跌/警告）请用 IconSvg。 依赖卡片 overflow:hidden 裁切——与 overflowVisible 同用时丝带两端会露出卡外。 |
 | `cornerColor` | `'primary' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'primary'` | 否 | 角标底色（语义色，默认 primary） |
