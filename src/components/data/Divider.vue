@@ -29,7 +29,7 @@ withDefaults(defineProps<Props>(), {
   display: flex;
   align-items: center;
   width: 100%;
-  border-top: 1px solid var(--vcl-color-border);
+  border-top: var(--vcl-border-w) solid var(--vcl-color-border);
 }
 .divider-h.dashed {
   border-top-style: dashed;
@@ -41,15 +41,15 @@ withDefaults(defineProps<Props>(), {
 .divider-h.with-text::after {
   content: '';
   flex: 1;
-  border-top: 1px solid var(--vcl-color-border);
+  border-top: var(--vcl-border-w) solid var(--vcl-color-border);
 }
 .divider-h.with-text.dashed::before,
 .divider-h.with-text.dashed::after {
   border-top-style: dashed;
 }
 .divider-text {
-  padding: 0 calc(16px * var(--vcl-scale));
-  font-size: calc(15px * var(--vcl-scale));
+  padding: 0 var(--vcl-space-16px);
+  font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
   color: var(--vcl-color-text-muted);
   /* 保持单行（nowrap），但要能收敛：flex 子项默认 min-width:auto 会把整条线撑爆，
@@ -66,7 +66,7 @@ withDefaults(defineProps<Props>(), {
   width: 1px;
   height: 100%;
   min-height: calc(16px * var(--vcl-scale));
-  border-inline-start: 1px solid var(--vcl-color-border);
+  border-inline-start: var(--vcl-border-w) solid var(--vcl-color-border);
   align-self: stretch;
 }
 .divider-v.dashed {

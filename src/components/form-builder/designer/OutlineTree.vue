@@ -336,7 +336,7 @@ function hasMatchInChildren(children: DesignerNode[], q: string): boolean {
   cursor: pointer;
   flex-shrink: 0;
   border-radius: calc(3px * var(--vcl-scale));
-  transition: background 0.15s;
+  transition: background var(--vcl-duration-fast);
 }
 /* 箭头视觉只有 16px：直接 min-* 44px 会把树节点行高撑到 44px、缩进层级全错位
    （2026-11-26 审计实测）。热区用伪元素扩，视觉盒不动。 */
@@ -351,7 +351,7 @@ function hasMatchInChildren(children: DesignerNode[], q: string): boolean {
 }
 @media (hover: hover) {
   .ldo-expand-toggle:hover {
-    background: var(--vcl-color-bg-hover, rgba(0, 0, 0, 0.06));
+    background: var(--vcl-color-bg-hover);
   }
 }
 /* 无子节点时的占位（保持对齐） */
@@ -377,10 +377,10 @@ function hasMatchInChildren(children: DesignerNode[], q: string): boolean {
 .ldo-node.ldo-drop-after::after {
   content: '';
   position: absolute;
-  left: calc(4px * var(--vcl-scale));
-  right: calc(4px * var(--vcl-scale));
+  left: var(--vcl-space-4px);
+  right: var(--vcl-space-4px);
   height: 2px;
-  background: var(--vcl-color-primary, #3b82f6);
+  background: var(--vcl-color-primary);
   border-radius: 1px;
 }
 .ldo-node.ldo-drop-before::before {
@@ -390,7 +390,7 @@ function hasMatchInChildren(children: DesignerNode[], q: string): boolean {
   bottom: -1px;
 }
 .ldo-node.ldo-drop-inside {
-  box-shadow: inset 0 0 0 2px var(--vcl-color-primary, #3b82f6);
-  background: var(--vcl-color-primary-light, #eef1ff);
+  box-shadow: inset 0 0 0 2px var(--vcl-color-primary);
+  background: var(--vcl-color-primary-light);
 }
 </style>

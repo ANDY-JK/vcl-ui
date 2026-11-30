@@ -10,7 +10,7 @@
 import { computed, onBeforeUnmount, reactive, watch, type ComputedRef } from 'vue'
 import { computeFloatingPosition, getViewportBand } from '@/components/_internal/useFloating'
 
-/** 浮层与触发项的间距（原 CSS 用 --vcl-space-1） */
+/** 浮层与触发项的间距（CSS 侧对应 --vcl-space-4px） */
 const OVERLAY_GAP = 4
 /** 视口安全边距：与 computeFloatingPosition 内部的 8 保持一致 */
 const VIEWPORT_MARGIN = 8

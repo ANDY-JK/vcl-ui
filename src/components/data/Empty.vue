@@ -41,9 +41,9 @@ withDefaults(defineProps<Props>(), {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: calc(48px * var(--vcl-scale)) calc(24px * var(--vcl-scale));
+  padding: var(--vcl-space-48px) var(--vcl-space-24px);
   text-align: center;
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
   min-height: clamp(120px * var(--vcl-scale), 20vh, 200px * var(--vcl-scale));
   width: 100%;
 }
@@ -57,7 +57,7 @@ withDefaults(defineProps<Props>(), {
 .empty-title {
   margin: 0;
   font-size: calc(36px * var(--vcl-scale));
-  line-height: 1.2;
+  line-height: var(--vcl-leading-tight);
   font-weight: 500;
   color: var(--vcl-color-text);
   /* 容器的 padding 已是收缩后的宽度：100% 只是不越界；anywhere 让长 URL/长数字折行 */
@@ -67,14 +67,14 @@ withDefaults(defineProps<Props>(), {
 
 .empty-description {
   margin: 0;
-  font-size: calc(15px * var(--vcl-scale));
+  font-size: var(--vcl-font-15);
   color: var(--vcl-color-text-secondary);
-  line-height: 1.5;
+  line-height: var(--vcl-leading-normal);
   max-width: 100%;
   overflow-wrap: anywhere;
 }
 
 .empty-action {
-  margin-top: var(--vcl-space-2);
+  margin-top: var(--vcl-space-8px);
 }
 </style>

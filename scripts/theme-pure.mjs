@@ -111,10 +111,12 @@ export const THEME_GROUPS = [
   { key: 'sidebar', label: '侧边栏', match: /^--(vcl-color-sidebar|vcl-sidebar-width)/ },
   { key: 'table', label: '表格选中', match: /^--vcl-dt-select/ },
   { key: 'space', label: '间距（流体）', match: /^--vcl-space-/ },
+  { key: 'leading', label: '行高比例', match: /^--vcl-leading-/ },
   { key: 'radius', label: '圆角', match: /^--vcl-radius-/ },
+  { key: 'border', label: '边框宽度', match: /^--vcl-border-w/ },
   { key: 'shadow', label: '阴影', match: /^--vcl-shadow-/ },
   { key: 'ctrl', label: '控件度量', match: /^--(vcl-ctrl-|vcl-focus-)/ },
-  { key: 'motion', label: '动效', match: /^--vcl-transition-/ },
+  { key: 'motion', label: '动效', match: /^--vcl-(transition|duration)-/ },
   { key: 'layout', label: '布局度量', match: /^--(vcl-content-max-width|vcl-bg-secondary)/ },
   { key: 'readonly', label: '只读（断点 / z-index）', match: /^--(vcl-bp-|vcl-z-)/, readOnly: true },
 ]

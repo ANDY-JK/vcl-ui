@@ -60,7 +60,7 @@ const levelStyle = computed(() => {
   // 层级字号/缩进是设计尺寸，必须与全站同尺——否则侧栏缩放时深层文字恒定，
   // 与父级行高错位（字大行小）。层级公式本身不变，只把 px 换算进缩放曲线。
   const marginLeft = `calc(${indent}px * var(--vcl-scale))`
-  const marginRight = lv === 1 ? 'var(--vcl-space-4)' : 'var(--vcl-space-5)'
+  const marginRight = lv === 1 ? 'var(--vcl-space-16px)' : 'var(--vcl-space-20px)'
   return {
     '--nav-font-size': `calc(${fontSize}px * var(--vcl-scale))`,
     '--nav-indent': `calc(${indent}px * var(--vcl-scale))`,

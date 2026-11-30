@@ -265,6 +265,8 @@ describe('三个组件的样式约定（跨文件一致性）', () => {
         // .sr-only 整块剥掉（先剥注释，否则注释里的 `}` 会提前闭合匹配）
         .replace(/\/\*[\s\S]*?\*\//g, '')
         .replace(/\.sr-only\s*\{[^}]*\}/g, '')
+        // 令牌名里的像素值（--vcl-space-16px）不是裸 px：先剥掉引用名，再扫裸值
+        .replace(/--[a-z0-9-]*\d+px[a-z0-9-]*/g, '--token')
       const bare = stripped.match(/:\s*[^;:{}]*\b\d+px\b/g) ?? []
       expect(bare, `${name} 里有未走缩放的 px：${bare.join(' / ')}`).toHaveLength(0)
     }

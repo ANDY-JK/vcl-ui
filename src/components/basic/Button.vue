@@ -55,7 +55,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <span v-if="_e" style="color: var(--vcl-color-danger-on-surface); font-size: var(--vcl-fs-12)"
+  <span v-if="_e" style="color: var(--vcl-color-danger-on-surface); font-size: var(--vcl-font-12)"
     >⚠ {{ t('basic.buttonError') }}</span
   >
   <button

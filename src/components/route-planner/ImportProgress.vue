@@ -42,17 +42,17 @@ const percent = (current: number, total: number): number => {
 
 <style scoped>
 .import-progress {
-  padding: var(--vcl-space-3);
+  padding: var(--vcl-space-12px);
   background: var(--vcl-color-surface);
   border-radius: var(--vcl-radius-md);
-  border: 1px solid var(--vcl-color-border);
+  border: var(--vcl-border-w) solid var(--vcl-color-border);
 }
 
 .progress-header {
   display: flex;
   justify-content: space-between;
-  margin-bottom: var(--vcl-space-2);
-  font-size: calc(15px * var(--vcl-scale));
+  margin-bottom: var(--vcl-space-8px);
+  font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
   color: var(--vcl-color-text);
 }
@@ -73,6 +73,6 @@ const percent = (current: number, total: number): number => {
   height: 100%;
   background: var(--vcl-color-primary);
   border-radius: calc(3px * var(--vcl-scale));
-  transition: width 0.3s ease;
+  transition: width var(--vcl-duration-slow) ease;
 }
 </style>

@@ -1,7 +1,7 @@
 .drawer-overlay {
   position: fixed;
   inset: 0;
-  z-index: var(--vcl-z-modal, 1000);
+  z-index: var(--vcl-z-modal);
   background: rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(2px);
 }
@@ -53,8 +53,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: calc(16px * var(--vcl-scale)) calc(20px * var(--vcl-scale));
-  border-bottom: 1px solid var(--vcl-color-border);
+  padding: var(--vcl-space-16px) var(--vcl-space-20px);
+  border-bottom: var(--vcl-border-w) solid var(--vcl-color-border);
   flex-shrink: 0;
 }
 .drawer-title {
@@ -66,7 +66,7 @@
 .drawer-close {
   position: relative;
   display: flex;
-  padding: var(--vcl-space-1);
+  padding: var(--vcl-space-4px);
   border: none;
   background: transparent;
   color: var(--vcl-color-text-muted);
@@ -101,13 +101,13 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: calc(20px * var(--vcl-scale));
+  padding: var(--vcl-space-20px);
 }
 
 .drawer-footer {
   flex-shrink: 0;
-  padding: calc(16px * var(--vcl-scale)) calc(20px * var(--vcl-scale));
-  border-top: 1px solid var(--vcl-color-border-light);
+  padding: var(--vcl-space-16px) var(--vcl-space-20px);
+  border-top: var(--vcl-border-w) solid var(--vcl-color-border-light);
 }
 
 /* 动画 */

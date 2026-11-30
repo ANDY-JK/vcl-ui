@@ -54,7 +54,7 @@
   min-width: var(--vcl-touch-target);
   min-height: var(--vcl-touch-target);
   padding: 0;
-  border: 1px solid var(--vcl-color-border-light);
+  border: var(--vcl-border-w) solid var(--vcl-color-border-light);
   border-radius: var(--vcl-radius-md);
   background: var(--vcl-color-bg-alt);
   color: var(--vcl-color-text-secondary);
@@ -68,11 +68,11 @@
 }
 
 .carousel-arrow--prev {
-  inset-inline-start: calc(8px * var(--vcl-scale));
+  inset-inline-start: var(--vcl-space-8px);
 }
 
 .carousel-arrow--next {
-  inset-inline-end: calc(8px * var(--vcl-scale));
+  inset-inline-end: var(--vcl-space-8px);
 }
 
 /* RTL（#485）：按钮位置靠 inset-inline-* 自动换了边，但 ‹ / › 是**物理字形**，
@@ -103,8 +103,8 @@
 /* 圆点：右下角一排小点，只占视觉不占行高（绝对定位） */
 .carousel-dots {
   position: absolute;
-  inset-inline-end: calc(10px * var(--vcl-scale));
-  bottom: calc(8px * var(--vcl-scale));
+  inset-inline-end: var(--vcl-space-10px);
+  bottom: var(--vcl-space-8px);
   display: inline-flex;
   align-items: center;
   /* 圆点热区撑到 24px 后，视觉小点之间由透明热区留白，gap 归零 */
@@ -130,7 +130,7 @@
   content: '';
   width: calc(6px * var(--vcl-scale));
   height: calc(6px * var(--vcl-scale));
-  border-radius: 50%;
+  border-radius: var(--vcl-radius-circle);
   background: var(--vcl-color-border);
   transition:
     background var(--vcl-transition-fast),

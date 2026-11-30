@@ -3,21 +3,21 @@
   min-width: calc(220px * var(--vcl-scale));
   max-width: calc(380px * var(--vcl-scale));
   background: var(--vcl-color-surface);
-  border: 1px solid var(--vcl-color-border);
+  border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-lg);
   box-shadow: var(--vcl-shadow-lg);
   overflow: hidden;
 }
 .popover-title {
-  padding: var(--vcl-space-2) calc(14px * var(--vcl-scale));
-  font-size: calc(15px * var(--vcl-scale));
+  padding: var(--vcl-space-8px) var(--vcl-space-14px);
+  font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
   font-weight: 600;
-  border-bottom: 1px solid var(--vcl-color-border-light);
+  border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
 }
 .popover-body {
-  padding: calc(12px * var(--vcl-scale)) calc(14px * var(--vcl-scale));
-  font-size: calc(15px * var(--vcl-scale));
+  padding: var(--vcl-space-12px) var(--vcl-space-14px);
+  font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
   color: var(--vcl-color-text-secondary);
 }
@@ -25,14 +25,14 @@
 /* ===== tooltip 气泡 ===== */
 .tooltip-pop {
   max-width: calc(320px * var(--vcl-scale));
-  padding: var(--vcl-space-1) calc(10px * var(--vcl-scale));
+  padding: var(--vcl-space-4px) var(--vcl-space-10px);
   background: var(--vcl-color-sidebar);
-  color: white;
-  font-size: calc(15px * var(--vcl-scale));
+  color: var(--vcl-color-text-inverse);
+  font-size: var(--vcl-font-15);
   border-radius: var(--vcl-radius-sm);
   white-space: normal;
   word-break: break-word;
-  line-height: 1.4;
+  line-height: var(--vcl-leading-snug);
   pointer-events: none;
 }
 
@@ -50,18 +50,18 @@
 }
 .pop-enter-from {
   opacity: 0;
-  transform: translateY(calc(-1 * var(--vcl-space-2))) scale(0.97);
+  transform: translateY(calc(-1 * var(--vcl-space-8px))) scale(0.97);
 }
 .pop-leave-to {
   opacity: 0;
-  transform: translateY(calc(-1 * var(--vcl-space-1))) scale(0.97);
+  transform: translateY(calc(-1 * var(--vcl-space-4px))) scale(0.97);
 }
 /* 向上展开时动画方向反转 */
 .flip-up.pop-enter-from {
-  transform: translateY(var(--vcl-space-2)) scale(0.97);
+  transform: translateY(var(--vcl-space-8px)) scale(0.97);
 }
 .flip-up.pop-leave-to {
-  transform: translateY(var(--vcl-space-1)) scale(0.97);
+  transform: translateY(var(--vcl-space-4px)) scale(0.97);
 }
 
 /* ===== 浮层外壳（定位层）=====
@@ -94,7 +94,7 @@
   height: calc(10px * var(--vcl-scale));
   transform: rotate(45deg);
   background: var(--vcl-color-surface);
-  border: 1px solid var(--vcl-color-border);
+  border: var(--vcl-border-w) solid var(--vcl-color-border);
   pointer-events: none;
 }
 .flip-down .pop-arrow {

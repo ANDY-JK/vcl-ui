@@ -55,7 +55,7 @@ const shortcuts = [
   font-size: var(--vcl-text-caption-size);
   line-height: var(--vcl-text-caption-line);
   color: var(--vcl-color-text-muted);
-  margin-inline-start: var(--vcl-space-2);
+  margin-inline-start: var(--vcl-space-8px);
 }
 .rows {
   list-style: none;
@@ -70,8 +70,8 @@ const shortcuts = [
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--vcl-space-3);
-  padding: calc(6px * var(--vcl-scale)) var(--vcl-space-3);
+  gap: var(--vcl-space-12px);
+  padding: calc(6px * var(--vcl-scale)) var(--vcl-space-12px);
   border-bottom: 1px solid var(--vcl-color-border-light);
   cursor: pointer;
   /* 窄屏换行：横向 flex 行不换行时，文字项会被压到 min-content（中文 1 字宽 → 竖排） */

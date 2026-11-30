@@ -219,8 +219,8 @@ import Button from '@/components/basic/Button.vue'
           <tr>
             <td><code>gap</code></td>
             <td>string</td>
-            <td>'var(--vcl-space-2)'</td>
-            <td>子项间距（CSS 间距值，默认令牌 --vcl-space-2）</td>
+            <td>'var(--vcl-space-8px)'</td>
+            <td>子项间距（CSS 间距值，默认令牌 --vcl-space-8px）</td>
           </tr>
           <tr>
             <td><code>wrap</code></td>
@@ -248,7 +248,7 @@ import Button from '@/components/basic/Button.vue'
 
 <style scoped>
 .demo-title {
-  font-size: var(--vcl-fs-20);
+  font-size: var(--vcl-font-20);
   font-weight: 700;
   margin-bottom: calc(4px * var(--vcl-scale));
 }

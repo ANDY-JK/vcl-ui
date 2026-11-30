@@ -2,7 +2,7 @@
 .input-field {
   display: flex;
   flex-direction: column;
-  gap: var(--vcl-space-1);
+  gap: var(--vcl-space-4px);
   overflow: visible;
 }
 
@@ -12,7 +12,7 @@
 .fl-container {
   display: flex;
   flex-direction: column;
-  gap: var(--vcl-space-1);
+  gap: var(--vcl-space-4px);
   min-width: 0;
   max-width: 100%;
 }
@@ -23,7 +23,7 @@
   align-items: center;
   min-width: 0;
   background: var(--vcl-color-surface);
-  border: 1.5px solid var(--vcl-color-border);
+  border: var(--vcl-border-w-control) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-md);
   transition:
     border-color var(--vcl-transition-fast),
@@ -53,14 +53,14 @@
 /* 图标 */
 .fl-icon {
   flex-shrink: 0;
-  margin-inline-start: calc(12px * var(--vcl-scale));
+  margin-inline-start: var(--vcl-space-12px);
   color: var(--vcl-color-text-muted);
 }
 .fl-wrap.has-icon .fl-label:not(.raised) {
   /* 2026-10-22 RTL 修：此前是物理 `left`，RTL 下标签仍贴左、
      直接压在右侧的图标上（实测 input 路由 RTL 下 label 偏移 0.06 未镜像）。
      同文件上一行的图标已经用 margin-inline-start，这里漏改。 */
-  inset-inline-start: calc(var(--vcl-ctrl-padding-x, calc(14px * var(--vcl-scale))) + 32px * var(--vcl-scale));
+  inset-inline-start: calc(var(--vcl-ctrl-padding-x) + 32px * var(--vcl-scale));
 }
 .fl-wrap.focused .fl-icon {
   color: var(--vcl-color-primary-on-surface);
@@ -69,7 +69,7 @@
 /* 后缀文字（单位等固定提示） */
 .fl-suffix {
   flex-shrink: 0;
-  padding-inline-end: calc(12px * var(--vcl-scale));
+  padding-inline-end: var(--vcl-space-12px);
   font-size: var(--vcl-text-control-size);
   line-height: var(--vcl-text-control-line);
   color: var(--vcl-color-text-muted);
@@ -81,7 +81,7 @@
   color: var(--vcl-color-danger-on-surface);
 }
 .fl-wrap.is-textarea .fl-label {
-  top: calc(14px * var(--vcl-scale));
+  top: var(--vcl-space-14px);
   transform: none;
 }
 .fl-wrap.is-textarea .fl-label.raised {
@@ -96,7 +96,7 @@
   letter-spacing: var(--vcl-text-subtitle-tracking);
   font-weight: 600;
   color: var(--vcl-color-danger-on-surface);
-  padding-inline-start: var(--vcl-space-1);
+  padding-inline-start: var(--vcl-space-4px);
 }
 .fl-hint {
   font-size: var(--vcl-text-subtitle-size);
@@ -104,7 +104,7 @@
   letter-spacing: var(--vcl-text-subtitle-tracking);
   font-weight: 500;
   color: var(--vcl-color-text-muted);
-  padding-inline-start: var(--vcl-space-1);
+  padding-inline-start: var(--vcl-space-4px);
 }
 
 /* ── 错误态边框覆盖 ── */
@@ -123,26 +123,26 @@
 }
 .input-error-msg {
   color: var(--vcl-color-danger-on-surface);
-  font-size: calc(15px * var(--vcl-scale));
-  margin-top: var(--vcl-space-1);
-  line-height: 1.4;
+  font-size: var(--vcl-font-15);
+  margin-top: var(--vcl-space-4px);
+  line-height: var(--vcl-leading-snug);
 }
 
 /* ===== floating 模式 — 输入控件样式 ===== */
 .f-input {
   flex: 1;
   min-width: 0;
-  height: var(--vcl-ctrl-height, calc(42px * var(--vcl-scale)));
-  padding: 0 var(--vcl-ctrl-padding-x, calc(14px * var(--vcl-scale)));
-  padding-inline-start: calc(8px * var(--vcl-scale));
+  height: var(--vcl-ctrl-height);
+  padding: 0 var(--vcl-ctrl-padding-x);
+  padding-inline-start: var(--vcl-space-8px);
   border: none;
   background: transparent;
-  font-size: var(--vcl-ctrl-font-size, calc(14px * var(--vcl-scale)));
+  font-size: var(--vcl-ctrl-font-size);
   color: var(--vcl-color-text);
   outline: none;
 }
 .fl-wrap:not(.has-icon) .f-input {
-  padding-inline-start: var(--vcl-ctrl-padding-x, calc(14px * var(--vcl-scale)));
+  padding-inline-start: var(--vcl-ctrl-padding-x);
 }
 
 /* 触屏：输入框整体提到触控热区下限（44px）—— 纯输入型控件，放大视觉是合理的 */
@@ -161,24 +161,24 @@
   min-width: 0;
   width: 100%;
   min-height: calc(60px * var(--vcl-scale));
-  padding: calc(14px * var(--vcl-scale)) calc(12px * var(--vcl-scale));
+  padding: var(--vcl-space-14px) var(--vcl-space-12px);
   border: none;
   background: transparent;
   outline: none;
   resize: vertical;
-  font-size: var(--vcl-ctrl-font-size, calc(14px * var(--vcl-scale)));
+  font-size: var(--vcl-ctrl-font-size);
   font-family: inherit;
   color: var(--vcl-color-text);
-  line-height: 1.5;
+  line-height: var(--vcl-leading-normal);
 }
 
 /* color 取色：色块 + 色值文本 */
 .f-color {
   flex-shrink: 0;
-  width: var(--vcl-ctrl-height, calc(42px * var(--vcl-scale)));
-  height: var(--vcl-ctrl-height, calc(42px * var(--vcl-scale)));
-  padding: calc(4px * var(--vcl-scale));
-  margin-inline-start: calc(8px * var(--vcl-scale));
+  width: var(--vcl-ctrl-height);
+  height: var(--vcl-ctrl-height);
+  padding: var(--vcl-space-4px);
+  margin-inline-start: var(--vcl-space-8px);
   border: none;
   border-radius: var(--vcl-radius-md);
   background: transparent;
@@ -188,7 +188,7 @@
   padding: 0;
 }
 .f-color::-webkit-color-swatch {
-  border: 1px solid var(--vcl-color-border-light);
+  border: var(--vcl-border-w) solid var(--vcl-color-border-light);
   border-radius: var(--vcl-radius-sm);
 }
 .f-color:disabled {
@@ -198,7 +198,7 @@
 .f-color-hex {
   flex: 1;
   min-width: 0;
-  padding: 0 calc(8px * var(--vcl-scale));
+  padding: 0 var(--vcl-space-8px);
   font-size: var(--vcl-text-control-size);
   line-height: var(--vcl-text-control-line);
   color: var(--vcl-color-text-muted);
@@ -211,9 +211,9 @@
    原来写死 right，RTL 下眼睛图标与输入文字挤在同一侧。 */
 .f-toggle-pwd {
   position: absolute;
-  inset-inline-end: calc(8px * var(--vcl-scale));
+  inset-inline-end: var(--vcl-space-8px);
   display: flex;
-  padding: var(--vcl-space-1);
+  padding: var(--vcl-space-4px);
   border: none;
   background: transparent;
   color: var(--vcl-color-text-muted);
@@ -222,9 +222,9 @@
 /* 清除按钮（同上，跟密码按钮同一侧） */
 .f-clear {
   position: absolute;
-  inset-inline-end: calc(8px * var(--vcl-scale));
+  inset-inline-end: var(--vcl-space-8px);
   display: flex;
-  padding: var(--vcl-space-1);
+  padding: var(--vcl-space-4px);
   border: none;
   background: transparent;
   color: var(--vcl-color-text-muted);
@@ -290,17 +290,17 @@
 .f-input:autofill ~ .fl-label {
   top: 0;
   transform: translateY(-50%);
-  font-size: calc(15px * var(--vcl-scale));
+  font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
   color: var(--vcl-color-primary-on-surface);
   background: var(--vcl-color-surface);
-  padding: 0 var(--vcl-space-1);
+  padding: 0 var(--vcl-space-4px);
   /* 2026-10-22 RTL 修：同 floating-label.css 基类，物理 left → 逻辑属性 */
-  inset-inline-start: calc(calc(40px * var(--vcl-scale)) - 4px * var(--vcl-scale));
+  inset-inline-start: calc(var(--vcl-space-40px) - 4px * var(--vcl-scale));
 }
 .fl-wrap:not(.has-icon) .f-input:-webkit-autofill ~ .fl-label,
 .fl-wrap:not(.has-icon) .f-input:autofill ~ .fl-label {
-  inset-inline-start: calc(var(--vcl-ctrl-padding-x, calc(14px * var(--vcl-scale))) - 4px * var(--vcl-scale));
+  inset-inline-start: calc(var(--vcl-ctrl-padding-x) - 4px * var(--vcl-scale));
 }
 .input-field.error .f-input:-webkit-autofill ~ .fl-label,
 .input-field.error .f-input:autofill ~ .fl-label {
@@ -317,8 +317,8 @@
   display: inline-flex;
   align-items: stretch;
   width: calc(160px * var(--vcl-scale));
-  border: 1.5px solid var(--vcl-color-border);
-  border-radius: var(--vcl-ctrl-radius, var(--vcl-radius-md));
+  border: var(--vcl-border-w-control) solid var(--vcl-color-border);
+  border-radius: var(--vcl-ctrl-radius);
   background: var(--vcl-color-surface);
   /* overflow 必须 visible：骑缝标签要探出上边框；按钮的圆角由 .step-controls 自己裁 */
   overflow: visible;
@@ -351,11 +351,11 @@
 .step-label {
   position: absolute;
   top: 0;
-  inset-inline-start: calc(var(--vcl-ctrl-padding-x, calc(14px * var(--vcl-scale))) - 4px * var(--vcl-scale));
+  inset-inline-start: calc(var(--vcl-ctrl-padding-x) - 4px * var(--vcl-scale));
   transform: translateY(-50%);
   z-index: 2;
   margin-inline-end: 0;
-  padding: 0 var(--vcl-space-1);
+  padding: 0 var(--vcl-space-4px);
   font-size: max(12px, calc(11px * var(--vcl-scale)));
   line-height: var(--vcl-text-caption-line);
   color: var(--vcl-color-primary-on-surface);
@@ -374,29 +374,29 @@
 /* 尺寸 */
 .size-sm .step-input {
   height: calc(30px * var(--vcl-scale));
-  font-size: calc(15px * var(--vcl-scale));
-  padding: 0 var(--vcl-space-2);
+  font-size: var(--vcl-font-15);
+  padding: 0 var(--vcl-space-8px);
 }
 .size-md .step-input {
-  height: var(--vcl-ctrl-height, calc(42px * var(--vcl-scale)));
-  font-size: var(--vcl-ctrl-font-size, calc(14px * var(--vcl-scale)));
-  padding: 0 var(--vcl-ctrl-padding-x, calc(14px * var(--vcl-scale)));
+  height: var(--vcl-ctrl-height);
+  font-size: var(--vcl-ctrl-font-size);
+  padding: 0 var(--vcl-ctrl-padding-x);
 }
 .size-lg .step-input {
   height: calc(46px * var(--vcl-scale));
-  font-size: calc(15px * var(--vcl-scale));
-  padding: 0 var(--vcl-space-4);
+  font-size: var(--vcl-font-15);
+  padding: 0 var(--vcl-space-16px);
 }
 
 /* 步进按钮（上下排） */
 .step-controls {
   display: flex;
   flex-direction: column;
-  border-inline-start: 1px solid var(--vcl-color-border-light);
+  border-inline-start: var(--vcl-border-w) solid var(--vcl-color-border-light);
   flex-shrink: 0;
   /* stepper-wrap 已改 overflow:visible（放骑缝标签），按钮的 hover 底色改在这里裁圆角 */
-  border-start-end-radius: var(--vcl-ctrl-radius, var(--vcl-radius-md));
-  border-end-end-radius: var(--vcl-ctrl-radius, var(--vcl-radius-md));
+  border-start-end-radius: var(--vcl-ctrl-radius);
+  border-end-end-radius: var(--vcl-ctrl-radius);
   overflow: hidden;
 }
 .step-btn {
@@ -431,7 +431,7 @@
   translate: -50% -50%;
 }
 .step-btn + .step-btn {
-  border-top: 1px solid var(--vcl-color-border-light);
+  border-top: var(--vcl-border-w) solid var(--vcl-color-border-light);
 }
 /* 步进图标双形态：桌面竖排 → 上下箭头；触屏横排 → 左右 chevron。
    增减的语义是「数值方向」，竖排时 up/down 自解释；横排后 up/down 会指错方向，
@@ -455,7 +455,7 @@
   }
   .step-btn + .step-btn {
     border-top: none;
-    border-inline-start: 1px solid var(--vcl-color-border-light);
+    border-inline-start: var(--vcl-border-w) solid var(--vcl-color-border-light);
   }
   .step-input {
     min-height: var(--vcl-touch-target);

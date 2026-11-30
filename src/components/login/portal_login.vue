@@ -171,7 +171,7 @@ defineExpose({
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--vcl-space-5);
+  padding: var(--vcl-space-20px);
 }
 
 .login-container {
@@ -179,7 +179,7 @@ defineExpose({
   max-width: var(--login-max-width, calc(380px * var(--vcl-scale)));
   background: var(--vcl-color-surface);
   border-radius: var(--vcl-radius-xl);
-  padding: var(--vcl-space-12);
+  padding: var(--vcl-space-40px);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
   animation: slideUp 0.4s ease-out;
 }
@@ -197,12 +197,12 @@ defineExpose({
 
 .logo-section {
   text-align: center;
-  margin-bottom: var(--vcl-space-8);
+  margin-bottom: var(--vcl-space-24px);
 }
 .logo-icon {
   width: calc(64px * var(--vcl-scale));
   height: calc(64px * var(--vcl-scale));
-  margin: 0 auto var(--vcl-space-4);
+  margin: 0 auto var(--vcl-space-16px);
   background: linear-gradient(135deg, var(--vcl-color-primary), var(--vcl-color-primary-hover));
   border-radius: var(--vcl-radius-xl);
   display: flex;
@@ -212,7 +212,7 @@ defineExpose({
 }
 .logo-section h1 {
   font-size: calc(36px * var(--vcl-scale));
-  line-height: 1.2;
+  line-height: var(--vcl-leading-tight);
   font-weight: 600;
   color: var(--vcl-color-text);
 }
@@ -220,6 +220,6 @@ defineExpose({
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: var(--vcl-space-5);
+  gap: var(--vcl-space-20px);
 }
 </style>

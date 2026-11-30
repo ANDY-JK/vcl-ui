@@ -3,7 +3,7 @@
   position: relative;
   width: calc(110px * var(--vcl-scale));
   height: calc(110px * var(--vcl-scale));
-  border: 2px dashed var(--vcl-color-border);
+  border: var(--vcl-border-w-strong) dashed var(--vcl-color-border);
   background: var(--vcl-color-surface);
   overflow: hidden;
   box-sizing: border-box;
@@ -74,15 +74,15 @@
   /* touch-exempt: 同上 */
   height: calc(22px * var(--vcl-scale));
   border: none;
-  border-radius: 50%;
+  border-radius: var(--vcl-radius-circle);
   background: rgba(0, 0, 0, 0.35);
-  color: #fff;
+  color: var(--vcl-color-text-inverse);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   opacity: 0;
-  transition: opacity 0.15s;
+  transition: opacity var(--vcl-duration-fast);
 }
 /* a11y-target：热区固定 24px，不得随 --vcl-scale 缩水（伪元素不占布局） */
 .card-arrow::before {
@@ -106,21 +106,21 @@
   }
 }
 .card-arrow-left {
-  left: calc(4px * var(--vcl-scale));
+  left: var(--vcl-space-4px);
 }
 .card-arrow-right {
-  right: calc(4px * var(--vcl-scale));
+  right: var(--vcl-space-4px);
 }
 /* 计数标记 */
 .card-count {
   position: absolute;
-  bottom: calc(4px * var(--vcl-scale));
-  right: calc(6px * var(--vcl-scale));
+  bottom: var(--vcl-space-4px);
+  right: var(--vcl-space-6px);
   z-index: 8;
   font-size: var(--vcl-text-body-size);
   line-height: var(--vcl-text-body-line);
   font-weight: 600;
-  color: #fff;
+  color: var(--vcl-color-text-inverse);
   background: rgba(0, 0, 0, 0.5);
   padding: 1px calc(5px * var(--vcl-scale));
   border-radius: var(--vcl-radius-md);
@@ -131,12 +131,13 @@
   top: calc(5px * var(--vcl-scale));
   right: calc(5px * var(--vcl-scale));
   z-index: 10;
-  padding: var(--vcl-space-1) calc(5px * var(--vcl-scale));
+  padding: var(--vcl-space-4px) calc(5px * var(--vcl-scale));
   border: none;
   border-radius: var(--vcl-radius-sm);
   background: #ef4444;
-  color: #fff;
-  font-size: calc(13px * var(--vcl-scale));
+  color: var(--vcl-color-text-inverse);
+  font-size: var(--vcl-font-13);
+  line-height: var(--vcl-text-body-line);
   cursor: pointer;
   font-weight: 600;
 }
@@ -145,20 +146,20 @@
 .upload-wrap {
   display: flex;
   flex-direction: column;
-  gap: var(--vcl-space-3);
+  gap: var(--vcl-space-12px);
 }
 .upload-area {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
   padding: calc(36px * var(--vcl-scale));
-  border: 2px dashed var(--vcl-color-border);
+  border: var(--vcl-border-w-strong) dashed var(--vcl-color-border);
   border-radius: var(--vcl-radius-lg);
   background: var(--vcl-color-bg);
   cursor: pointer;
-  transition: all var(--vcl-transition-fast);
+  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
 }
 @media (hover: hover) {
   .upload-area:hover:not(.disabled) {
@@ -199,15 +200,15 @@
 .upload-list {
   display: flex;
   flex-direction: column;
-  gap: calc(8px * var(--vcl-scale));
+  gap: var(--vcl-space-8px);
 }
 .upload-item {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-2);
-  padding: calc(10px * var(--vcl-scale)) calc(12px * var(--vcl-scale));
+  gap: var(--vcl-space-8px);
+  padding: var(--vcl-space-10px) var(--vcl-space-12px);
   background: var(--vcl-color-surface);
-  border: 1px solid var(--vcl-color-border);
+  border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-md);
 }
 .upload-file-icon {
@@ -220,7 +221,7 @@
   width: calc(40px * var(--vcl-scale));
   height: calc(40px * var(--vcl-scale));
   padding: 0;
-  border: 1px solid var(--vcl-color-border-light);
+  border: var(--vcl-border-w) solid var(--vcl-color-border-light);
   border-radius: var(--vcl-radius-sm);
   background: var(--vcl-color-bg-alt);
   cursor: zoom-in;
@@ -251,21 +252,21 @@
 }
 .upload-file-meta {
   display: flex;
-  gap: calc(12px * var(--vcl-scale));
+  gap: var(--vcl-space-12px);
   font-size: var(--vcl-text-subtitle-size);
   line-height: var(--vcl-text-subtitle-line);
   color: var(--vcl-color-text-muted);
-  margin-top: var(--vcl-space-1);
+  margin-top: var(--vcl-space-4px);
 }
 .upload-remove {
   position: relative;
   display: flex;
-  padding: var(--vcl-space-1);
+  padding: var(--vcl-space-4px);
   border: none;
   background: transparent;
   color: var(--vcl-color-text-muted);
   cursor: pointer;
-  border-radius: 50%;
+  border-radius: var(--vcl-radius-circle);
 }
 /* a11y-target：热区固定 24px，不得随 --vcl-scale 缩水（伪元素不占布局） */
 .upload-remove::before {

@@ -242,8 +242,8 @@ watch(overrides, persist, { deep: true })
 .theme-editor {
   display: grid;
   grid-template-columns: minmax(calc(420px * var(--vcl-scale)), 1.1fr) minmax(calc(300px * var(--vcl-scale)), 0.9fr);
-  gap: var(--vcl-space-6);
-  padding: var(--vcl-space-6);
+  gap: var(--vcl-space-20px);
+  padding: var(--vcl-space-20px);
 }
 @container demo (max-width: 1023px) {
   .theme-editor {
@@ -255,13 +255,13 @@ watch(overrides, persist, { deep: true })
   background: var(--vcl-color-surface);
   border: 1px solid var(--vcl-color-border-light);
   border-radius: var(--vcl-radius-md);
-  padding: var(--vcl-space-5);
+  padding: var(--vcl-space-20px);
 }
 .te-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--vcl-space-3);
+  gap: var(--vcl-space-12px);
   /* 窄屏换行：横向 flex 行不换行时，文字项会被压到 min-content（中文 1 字宽 → 竖排） */
   flex-wrap: wrap;
 }
@@ -271,12 +271,12 @@ watch(overrides, persist, { deep: true })
   line-height: 1.6;
 }
 .te-group {
-  margin-top: var(--vcl-space-4);
+  margin-top: var(--vcl-space-16px);
 }
 .te-group-head {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
   font-weight: 600;
   font-size: calc(13px * var(--vcl-scale));
   padding-bottom: calc(4px * var(--vcl-scale));
@@ -297,7 +297,7 @@ watch(overrides, persist, { deep: true })
       calc(120px * var(--vcl-scale)),
       calc(220px * var(--vcl-scale))
     );
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
   align-items: center;
   padding: calc(3px * var(--vcl-scale)) 0;
   font-size: calc(12px * var(--vcl-scale));
@@ -322,7 +322,7 @@ watch(overrides, persist, { deep: true })
 }
 .te-inputs {
   display: flex;
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
   align-items: center;
   /* 窄屏换行：横向 flex 行不换行时，文字项会被压到 min-content（中文 1 字宽 → 竖排） */
   flex-wrap: wrap;
@@ -352,7 +352,7 @@ watch(overrides, persist, { deep: true })
 }
 .te-copy-state {
   font-size: calc(11px * var(--vcl-scale));
-  margin-left: var(--vcl-space-2);
+  margin-left: var(--vcl-space-8px);
 }
 .te-copy-state.ok {
   color: var(--vcl-color-success-text, #16a34a);
@@ -365,13 +365,13 @@ watch(overrides, persist, { deep: true })
   color: var(--vcl-color-text-muted);
 }
 .te-export {
-  margin-top: var(--vcl-space-5);
+  margin-top: var(--vcl-space-20px);
   border-top: 1px dashed var(--vcl-color-border);
-  padding-top: var(--vcl-space-4);
+  padding-top: var(--vcl-space-16px);
 }
 .te-export-actions {
   display: flex;
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
   align-items: center;
   flex-wrap: wrap;
 }
@@ -386,8 +386,8 @@ watch(overrides, persist, { deep: true })
 .te-out {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--vcl-space-3);
-  margin-top: var(--vcl-space-3);
+  gap: var(--vcl-space-12px);
+  margin-top: var(--vcl-space-12px);
 }
 .te-out-head {
   display: flex;
@@ -409,7 +409,7 @@ watch(overrides, persist, { deep: true })
   font-size: calc(11px * var(--vcl-scale));
   background: var(--vcl-color-bg);
   color: var(--vcl-color-text);
-  padding: var(--vcl-space-2);
+  padding: var(--vcl-space-8px);
   white-space: pre;
   overflow: auto;
 }
@@ -419,23 +419,23 @@ watch(overrides, persist, { deep: true })
 .te-tip {
   font-size: calc(12px * var(--vcl-scale));
   color: var(--vcl-color-text-secondary);
-  margin-top: var(--vcl-space-3);
+  margin-top: var(--vcl-space-12px);
 }
 .pv-card {
   border: 1px solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-md);
   box-shadow: var(--vcl-shadow-md);
-  padding: var(--vcl-space-4);
+  padding: var(--vcl-space-16px);
   background: var(--vcl-color-surface);
 }
 .pv-row {
   display: flex;
-  gap: var(--vcl-space-3);
+  gap: var(--vcl-space-12px);
   flex-wrap: wrap;
-  margin-top: var(--vcl-space-3);
+  margin-top: var(--vcl-space-12px);
 }
 .pv-note {
-  margin-top: var(--vcl-space-3);
+  margin-top: var(--vcl-space-12px);
   font-size: calc(12px * var(--vcl-scale));
   color: var(--vcl-color-text-muted);
 }

@@ -31,11 +31,11 @@ defineProps<Props>()
 .fb-field-error {
   display: flex;
   align-items: center;
-  gap: calc(4px * var(--vcl-scale));
-  margin: calc(4px * var(--vcl-scale)) 0 0;
+  gap: var(--vcl-space-4px);
+  margin: var(--vcl-space-4px) 0 0;
   padding: 0 2px;
-  font-size: var(--vcl-fs-12);
-  line-height: 1.4;
+  font-size: var(--vcl-font-12);
+  line-height: var(--vcl-leading-snug);
   color: var(--vcl-color-danger-on-surface);
 }
 .fb-error-icon {
@@ -47,13 +47,13 @@ defineProps<Props>()
 /* 入场动画 */
 .fb-error-enter-active {
   transition:
-    opacity 0.2s ease,
-    transform 0.2s ease;
+    opacity var(--vcl-duration-normal) ease,
+    transform var(--vcl-duration-normal) ease;
 }
 .fb-error-leave-active {
   transition:
-    opacity 0.15s ease,
-    transform 0.15s ease;
+    opacity var(--vcl-duration-fast) ease,
+    transform var(--vcl-duration-fast) ease;
 }
 .fb-error-enter-from {
   opacity: 0;

@@ -9,7 +9,7 @@
 .codecap-mask {
   position: fixed;
   inset: 0;
-  z-index: var(--vcl-z-top, 9999);
+  z-index: var(--vcl-z-top);
   background: #000;
   display: flex;
   align-items: center;
@@ -35,10 +35,10 @@
   right: 0;
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
   /* 上 14 / 左右 20（2026-09-30 用户走查：原 10/16 偏紧，左与上加厚） */
-  padding: calc(14px * var(--vcl-scale) + env(safe-area-inset-top)) calc(20px * var(--vcl-scale))
-    calc(10px * var(--vcl-scale));
+  padding: calc(14px * var(--vcl-scale) + env(safe-area-inset-top)) var(--vcl-space-20px)
+    var(--vcl-space-10px);
   z-index: 3;
 }
 .codecap-iconbtn {
@@ -50,9 +50,9 @@
   align-items: center;
   justify-content: center;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--vcl-radius-circle);
   background: rgba(255, 255, 255, 0.14);
-  color: #fff;
+  color: var(--vcl-color-text-inverse);
   cursor: pointer;
   backdrop-filter: blur(4px);
 }
@@ -65,10 +65,10 @@
   flex: 1;
   min-width: 0;
   text-align: center;
-  font-size: calc(16px * var(--vcl-scale));
-  line-height: 1.4;
+  font-size: var(--vcl-font-16);
+  line-height: var(--vcl-leading-snug);
   font-weight: 600;
-  color: #fff;
+  color: var(--vcl-color-text-inverse);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -96,14 +96,14 @@
   max-height: calc(100vh - 96px * var(--vcl-scale));
   overflow-y: auto;
   background: var(--vcl-color-bg);
-  border-radius: calc(16px * var(--vcl-scale));
-  padding: var(--vcl-space-3);
+  border-radius: var(--vcl-radius-xl);
+  padding: var(--vcl-space-12px);
   box-sizing: border-box;
 }
 .codecap-fallback {
   display: flex;
   flex-direction: column;
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
 }
 .codecap-fallback-foot {
   display: flex;
@@ -112,13 +112,14 @@
 .codecap-back {
   display: inline-flex;
   align-items: center;
-  gap: calc(4px * var(--vcl-scale));
-  padding: calc(6px * var(--vcl-scale)) calc(10px * var(--vcl-scale));
+  gap: var(--vcl-space-4px);
+  padding: var(--vcl-space-6px) var(--vcl-space-10px);
   border: none;
   border-radius: var(--vcl-radius-md);
   background: transparent;
   color: var(--vcl-color-text-muted);
-  font-size: var(--vcl-fs-13);
+  font-size: var(--vcl-font-13);
+  line-height: var(--vcl-text-body-line);
   font-family: inherit;
   cursor: pointer;
 }
@@ -142,7 +143,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(14px * var(--vcl-scale));
+  bottom: var(--vcl-space-14px);
   margin: 0;
   text-align: center;
   font-size: var(--vcl-text-label-size);
@@ -158,10 +159,11 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: calc(8px * var(--vcl-scale));
+  gap: var(--vcl-space-8px);
   background: rgba(0, 0, 0, 0.55);
-  color: #fff;
-  font-size: var(--vcl-fs-13);
+  color: var(--vcl-color-text-inverse);
+  font-size: var(--vcl-font-13);
+  line-height: var(--vcl-text-body-line);
 }
 .codecap-idle {
   position: absolute;
@@ -170,33 +172,34 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--vcl-space-3);
-  padding: var(--vcl-space-4);
+  gap: var(--vcl-space-12px);
+  padding: var(--vcl-space-16px);
   background: #0b0d12;
   text-align: center;
 }
 .codecap-tip {
   margin: 0;
-  font-size: var(--vcl-fs-13);
+  font-size: var(--vcl-font-13);
   color: rgba(255, 255, 255, 0.66);
-  line-height: 1.6;
+  line-height: var(--vcl-leading-relaxed);
 }
 .codecap-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
   justify-content: center;
 }
 .codecap-btn {
   display: inline-flex;
   align-items: center;
-  gap: calc(6px * var(--vcl-scale));
-  padding: calc(9px * var(--vcl-scale)) calc(16px * var(--vcl-scale));
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: 999px;
+  gap: var(--vcl-space-6px);
+  padding: calc(9px * var(--vcl-scale)) var(--vcl-space-16px);
+  border: var(--vcl-border-w) solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--vcl-radius-pill);
   background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-  font-size: var(--vcl-fs-13);
+  color: var(--vcl-color-text-inverse);
+  font-size: var(--vcl-font-13);
+  line-height: var(--vcl-text-body-line);
   font-family: inherit;
   cursor: pointer;
 }
@@ -211,7 +214,7 @@
   height: calc(22px * var(--vcl-scale));
   border: calc(3px * var(--vcl-scale)) solid rgba(255, 255, 255, 0.3);
   border-top-color: #fff;
-  border-radius: 50%;
+  border-radius: var(--vcl-radius-circle);
   animation: codecap-spin 0.7s linear infinite;
 }
 @keyframes codecap-spin {
@@ -253,45 +256,45 @@
 .codecap-cnr.tl {
   top: calc(35% + 8px * var(--vcl-scale));
   left: calc(17.5% + 8px * var(--vcl-scale));
-  border-width: 2px 0 0 2px;
+  border-width: var(--vcl-border-w-strong) 0 0 var(--vcl-border-w-strong);
 }
 .codecap-cnr.tr {
   top: calc(35% + 8px * var(--vcl-scale));
   right: calc(17.5% + 8px * var(--vcl-scale));
-  border-width: 2px 2px 0 0;
+  border-width: var(--vcl-border-w-strong) var(--vcl-border-w-strong) 0 0;
 }
 .codecap-cnr.bl {
   bottom: calc(35% + 8px * var(--vcl-scale));
   left: calc(17.5% + 8px * var(--vcl-scale));
-  border-width: 0 0 2px 2px;
+  border-width: 0 0 var(--vcl-border-w-strong) var(--vcl-border-w-strong);
 }
 .codecap-cnr.br {
   bottom: calc(35% + 8px * var(--vcl-scale));
   right: calc(17.5% + 8px * var(--vcl-scale));
-  border-width: 0 2px 2px 0;
+  border-width: 0 var(--vcl-border-w-strong) var(--vcl-border-w-strong) 0;
 }
 .codecap-box {
   position: absolute;
-  border: 2px dashed rgba(255, 255, 255, 0.75);
+  border: var(--vcl-border-w-strong) dashed rgba(255, 255, 255, 0.75);
   background: rgba(0, 0, 0, 0.12);
   padding: 0;
   cursor: pointer;
   z-index: 3;
 }
 .codecap-box.primary {
-  border: 2px solid #22c55e;
+  border: var(--vcl-border-w-strong) solid #22c55e;
 }
 .codecap-box-label {
   position: absolute;
   top: 100%;
   left: 0;
   margin-top: 2px;
-  font-size: var(--vcl-fs-10);
-  line-height: 1.4;
-  color: #fff;
+  font-size: var(--vcl-font-10);
+  line-height: var(--vcl-leading-snug);
+  color: var(--vcl-color-text-inverse);
   background: rgba(0, 0, 0, 0.55);
   padding: 1px calc(5px * var(--vcl-scale));
-  border-radius: calc(4px * var(--vcl-scale));
+  border-radius: var(--vcl-radius-xs);
   white-space: nowrap;
   max-width: 200%;
   overflow: hidden;
@@ -316,7 +319,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  border-radius: var(--vcl-radius-circle);
   background: #22c55e;
   color: var(--vcl-color-success-text);
   box-shadow:
@@ -324,11 +327,11 @@
     0 0 0 2px rgba(255, 255, 255, 0.85);
 }
 .codecap-frozen-chip {
-  margin-top: calc(4px * var(--vcl-scale));
+  margin-top: var(--vcl-space-4px);
   max-width: calc(150px * var(--vcl-scale));
   font-size: var(--vcl-text-caption-size);
   line-height: var(--vcl-text-caption-line);
-  color: #fff;
+  color: var(--vcl-color-text-inverse);
   background: rgba(0, 0, 0, 0.65);
   padding: 2px calc(7px * var(--vcl-scale));
   border-radius: calc(5px * var(--vcl-scale));
@@ -338,27 +341,29 @@
 }
 .codecap-frozen-bar {
   position: absolute;
-  bottom: calc(12px * var(--vcl-scale));
+  bottom: var(--vcl-space-12px);
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: calc(8px * var(--vcl-scale));
-  font-size: var(--vcl-fs-12);
-  color: #fff;
+  gap: var(--vcl-space-8px);
+  font-size: var(--vcl-font-12);
+  line-height: var(--vcl-text-label-line);
+  color: var(--vcl-color-text-inverse);
   background: rgba(0, 0, 0, 0.6);
-  padding: calc(5px * var(--vcl-scale)) calc(12px * var(--vcl-scale));
-  border-radius: 999px;
+  padding: calc(5px * var(--vcl-scale)) var(--vcl-space-12px);
+  border-radius: var(--vcl-radius-pill);
   z-index: 4;
   white-space: nowrap;
 }
 .codecap-frozen-bar button {
   border: none;
   background: rgba(255, 255, 255, 0.18);
-  color: #fff;
-  font-size: var(--vcl-fs-12);
-  padding: calc(3px * var(--vcl-scale)) calc(10px * var(--vcl-scale));
-  border-radius: 999px;
+  color: var(--vcl-color-text-inverse);
+  font-size: var(--vcl-font-12);
+  line-height: var(--vcl-text-label-line);
+  padding: calc(3px * var(--vcl-scale)) var(--vcl-space-10px);
+  border-radius: var(--vcl-radius-pill);
   cursor: pointer;
   font-family: inherit;
 }
@@ -371,7 +376,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 var(--vcl-space-12, calc(48px * var(--vcl-scale)));
+  padding: 0 var(--vcl-space-40px);
   z-index: 3;
 }
 .codecap-tool {
@@ -379,22 +384,23 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(4px * var(--vcl-scale));
-  padding: calc(6px * var(--vcl-scale)) 0;
+  gap: var(--vcl-space-4px);
+  padding: var(--vcl-space-6px) 0;
   border: none;
   background: transparent;
   color: rgba(255, 255, 255, 0.85);
-  font-size: var(--vcl-fs-11);
+  font-size: var(--vcl-font-11);
+  line-height: var(--vcl-text-caption-line);
   font-family: inherit;
   cursor: pointer;
 }
 @media (hover: hover) {
   .codecap-tool:hover {
-    color: #fff;
+    color: var(--vcl-color-text-inverse);
   }
 }
 .codecap-tool.is-on {
-  color: var(--vcl-color-primary-light, #a5b4fc);
+  color: var(--vcl-color-primary-light);
 }
 .codecap-tool-blank {
   width: calc(64px * var(--vcl-scale));
@@ -412,9 +418,9 @@
   overflow-y: auto;
   background: rgba(15, 18, 26, 0.82);
   backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: calc(12px * var(--vcl-scale));
-  padding: calc(10px * var(--vcl-scale)) calc(12px * var(--vcl-scale));
+  border: var(--vcl-border-w) solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--vcl-radius-lg);
+  padding: var(--vcl-space-10px) var(--vcl-space-12px);
   box-sizing: border-box;
   z-index: 2;
 }
@@ -422,16 +428,17 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: var(--vcl-fs-13);
+  font-size: var(--vcl-font-13);
+  line-height: var(--vcl-text-body-line);
   font-weight: 500;
   color: rgba(255, 255, 255, 0.85);
-  margin-bottom: calc(6px * var(--vcl-scale));
+  margin-bottom: var(--vcl-space-6px);
 }
 .codecap-results-head button {
   border: none;
   background: transparent;
-  color: var(--vcl-color-primary-light, #a5b4fc);
-  font-size: var(--vcl-fs-12);
+  color: var(--vcl-color-primary-light);
+  font-size: var(--vcl-font-12);
   line-height: var(--vcl-text-label-line);
   cursor: pointer;
   font-family: inherit;
@@ -445,12 +452,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--vcl-space-2);
-  padding: calc(6px * var(--vcl-scale)) calc(10px * var(--vcl-scale));
+  gap: var(--vcl-space-8px);
+  padding: var(--vcl-space-6px) var(--vcl-space-10px);
   border-radius: calc(6px * var(--vcl-scale));
-  font-size: var(--vcl-fs-13);
+  font-size: var(--vcl-font-13);
+  line-height: var(--vcl-text-body-line);
   font-family: monospace;
-  color: #fff;
+  color: var(--vcl-color-text-inverse);
 }
 .codecap-results li:nth-child(odd) {
   background: rgba(255, 255, 255, 0.06);

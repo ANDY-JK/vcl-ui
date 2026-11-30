@@ -2,7 +2,7 @@
 .dp-header {
   display: flex;
   align-items: center;
-  margin-bottom: var(--vcl-space-2);
+  margin-bottom: var(--vcl-space-8px);
 }
 .dp-nav-btn {
   display: flex;
@@ -30,7 +30,7 @@
 .dp-title {
   flex: 1;
   text-align: center;
-  font-size: calc(14px * var(--vcl-scale));
+  font-size: var(--vcl-font-14);
   line-height: var(--vcl-text-control-line);
   font-weight: 600;
   color: var(--vcl-color-text);
@@ -38,20 +38,20 @@
 .dp-weekdays {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  margin-bottom: var(--vcl-space-1);
+  margin-bottom: var(--vcl-space-4px);
 }
 .dp-weekday {
   text-align: center;
-  font-size: calc(11px * var(--vcl-scale));
+  font-size: var(--vcl-font-11);
   line-height: var(--vcl-text-caption-line);
   color: var(--vcl-color-text-muted);
-  padding: var(--vcl-space-1) 0;
+  padding: var(--vcl-space-4px) 0;
   font-weight: 500;
 }
 .dp-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: var(--vcl-space-1);
+  gap: var(--vcl-space-4px);
 }
 /* 仅为承载 role=row 的语义包装：display:contents 让它不生成盒子，
    格子仍是 .dp-grid 的直接网格项，布局与加行包装前逐像素一致 */
@@ -63,7 +63,7 @@
   align-items: center;
   justify-content: center;
   height: calc(32px * var(--vcl-scale));
-  font-size: calc(12px * var(--vcl-scale));
+  font-size: var(--vcl-font-12);
   border: none;
   background: transparent;
   border-radius: var(--vcl-radius-sm);
@@ -89,11 +89,11 @@
 .dp-cell.today.selected,
 .dp-cell.today.range-start,
 .dp-cell.today.range-end {
-  color: #fff;
+  color: var(--vcl-color-text-inverse);
 }
 .dp-cell.selected {
   background: var(--vcl-color-primary);
-  color: #fff;
+  color: var(--vcl-color-text-inverse);
   font-weight: 600;
 }
 
@@ -107,13 +107,13 @@
 }
 .dp-cell.range-start {
   background: var(--vcl-color-primary);
-  color: #fff;
+  color: var(--vcl-color-text-inverse);
   font-weight: 600;
   border-radius: var(--vcl-radius-sm) 0 0 var(--vcl-radius-sm);
 }
 .dp-cell.range-end {
   background: var(--vcl-color-primary);
-  color: #fff;
+  color: var(--vcl-color-text-inverse);
   font-weight: 600;
   border-radius: 0 var(--vcl-radius-sm) var(--vcl-radius-sm) 0;
 }
@@ -129,22 +129,23 @@
 .dp-footer {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-2);
-  margin-top: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
+  margin-top: var(--vcl-space-8px);
 }
 .dp-footer--center {
   justify-content: center;
 }
 .dp-footer--actions {
-  margin-top: var(--vcl-space-3);
+  margin-top: var(--vcl-space-12px);
 }
 .dp-today-btn {
-  padding: var(--vcl-space-1) var(--vcl-space-3);
+  padding: var(--vcl-space-4px) var(--vcl-space-12px);
   border: none;
   border-radius: var(--vcl-radius-sm);
   background: transparent;
   color: var(--vcl-color-primary-on-surface);
-  font-size: calc(12px * var(--vcl-scale));
+  font-size: var(--vcl-font-12);
+  line-height: var(--vcl-text-label-line);
   cursor: pointer;
   transition: background var(--vcl-transition-fast);
 }

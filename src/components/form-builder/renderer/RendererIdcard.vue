@@ -53,30 +53,32 @@ const idcardTypeIndex = ref(0)
 <style scoped>
 .fb-idcard {
   display: flex;
-  gap: calc(6px * var(--vcl-scale));
+  gap: var(--vcl-space-6px);
   width: var(--fb-control-width, 100%);
 }
 .fb-idcard-type {
   width: calc(110px * var(--vcl-scale));
   flex-shrink: 0;
-  border: 1px solid var(--vcl-color-border, #e2e8f0);
+  border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-color: var(--fb-field-border, var(--vcl-color-border, #e2e8f0));
   border-radius: var(--fb-radius, calc(6px * var(--vcl-scale)));
-  padding: calc(7px * var(--vcl-scale)) calc(10px * var(--vcl-scale));
-  font-size: var(--vcl-fs-13);
-  background: var(--vcl-color-bg, #fff);
-  color: var(--vcl-color-text, #1e293b);
+  padding: calc(7px * var(--vcl-scale)) var(--vcl-space-10px);
+  font-size: var(--vcl-font-13);
+  line-height: var(--vcl-text-body-line);
+  background: var(--vcl-color-bg);
+  color: var(--vcl-color-text);
   outline: none;
 }
 .fb-idcard-input {
   flex: 1;
-  border: 1px solid var(--vcl-color-border, #e2e8f0);
+  border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-color: var(--fb-field-border, var(--vcl-color-border, #e2e8f0));
   border-radius: var(--fb-radius, calc(6px * var(--vcl-scale)));
-  padding: calc(7px * var(--vcl-scale)) calc(10px * var(--vcl-scale));
-  font-size: var(--vcl-fs-13);
-  background: var(--vcl-color-bg, #fff);
-  color: var(--vcl-color-text, #1e293b);
+  padding: calc(7px * var(--vcl-scale)) var(--vcl-space-10px);
+  font-size: var(--vcl-font-13);
+  line-height: var(--vcl-text-body-line);
+  background: var(--vcl-color-bg);
+  color: var(--vcl-color-text);
   outline: none;
 }
 .fb-idcard-input:focus {

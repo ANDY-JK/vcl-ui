@@ -122,7 +122,7 @@ function onSelect(item: { key: string | number; label: string }) {
           max-width: calc(260px * var(--vcl-scale));
           background: var(--vcl-color-sidebar);
           border-radius: var(--vcl-radius-lg);
-          padding: var(--vcl-space-3) var(--vcl-space-1);
+          padding: var(--vcl-space-12px) var(--vcl-space-4px);
         "
       >
         <Menu v-model:selected-key="selectedKey" :items="menuItems" mode="vertical" theme="dark" @select="onSelect" />
@@ -150,7 +150,7 @@ function onSelect(item: { key: string | number; label: string }) {
           max-width: calc(60px * var(--vcl-scale));
           background: var(--vcl-color-sidebar);
           border-radius: var(--vcl-radius-lg);
-          padding: var(--vcl-space-3) var(--vcl-space-1);
+          padding: var(--vcl-space-12px) var(--vcl-space-4px);
         "
       >
         <Menu
@@ -182,7 +182,7 @@ function onSelect(item: { key: string | number; label: string }) {
           background: var(--vcl-color-surface);
           border: 1px solid var(--vcl-color-border);
           border-radius: var(--vcl-radius-lg);
-          padding: var(--vcl-space-2) var(--vcl-space-4);
+          padding: var(--vcl-space-8px) var(--vcl-space-16px);
         "
       >
         <Menu v-model:selected-key="hSelectedKey" :items="hMenuItems" mode="horizontal" @select="onSelect" />
@@ -529,7 +529,7 @@ function onSelect(item: { key: string | number; label: string }) {
 
 <style scoped>
 .demo-title {
-  font-size: var(--vcl-fs-20);
+  font-size: var(--vcl-font-20);
   font-weight: 700;
   margin-bottom: calc(4px * var(--vcl-scale));
 }

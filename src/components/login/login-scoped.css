@@ -3,7 +3,7 @@
   align-items: center;
   justify-content: center;
   background: linear-gradient(135deg, var(--vcl-color-primary) 0%, #3b56e0 50%, #e54545 100%);
-  padding: calc(20px * var(--vcl-scale));
+  padding: var(--vcl-space-20px);
   position: relative;
   overflow-x: hidden;
 }
@@ -17,7 +17,7 @@
 }
 .shape {
   position: absolute;
-  border-radius: 50%;
+  border-radius: var(--vcl-radius-circle);
   background: rgba(255, 255, 255, 0.08);
 }
 .shape:nth-child(1) {
@@ -76,11 +76,11 @@
   flex: 1;
   background: linear-gradient(135deg, var(--vcl-color-primary) 0%, #3b56e0 100%);
   border-radius: var(--vcl-radius-xl) 0 0 var(--vcl-radius-xl);
-  padding: var(--vcl-space-12) calc(44px * var(--vcl-scale));
+  padding: var(--vcl-space-40px) calc(44px * var(--vcl-scale));
   display: flex;
   flex-direction: column;
   justify-content: center;
-  color: white;
+  color: var(--vcl-color-text-inverse);
   position: relative;
   overflow: hidden;
 }
@@ -97,7 +97,7 @@
 .brand-logo {
   position: relative;
   z-index: 1;
-  margin-bottom: var(--vcl-space-12);
+  margin-bottom: var(--vcl-space-40px);
 }
 .logo-icon {
   width: calc(64px * var(--vcl-scale));
@@ -107,21 +107,21 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: var(--vcl-space-5);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  margin-bottom: var(--vcl-space-20px);
+  border: var(--vcl-border-w) solid rgba(255, 255, 255, 0.2);
 }
 .brand-logo h2 {
   font-size: calc(36px * var(--vcl-scale));
   /* 品牌大字是单点用法，不占标尺档位；用无单位行高，随字号等比缩放 */
-  line-height: 1.2;
+  line-height: var(--vcl-leading-tight);
   font-weight: 600;
-  margin-bottom: var(--vcl-space-3);
+  margin-bottom: var(--vcl-space-12px);
   letter-spacing: calc(-0.5px * var(--vcl-scale));
 }
 .brand-logo p {
-  font-size: calc(18px * var(--vcl-scale));
+  font-size: var(--vcl-font-18);
   opacity: 0.9;
-  line-height: 1.6;
+  line-height: var(--vcl-leading-relaxed);
 }
 
 .features-list {
@@ -132,27 +132,28 @@
 .features-list li {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-3);
-  margin-bottom: var(--vcl-space-5);
-  font-size: calc(15px * var(--vcl-scale));
+  gap: var(--vcl-space-12px);
+  margin-bottom: var(--vcl-space-20px);
+  font-size: var(--vcl-font-15);
+  line-height: var(--vcl-text-subtitle-line);
 }
 .features-list li::before {
   content: '\2713';
   width: calc(24px * var(--vcl-scale));
   height: calc(24px * var(--vcl-scale));
   background: rgba(255, 255, 255, 0.2);
-  border-radius: 50%;
+  border-radius: var(--vcl-radius-circle);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: calc(14px * var(--vcl-scale));
+  font-size: var(--vcl-font-14);
   flex-shrink: 0;
 }
 
 /* ---- 右侧 ---- */
 .login-right {
   flex: 1;
-  padding: var(--vcl-space-12);
+  padding: var(--vcl-space-40px);
   display: flex;
   flex-direction: column;
   background: transparent; /* 玻璃改版：右半透明出大卡的毛玻璃 */
@@ -160,14 +161,14 @@
 }
 .login-header {
   flex-shrink: 0;
-  padding-bottom: var(--vcl-space-8);
+  padding-bottom: var(--vcl-space-24px);
 }
 .login-header h1 {
-  font-size: var(--vcl-fs-22);
+  font-size: var(--vcl-font-22);
   line-height: 1.3;
   font-weight: 600;
   color: var(--vcl-color-text);
-  margin-bottom: var(--vcl-space-2);
+  margin-bottom: var(--vcl-space-8px);
 }
 .login-header p {
   font-size: var(--vcl-text-control-size);
@@ -178,7 +179,7 @@
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: var(--vcl-space-5);
+  gap: var(--vcl-space-20px);
 }
 
 .form-options {
@@ -190,7 +191,7 @@
 .remember-me {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
   cursor: pointer;
   color: var(--vcl-color-text-secondary);
   user-select: none;
@@ -212,14 +213,14 @@
 .checkbox-icon {
   width: calc(16px * var(--vcl-scale));
   height: calc(16px * var(--vcl-scale));
-  border: 1.5px solid var(--vcl-color-border);
+  border: var(--vcl-border-w-control) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: var(--vcl-color-text-inverse);
   background: var(--vcl-color-surface);
-  transition: all var(--vcl-transition-fast);
+  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, width var(--vcl-duration-fast) ease, height var(--vcl-duration-fast) ease;
 }
 .checkbox-icon.checked {
   background: var(--vcl-color-primary);
@@ -247,20 +248,20 @@
 
 .social-login {
   display: flex;
-  gap: var(--vcl-space-3);
+  gap: var(--vcl-space-12px);
 }
 .social-btn {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--vcl-space-1);
-  padding: var(--vcl-space-3);
-  border: 1.5px solid var(--vcl-color-border);
+  gap: var(--vcl-space-4px);
+  padding: var(--vcl-space-12px);
+  border: var(--vcl-border-w-control) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-md);
   background: var(--vcl-color-surface);
   cursor: pointer;
-  transition: all var(--vcl-transition-fast);
+  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
   user-select: none;
   font-family: inherit;
 }
@@ -285,7 +286,7 @@
   font-size: var(--vcl-text-control-size);
   line-height: var(--vcl-text-control-line);
   color: var(--vcl-color-text-muted);
-  padding-top: var(--vcl-space-8);
+  padding-top: var(--vcl-space-24px);
 }
 .register-link {
   /* 触屏热区：链接按钮只有一行文字（22px 高）；min-height 优先级高于 height，桌面视觉不变 */
@@ -314,7 +315,7 @@
     display: none;
   }
   .login-right {
-    padding: var(--vcl-space-10);
+    padding: var(--vcl-space-32px);
   }
   .login-container {
     max-width: min(var(--login-max-width, 960px * var(--vcl-scale)), 440px * var(--vcl-scale));
@@ -322,13 +323,13 @@
 }
 @container login (max-width: 480px) {
   .login-right {
-    padding: var(--vcl-space-8);
+    padding: var(--vcl-space-24px);
   }
   .login-header h1 {
-    font-size: calc(28px * var(--vcl-scale));
+    font-size: var(--vcl-font-28);
     line-height: 1.3;
   }
   .social-btn {
-    padding: var(--vcl-space-2);
+    padding: var(--vcl-space-8px);
   }
 }

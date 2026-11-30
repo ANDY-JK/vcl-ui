@@ -63,11 +63,11 @@
   width: 2px;
   transform: translateX(-50%);
   background: transparent;
-  transition: background 0.15s;
+  transition: background var(--vcl-duration-fast);
 }
 @media (hover: hover) {
   .ld-splitter:hover::after,
   .ld-splitter.active::after {
-    background: var(--vcl-color-primary, #4f6ef7);
+    background: var(--vcl-color-primary);
   }
 }

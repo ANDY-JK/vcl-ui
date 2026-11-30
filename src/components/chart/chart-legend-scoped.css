@@ -13,27 +13,27 @@
   box-sizing: border-box;
   /* 作为 cqw 的基准：图例宽度 = 图表可用宽度（独立使用时退回视口） */
   container-type: inline-size;
-  padding: var(--vcl-space-2) calc(12px * var(--vcl-scale)) calc(4px * var(--vcl-scale));
-  border-top: 1px solid var(--vcl-color-border-light);
-  margin-top: var(--vcl-space-1);
+  padding: var(--vcl-space-8px) var(--vcl-space-12px) var(--vcl-space-4px);
+  border-top: var(--vcl-border-w) solid var(--vcl-color-border-light);
+  margin-top: var(--vcl-space-4px);
 }
 .cl-list {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--vcl-space-1) calc(16px * var(--vcl-scale));
+  gap: var(--vcl-space-4px) var(--vcl-space-16px);
 }
 .cl-toggle-all {
   position: relative;
-  border: 1px solid var(--vcl-color-border);
+  border: var(--vcl-border-w) solid var(--vcl-color-border);
   background: var(--vcl-color-surface);
   color: var(--vcl-color-text-secondary);
-  font-size: calc(14px * var(--vcl-scale));
-  padding: var(--vcl-space-0) calc(8px * var(--vcl-scale));
+  font-size: var(--vcl-font-14);
+  padding: var(--vcl-space-0) var(--vcl-space-8px);
   border-radius: var(--vcl-radius-sm);
   cursor: pointer;
-  transition: all 0.15s;
-  line-height: 1.5;
+  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, min-height var(--vcl-duration-fast) ease, margin var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
+  line-height: var(--vcl-leading-normal);
   align-self: center;
   /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px，窄屏/触屏 44px。
      热区是实际渲染值，不与 --vcl-scale 相乘。 */
@@ -55,18 +55,18 @@
 .cl-item {
   display: inline-flex;
   align-items: center;
-  gap: var(--vcl-space-1);
-  padding: var(--vcl-space-1) var(--vcl-space-1);
+  gap: var(--vcl-space-4px);
+  padding: var(--vcl-space-4px) var(--vcl-space-4px);
   border: none;
   background: none;
   cursor: pointer;
   border-radius: var(--vcl-radius-sm);
-  font-size: calc(15px * var(--vcl-scale));
+  font-size: var(--vcl-font-15);
   color: var(--vcl-color-text);
   transition:
-    opacity 0.15s,
-    background 0.15s;
-  line-height: 1.6;
+    opacity var(--vcl-duration-fast),
+    background var(--vcl-duration-fast);
+  line-height: var(--vcl-leading-relaxed);
   /* 触控热区：桌面 32px，窄屏/触屏 44px。
      2026-11-30 补 min-width：等比曲线下调到 0.55 时，短图例项宽度会掉到 18px，
      低于 WCAG 2.5.8 的 24px 下限（宽度不再只随文字）。 */

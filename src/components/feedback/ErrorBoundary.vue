@@ -119,45 +119,46 @@ onUnmounted(clearEscalation)
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: calc(64px * var(--vcl-scale));
+  padding: var(--vcl-space-64px);
   text-align: center;
 }
 .eb-icon {
   width: calc(48px * var(--vcl-scale));
   height: calc(48px * var(--vcl-scale));
-  border-radius: 50%;
+  border-radius: var(--vcl-radius-circle);
   /* 实心底压白色图标：用 solid 令牌（暗色下 --vcl-color-warning 被提亮，白字对比度仅 1.67） */
-  background: var(--vcl-color-warning-solid, var(--vcl-color-warning));
-  color: white;
+  background: var(--vcl-color-warning-solid);
+  color: var(--vcl-color-text-inverse);
   font-size: calc(36px * var(--vcl-scale));
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: var(--vcl-space-4);
+  margin-bottom: var(--vcl-space-16px);
 }
 .eb-title {
-  font-size: calc(28px * var(--vcl-scale));
+  font-size: var(--vcl-font-28);
   line-height: 1.3;
   font-weight: 600;
   color: var(--vcl-color-text);
-  margin-bottom: var(--vcl-space-1);
+  margin-bottom: var(--vcl-space-4px);
 }
 .eb-desc {
-  font-size: calc(15px * var(--vcl-scale));
+  font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
   color: var(--vcl-color-text-muted);
-  margin-bottom: var(--vcl-space-4);
+  margin-bottom: var(--vcl-space-16px);
   max-width: calc(400px * var(--vcl-scale));
   word-break: break-all;
 }
 .eb-btn {
-  padding: var(--vcl-space-2) calc(24px * var(--vcl-scale));
-  border: 1px solid var(--vcl-color-primary);
+  padding: var(--vcl-space-8px) var(--vcl-space-24px);
+  border: var(--vcl-border-w) solid var(--vcl-color-primary);
   border-radius: var(--vcl-radius-md);
   background: var(--vcl-color-primary);
-  color: white;
-  font-size: calc(15px * var(--vcl-scale));
+  color: var(--vcl-color-text-inverse);
+  font-size: var(--vcl-font-15);
+  line-height: var(--vcl-text-subtitle-line);
   cursor: pointer;
   font-family: inherit;
 }

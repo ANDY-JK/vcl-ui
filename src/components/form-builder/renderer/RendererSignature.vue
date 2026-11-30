@@ -228,11 +228,11 @@ onUnmounted(() => {
 <style scoped>
 .fb-signature-wrap {
   position: relative;
-  border: 1px dashed var(--vcl-color-border, #e2e8f0);
+  border: var(--vcl-border-w) dashed var(--vcl-color-border);
   border-color: var(--fb-field-border, var(--vcl-color-border, #e2e8f0));
   border-radius: var(--fb-radius, calc(6px * var(--vcl-scale)));
   min-height: calc(80px * var(--vcl-scale));
-  background: var(--vcl-color-bg-alt, #f8fafc);
+  background: var(--vcl-color-bg-alt);
   width: var(--fb-control-width, 100%);
 }
 .fb-signature-canvas {
@@ -247,14 +247,15 @@ onUnmounted(() => {
 }
 .fb-signature-clear {
   position: absolute;
-  top: calc(6px * var(--vcl-scale));
-  right: calc(6px * var(--vcl-scale));
-  padding: 2px calc(10px * var(--vcl-scale));
+  top: var(--vcl-space-6px);
+  right: var(--vcl-space-6px);
+  padding: 2px var(--vcl-space-10px);
   border: none;
-  border-radius: calc(4px * var(--vcl-scale));
-  background: var(--vcl-color-bg, #fff);
-  color: var(--vcl-color-text-muted, #64748b);
-  font-size: var(--vcl-fs-11);
+  border-radius: var(--vcl-radius-xs);
+  background: var(--vcl-color-bg);
+  color: var(--vcl-color-text-muted);
+  font-size: var(--vcl-font-11);
+  line-height: var(--vcl-text-caption-line);
   cursor: pointer;
 }
 @media (hover: hover) {

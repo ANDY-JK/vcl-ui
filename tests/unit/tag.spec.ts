@@ -101,6 +101,6 @@ describe('Tag · 角标样式契约', () => {
   it('回归：红点模式仍是 10px 圆点', () => {
     const body = ruleBody(CSS, '.tag-sup.tag-dot')
     expect(hasDecl(body, 'width', 'calc\\(10px \\* var\\(--vcl-scale\\)\\)')).toBe(true)
-    expect(hasDecl(body, 'border-radius', '50%')).toBe(true)
+    expect(hasDecl(body, 'border-radius', 'var\\(--vcl-radius-circle\\)')).toBe(true)
   })
 })

@@ -15,20 +15,20 @@
     opacity 120ms ease;
   position: relative;
   white-space: nowrap;
-  line-height: 1.5;
+  line-height: var(--vcl-leading-normal);
   /* 间距：左右 margin 留白 + width 收窄，制造层次感 */
   width: calc(100% - var(--nav-ml) - var(--nav-mr));
   margin-inline-start: var(--nav-ml);
   margin-inline-end: var(--nav-mr);
   /* 上下 padding 提供呼吸感 */
-  padding: var(--vcl-space-2) var(--vcl-space-3);
+  padding: var(--vcl-space-8px) var(--vcl-space-12px);
   /* 触控热区（WCAG 2.5.8 / Apple HIG）：导航项是侧栏里最高频的点击目标，
      桌面 32px（现状 L1 39 / L2 34，均 ≥32 不变），窄屏/触屏 44px。 */
   min-height: var(--vcl-touch-target);
   /* 公式驱动：字号/透明度由 JS 计算 */
   font-size: var(--nav-font-size);
   opacity: var(--nav-opacity);
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
 }
 
 /* 图标 */
@@ -60,7 +60,7 @@
    L1 分组标题 — 独立样式
    ================================================================ */
 .nav-l1 {
-  margin-top: var(--vcl-space-2);
+  margin-top: var(--vcl-space-8px);
   margin-bottom: 2px;
   border-radius: var(--vcl-radius-sm);
   font-weight: 700;
@@ -68,7 +68,7 @@
 }
 @media (hover: hover) {
   .nav-l1:hover {
-    color: #fff;
+    color: var(--vcl-color-text-inverse);
     background: transparent;
   }
 }
@@ -84,7 +84,7 @@
    箭头
    ================================================================ */
 .nav-arrow {
-  font-size: calc(13px * var(--vcl-scale));
+  font-size: var(--vcl-font-13);
   line-height: var(--vcl-text-body-line);
   transition: transform var(--vcl-transition-normal);
   opacity: 0.4;
@@ -97,7 +97,7 @@
   /* ================================================================ hover / active 状态 ================================================================ */
   .nav-level:hover {
     background: var(--vcl-color-sidebar-hover);
-    color: #fff;
+    color: var(--vcl-color-text-inverse);
     opacity: 1;
   }
 }
@@ -121,9 +121,9 @@
 .nav-level.active::before {
   content: '';
   position: absolute;
-  left: calc(4px * var(--vcl-scale));
-  top: calc(4px * var(--vcl-scale));
-  bottom: calc(4px * var(--vcl-scale));
+  left: var(--vcl-space-4px);
+  top: var(--vcl-space-4px);
+  bottom: var(--vcl-space-4px);
   width: 2px;
   border-radius: var(--vcl-radius-sm);
   background: var(--vcl-color-primary);
@@ -137,12 +137,12 @@
    ================================================================ */
 .collapsed .nav-level {
   justify-content: center;
-  width: calc(100% - var(--vcl-space-2) * 2);
-  margin: 0 var(--vcl-space-2);
-  padding: var(--vcl-space-2) 0;
+  width: calc(100% - var(--vcl-space-8px) * 2);
+  margin: 0 var(--vcl-space-8px);
+  padding: var(--vcl-space-8px) 0;
 }
 .collapsed .nav-level.active::before {
-  left: calc(4px * var(--vcl-scale));
+  left: var(--vcl-space-4px);
   top: calc(3px * var(--vcl-scale));
   bottom: calc(3px * var(--vcl-scale));
   width: 1.5px;

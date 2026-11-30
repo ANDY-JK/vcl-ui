@@ -6,14 +6,14 @@
 .picker-trigger {
   display: inline-flex;
   align-items: center;
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
   /* 触控热区下限：触发器是「图标 + 文字 + 箭头」，放大视觉是合理的 */
   min-height: var(--vcl-touch-target);
-  padding: 0 calc(12px * var(--vcl-scale));
+  padding: 0 var(--vcl-space-12px);
   background: var(--vcl-color-surface);
-  border: 1.5px solid var(--vcl-color-border);
+  border: var(--vcl-border-w-control) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-md);
-  font-size: calc(15px * var(--vcl-scale));
+  font-size: var(--vcl-font-15);
   cursor: pointer;
   transition: border-color var(--vcl-transition-fast);
   font-family: inherit;
@@ -48,23 +48,23 @@
 .provider-switch {
   display: flex;
   gap: 0;
-  border-bottom: 1px solid var(--vcl-color-border-light);
+  border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
   flex-shrink: 0;
 }
 .provider-tab {
   flex: 1;
-  padding: var(--vcl-space-2) var(--vcl-space-3);
+  padding: var(--vcl-space-8px) var(--vcl-space-12px);
   /* 触控热区下限：面板内的提供者切换页签 */
   min-height: var(--vcl-touch-target);
-  font-size: calc(14px * var(--vcl-scale));
+  font-size: var(--vcl-font-14);
   line-height: var(--vcl-text-control-line);
   border: none;
   background: transparent;
   cursor: pointer;
   color: var(--vcl-color-text-muted);
   font-family: inherit;
-  transition: all var(--vcl-transition-fast);
-  border-bottom: 2px solid transparent;
+  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, min-height var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease, font-weight var(--vcl-duration-fast) ease;
+  border-bottom: var(--vcl-border-w-strong) solid transparent;
 }
 .provider-tab.active {
   color: var(--vcl-color-primary-on-surface);

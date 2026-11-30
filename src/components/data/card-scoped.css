@@ -6,10 +6,10 @@
      根因是 .stat-body 原先的 flex-basis:0（`flex: 1`）让换行算法看不到内容宽度。
      这里给换行权：图标 > 数值 > 趋势，趋势永远最先让位。 */
   flex-wrap: wrap;
-  gap: calc(16px * var(--vcl-scale));
-  padding: calc(20px * var(--vcl-scale));
+  gap: var(--vcl-space-16px);
+  padding: var(--vcl-space-20px);
   background: var(--vcl-color-surface);
-  border: 1px solid var(--vcl-color-border);
+  border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-lg);
   cursor: pointer;
   transition:
@@ -46,19 +46,20 @@
 .stat-value {
   font-size: calc(36px * var(--vcl-scale));
   font-weight: 700;
-  line-height: 1.2;
+  line-height: var(--vcl-leading-tight);
 }
 .stat-label {
-  font-size: calc(15px * var(--vcl-scale));
+  font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
   color: var(--vcl-color-text-muted);
-  margin-top: var(--vcl-space-1);
+  margin-top: var(--vcl-space-4px);
 }
 .stat-trend {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-1);
-  font-size: calc(15px * var(--vcl-scale));
+  gap: var(--vcl-space-4px);
+  font-size: var(--vcl-font-15);
+  line-height: var(--vcl-text-subtitle-line);
   font-weight: 500;
   /* 趋势是整体读数（箭头 + 百分比）：不参与压缩，空间不够时由外层换行让它独占一行 */
   flex-shrink: 0;
@@ -80,7 +81,7 @@
   display: flex;
   flex-direction: column;
   background: var(--vcl-color-surface);
-  border: 1px solid var(--vcl-color-border);
+  border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-lg);
   overflow: hidden;
   transition: box-shadow var(--vcl-transition-fast);
@@ -105,11 +106,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: calc(14px * var(--vcl-scale)) calc(16px * var(--vcl-scale));
-  border-bottom: 1px solid var(--vcl-color-border-light);
+  padding: var(--vcl-space-14px) var(--vcl-space-16px);
+  border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
 }
 .grid-title {
-  font-size: calc(15px * var(--vcl-scale));
+  font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
   font-weight: 600;
   /* 长标题按用户决定换行，不截断、不加省略号：
@@ -127,7 +128,7 @@
 .grid-card--accent-info .grid-title {
   display: flex;
   align-items: center;
-  gap: calc(8px * var(--vcl-scale));
+  gap: var(--vcl-space-8px);
 }
 .grid-card--accent-primary .grid-title::before,
 .grid-card--accent-success .grid-title::before,
@@ -157,14 +158,14 @@
 }
 .grid-body {
   flex: 1;
-  padding: calc(8px * var(--vcl-scale));
+  padding: var(--vcl-space-8px);
 }
 .grid-footer {
   display: flex;
   justify-content: flex-end;
-  gap: var(--vcl-space-2);
-  padding: calc(10px * var(--vcl-scale)) calc(16px * var(--vcl-scale));
-  border-top: 1px solid var(--vcl-color-border-light);
+  gap: var(--vcl-space-8px);
+  padding: var(--vcl-space-10px) var(--vcl-space-16px);
+  border-top: var(--vcl-border-w) solid var(--vcl-color-border-light);
   background: var(--vcl-color-bg-alt);
 }
 /* ===== 卡片角标（corner，2026-10-04 用户需求 v2）=====
@@ -207,23 +208,23 @@
 /* pill/dot 锚点内贴 8px（ribbon 锚角顶点） */
 .grid-corner--pill.grid-corner--top-right,
 .grid-corner--dot.grid-corner--top-right {
-  top: calc(8px * var(--vcl-scale));
-  right: calc(8px * var(--vcl-scale));
+  top: var(--vcl-space-8px);
+  right: var(--vcl-space-8px);
 }
 .grid-corner--pill.grid-corner--top-left,
 .grid-corner--dot.grid-corner--top-left {
-  top: calc(8px * var(--vcl-scale));
-  left: calc(8px * var(--vcl-scale));
+  top: var(--vcl-space-8px);
+  left: var(--vcl-space-8px);
 }
 .grid-corner--pill.grid-corner--bottom-right,
 .grid-corner--dot.grid-corner--bottom-right {
-  bottom: calc(8px * var(--vcl-scale));
-  right: calc(8px * var(--vcl-scale));
+  bottom: var(--vcl-space-8px);
+  right: var(--vcl-space-8px);
 }
 .grid-corner--pill.grid-corner--bottom-left,
 .grid-corner--dot.grid-corner--bottom-left {
-  bottom: calc(8px * var(--vcl-scale));
-  left: calc(8px * var(--vcl-scale));
+  bottom: var(--vcl-space-8px);
+  left: var(--vcl-space-8px);
 }
 
 /* --- 内层 mark：以锚点为中心自定位，对称性与文本宽度解耦 --- */
@@ -237,14 +238,14 @@
   left: 0;
   top: 0;
   transform: translate(-50%, -50%) rotate(45deg);
-  padding: calc(4px * var(--vcl-scale)) calc(30px * var(--vcl-scale));
-  font-size: calc(11px * var(--vcl-scale));
+  padding: var(--vcl-space-4px) calc(30px * var(--vcl-scale));
+  font-size: var(--vcl-font-11);
   font-weight: 700;
   /* 1.8：雅黑 CJK 字面偏上（墨迹重心高于行盒中心），加大行高把墨迹沿丝带轴下推至视觉居中
      （2026-10-04 用户目检立案，3x 特写上下留白差 2px；视觉闭环定案非公式定案） */
   line-height: 1.8;
   letter-spacing: 0.05em;
-  color: white;
+  color: var(--vcl-color-text-inverse);
   background: var(--vcl-color-primary-solid);
   box-shadow: 0 calc(2px * var(--vcl-scale)) calc(6px * var(--vcl-scale)) rgb(0 0 0 / 0.18);
 }
@@ -277,10 +278,10 @@
 .grid-corner--pill .grid-corner-mark {
   top: 0;
   padding: calc(2px * var(--vcl-scale)) calc(9px * var(--vcl-scale));
-  font-size: calc(11px * var(--vcl-scale));
+  font-size: var(--vcl-font-11);
   font-weight: 600;
-  line-height: 1.5;
-  border-radius: 999px;
+  line-height: var(--vcl-leading-normal);
+  border-radius: var(--vcl-radius-pill);
   background: var(--vcl-color-primary-bg);
   color: var(--vcl-color-primary-on-surface);
 }
@@ -327,7 +328,7 @@
   padding: 0;
   font-size: 0;
   overflow: hidden;
-  border-radius: 50%;
+  border-radius: var(--vcl-radius-circle);
   background: var(--vcl-color-primary-solid);
 }
 .grid-corner--dot.grid-corner--success .grid-corner-mark {
@@ -346,8 +347,8 @@
   content: '';
   position: absolute;
   inset: calc(-3px * var(--vcl-scale));
-  border-radius: 50%;
-  border: calc(2px * var(--vcl-scale)) solid var(--vcl-color-primary-solid);
+  border-radius: var(--vcl-radius-circle);
+  border: calc(var(--vcl-border-w-strong) * var(--vcl-scale)) solid var(--vcl-color-primary-solid);
   animation: grid-corner-pulse 2s ease-out infinite;
 }
 .grid-corner--dot.grid-corner--success .grid-corner-mark::after {

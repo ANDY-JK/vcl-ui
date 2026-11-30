@@ -59,7 +59,7 @@
   background: var(--vcl-color-danger);
   color: var(--vcl-color-text-inverse);
   /* 上限用恒定档令牌（≥1440 逐像素不变），窄屏取胶囊高度：字号永不超出 14px*scale 的角标 */
-  font-size: min(var(--vcl-fs-10), calc(14px * var(--vcl-scale)));
+  font-size: min(var(--vcl-font-10), var(--vcl-font-14));
   line-height: calc(14px * var(--vcl-scale));
   font-weight: 600;
   text-align: center;
@@ -85,7 +85,7 @@
   width: calc(340px * var(--vcl-scale));
   max-width: 100%;
   background: var(--vcl-color-surface);
-  border: 1px solid var(--vcl-color-border-light);
+  border: var(--vcl-border-w) solid var(--vcl-color-border-light);
   border-radius: var(--vcl-radius-lg);
   box-shadow: var(--vcl-shadow-lg);
   overflow: hidden;
@@ -96,9 +96,9 @@
 .nc-header {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-2);
-  padding: var(--vcl-space-2) var(--vcl-space-3);
-  border-bottom: 1px solid var(--vcl-color-border-light);
+  gap: var(--vcl-space-8px);
+  padding: var(--vcl-space-8px) var(--vcl-space-12px);
+  border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
   flex-shrink: 0;
 }
 
@@ -122,7 +122,7 @@
 
 /* 文字按钮：头部/页脚的轻量操作，不用 Button 组件（避免在 8px 行高里塞 42px 控件） */
 .nc-text-btn {
-  padding: 0 calc(4px * var(--vcl-scale));
+  padding: 0 var(--vcl-space-4px);
   border: none;
   background: transparent;
   color: var(--vcl-color-primary-on-surface);
@@ -189,7 +189,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   margin: 0;
-  padding: var(--vcl-space-1) 0;
+  padding: var(--vcl-space-4px) 0;
   list-style: none;
   scrollbar-width: thin;
   scrollbar-color: var(--vcl-color-border) transparent;
@@ -199,9 +199,9 @@
 .nc-item {
   display: flex;
   align-items: flex-start;
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
   width: 100%;
-  padding: calc(7px * var(--vcl-scale)) var(--vcl-space-3);
+  padding: calc(7px * var(--vcl-scale)) var(--vcl-space-12px);
   border: none;
   background: transparent;
   text-align: start;
@@ -296,13 +296,13 @@
   flex-shrink: 0;
   width: calc(6px * var(--vcl-scale));
   height: calc(6px * var(--vcl-scale));
-  border-radius: 50%;
+  border-radius: var(--vcl-radius-circle);
   background: var(--vcl-color-primary);
   margin-top: calc(7px * var(--vcl-scale));
 }
 
 .nc-empty {
-  padding: calc(28px * var(--vcl-scale)) var(--vcl-space-3);
+  padding: var(--vcl-space-28px) var(--vcl-space-12px);
   text-align: center;
   font-size: var(--vcl-text-label-size);
   line-height: var(--vcl-text-label-line);
@@ -313,8 +313,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--vcl-space-2);
-  padding: var(--vcl-space-2) var(--vcl-space-3);
-  border-top: 1px solid var(--vcl-color-border-light);
+  gap: var(--vcl-space-8px);
+  padding: var(--vcl-space-8px) var(--vcl-space-12px);
+  border-top: var(--vcl-border-w) solid var(--vcl-color-border-light);
   flex-shrink: 0;
 }

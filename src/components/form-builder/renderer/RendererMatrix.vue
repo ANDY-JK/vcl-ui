@@ -81,7 +81,7 @@ function selectCell(row: string, col: string): void {
 
 <style scoped>
 .fb-matrix {
-  border: 1px solid var(--vcl-color-border, #e2e8f0);
+  border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-color: var(--fb-field-border, var(--vcl-color-border, #e2e8f0));
   border-radius: var(--fb-radius, calc(6px * var(--vcl-scale)));
   overflow: hidden;
@@ -92,26 +92,27 @@ function selectCell(row: string, col: string): void {
   display: flex;
 }
 .fb-matrix-head {
-  background: var(--vcl-color-bg-alt, #f8fafc);
-  border-bottom: 1px solid var(--vcl-color-border-light, #f1f5f9);
+  background: var(--vcl-color-bg-alt);
+  border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
 }
 .fb-matrix-row:not(:last-child) {
-  border-bottom: 1px solid var(--vcl-color-border-light, #f1f5f9);
+  border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
 }
 .fb-matrix-cell {
   flex: 1;
-  padding: calc(6px * var(--vcl-scale)) calc(8px * var(--vcl-scale));
+  padding: var(--vcl-space-6px) var(--vcl-space-8px);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--vcl-fs-11);
+  font-size: var(--vcl-font-11);
+  line-height: var(--vcl-text-caption-line);
   font-weight: 600;
-  color: var(--vcl-color-text-muted, #64748b);
+  color: var(--vcl-color-text-muted);
 }
 .fb-matrix-first {
   flex: 1.5;
   justify-content: flex-start;
-  color: var(--vcl-color-text, #1e293b);
+  color: var(--vcl-color-text);
 }
 .fb-matrix-cell input[type='radio'] {
   width: calc(16px * var(--vcl-scale));
@@ -129,11 +130,12 @@ function selectCell(row: string, col: string): void {
 }
 
 .fb-matrix-empty {
-  padding: calc(20px * var(--vcl-scale));
+  padding: var(--vcl-space-20px);
   text-align: center;
-  font-size: var(--vcl-fs-12);
-  color: var(--vcl-color-text-muted, #94a3b8);
-  border: 1px dashed var(--vcl-color-border, #e2e8f0);
+  font-size: var(--vcl-font-12);
+  line-height: var(--vcl-text-label-line);
+  color: var(--vcl-color-text-muted);
+  border: var(--vcl-border-w) dashed var(--vcl-color-border);
   border-radius: var(--fb-radius, calc(6px * var(--vcl-scale)));
   width: var(--fb-control-width, 100%);
 }

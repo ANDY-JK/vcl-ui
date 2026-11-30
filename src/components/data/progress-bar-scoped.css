@@ -2,7 +2,7 @@
 .progress-wrap {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
   width: 100%;
 }
 .progress-track {
@@ -51,7 +51,7 @@
   }
 }
 .progress-text {
-  font-size: calc(15px * var(--vcl-scale));
+  font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
   color: var(--vcl-color-text-secondary);
   font-weight: 500;
@@ -63,7 +63,7 @@
 .progress-slider {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-3);
+  gap: var(--vcl-space-12px);
   width: 100%;
   --thumb-size: calc(14px * var(--vcl-scale));
   --track-height: calc(6px * var(--vcl-scale));
@@ -77,10 +77,10 @@
   /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px，窄屏/触屏 44px */
   min-width: var(--vcl-touch-target);
   min-height: var(--vcl-touch-target);
-  padding: 0 var(--vcl-space-1);
-  border: 1.5px solid var(--vcl-color-border);
+  padding: 0 var(--vcl-space-4px);
+  border: var(--vcl-border-w-control) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-sm);
-  font-size: calc(15px * var(--vcl-scale));
+  font-size: var(--vcl-font-15);
   font-family: inherit;
   text-align: center;
   color: var(--vcl-color-text);
@@ -150,9 +150,9 @@
   width: calc(5px * var(--vcl-scale));
   height: calc(5px * var(--vcl-scale));
   transform: translate(-50%, -50%);
-  border-radius: 50%;
+  border-radius: var(--vcl-radius-circle);
   background: var(--vcl-color-surface);
-  border: 1.5px solid var(--vcl-color-border);
+  border: var(--vcl-border-w-control) solid var(--vcl-color-border);
 }
 .slider-stop.active {
   border-color: var(--vcl-color-primary);
@@ -165,9 +165,9 @@
   width: var(--thumb-size);
   height: var(--thumb-size);
   transform: translate(-50%, -50%);
-  border-radius: 50%;
+  border-radius: var(--vcl-radius-circle);
   background: var(--vcl-color-surface);
-  border: 2px solid var(--vcl-color-primary);
+  border: var(--vcl-border-w-strong) solid var(--vcl-color-primary);
   box-shadow: var(--vcl-shadow-sm);
   cursor: grab;
   z-index: 2;
@@ -195,7 +195,7 @@
   /* a11y-target：热区固定 24px，不随 --vcl-scale 缩水 */
   width: 24px;
   height: 24px;
-  border-radius: 50%;
+  border-radius: var(--vcl-radius-circle);
 }
 
 .progress-slider.disabled {

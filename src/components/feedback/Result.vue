@@ -72,7 +72,7 @@ const colorMap: Record<string, string> = {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: calc(64px * var(--vcl-scale)) var(--vcl-space-5);
+  padding: var(--vcl-space-64px) var(--vcl-space-20px);
 }
 
 .result.fullWidth {
@@ -82,27 +82,27 @@ const colorMap: Record<string, string> = {
 .result-icon {
   width: calc(64px * var(--vcl-scale));
   height: calc(64px * var(--vcl-scale));
-  margin-bottom: calc(20px * var(--vcl-scale));
+  margin-bottom: var(--vcl-space-20px);
 }
 
 .result-title {
   font-size: calc(36px * var(--vcl-scale));
-  line-height: 1.2;
+  line-height: var(--vcl-leading-tight);
   font-weight: 600;
-  margin-bottom: calc(8px * var(--vcl-scale));
+  margin-bottom: var(--vcl-space-8px);
   color: var(--vcl-color-text);
 }
 
 .result-desc {
-  font-size: calc(15px * var(--vcl-scale));
+  font-size: var(--vcl-font-15);
   color: var(--vcl-color-text-secondary);
   max-width: calc(480px * var(--vcl-scale));
-  line-height: 1.6;
+  line-height: var(--vcl-leading-relaxed);
 }
 
 .result-actions {
   display: flex;
-  gap: calc(12px * var(--vcl-scale));
-  margin-top: calc(24px * var(--vcl-scale));
+  gap: var(--vcl-space-12px);
+  margin-top: var(--vcl-space-24px);
 }
 </style>

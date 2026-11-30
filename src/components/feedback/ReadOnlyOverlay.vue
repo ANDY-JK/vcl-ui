@@ -112,7 +112,7 @@ onUnmounted(detach)
 .readonly-overlay {
   position: fixed;
   inset: 0;
-  z-index: var(--vcl-z-readonly, 2500);
+  z-index: var(--vcl-z-readonly);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -126,11 +126,11 @@ onUnmounted(detach)
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(12px * var(--vcl-scale));
-  color: white;
+  gap: var(--vcl-space-12px);
+  color: var(--vcl-color-text-inverse);
   font-size: calc(36px * var(--vcl-scale));
   text-align: center;
-  padding: calc(20px * var(--vcl-scale));
+  padding: var(--vcl-space-20px);
 }
 
 .fade-enter-active,

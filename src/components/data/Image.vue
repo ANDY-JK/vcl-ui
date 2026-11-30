@@ -230,14 +230,14 @@ function onClick() {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--vcl-space-1);
+  gap: var(--vcl-space-4px);
   color: var(--vcl-color-text-muted);
 }
 .v-image-error {
   color: var(--vcl-color-danger-on-surface);
 }
 .v-image-text {
-  font-size: calc(14px * var(--vcl-scale));
+  font-size: var(--vcl-font-14);
   line-height: var(--vcl-text-control-line);
 }
 </style>

@@ -4,10 +4,10 @@
   top: calc(16px * var(--vcl-scale) + env(safe-area-inset-top));
   left: 50%;
   transform: translateX(-50%);
-  z-index: var(--vcl-z-top, 9999);
+  z-index: var(--vcl-z-top);
   display: flex;
   flex-direction: column;
-  gap: calc(8px * var(--vcl-scale));
+  gap: var(--vcl-space-8px);
   pointer-events: none;
   width: calc(100% - calc(32px * var(--vcl-scale)));
   max-width: calc(480px * var(--vcl-scale));
@@ -15,17 +15,17 @@
 /* position 变体 — 覆盖居中默认值 */
 .toast-top-right {
   left: auto;
-  right: calc(16px * var(--vcl-scale));
+  right: var(--vcl-space-16px);
   transform: none;
 }
 .toast-top-left {
-  left: calc(16px * var(--vcl-scale));
+  left: var(--vcl-space-16px);
   transform: none;
 }
 .toast-bottom-right {
   top: auto;
   left: auto;
-  right: calc(16px * var(--vcl-scale));
+  right: var(--vcl-space-16px);
   /* 底部提示避开 Home 指示条（#309） */
   bottom: calc(16px * var(--vcl-scale) + env(safe-area-inset-bottom));
   transform: none;
@@ -34,21 +34,21 @@
   top: auto;
   right: auto;
   bottom: calc(16px * var(--vcl-scale) + env(safe-area-inset-bottom));
-  left: calc(16px * var(--vcl-scale));
+  left: var(--vcl-space-16px);
   transform: none;
 }
 
 .toast-item {
   display: flex;
   align-items: center;
-  gap: calc(8px * var(--vcl-scale));
-  padding: calc(12px * var(--vcl-scale)) calc(14px * var(--vcl-scale));
+  gap: var(--vcl-space-8px);
+  padding: var(--vcl-space-12px) var(--vcl-space-14px);
   border-radius: var(--vcl-radius-md);
-  color: white;
-  font-size: calc(15px * var(--vcl-scale));
+  color: var(--vcl-color-text-inverse);
+  font-size: var(--vcl-font-15);
   box-shadow: var(--vcl-shadow-lg);
   pointer-events: auto;
-  line-height: 1.4;
+  line-height: var(--vcl-leading-snug);
 }
 
 .toast-icon {
@@ -57,18 +57,19 @@
 
 .toast-msg {
   flex: 1;
-  font-size: calc(15px * var(--vcl-scale));
+  font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
 }
 
 .toast-undo {
   flex-shrink: 0;
-  padding: calc(3px * var(--vcl-scale)) calc(10px * var(--vcl-scale));
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  padding: calc(3px * var(--vcl-scale)) var(--vcl-space-10px);
+  border: var(--vcl-border-w) solid rgba(255, 255, 255, 0.5);
   border-radius: var(--vcl-radius-sm);
   background: transparent;
-  color: white;
-  font-size: calc(15px * var(--vcl-scale));
+  color: var(--vcl-color-text-inverse);
+  font-size: var(--vcl-font-15);
+  line-height: var(--vcl-text-subtitle-line);
   cursor: pointer;
   font-weight: 500;
   white-space: nowrap;
@@ -82,11 +83,11 @@
 .toast-close {
   display: flex;
   flex-shrink: 0;
-  padding: var(--vcl-space-1);
+  padding: var(--vcl-space-4px);
   border: none;
   background: rgba(255, 255, 255, 0.15);
-  border-radius: 50%;
-  color: white;
+  border-radius: var(--vcl-radius-circle);
+  color: var(--vcl-color-text-inverse);
   cursor: pointer;
 }
 @media (hover: hover) {
@@ -97,10 +98,10 @@
 
 /* 过渡动画 */
 .toast-enter-active {
-  transition: all var(--vcl-transition-normal);
+  transition: color var(--vcl-duration-normal) ease, background-color var(--vcl-duration-normal) ease, border-color var(--vcl-duration-normal) ease, box-shadow var(--vcl-duration-normal) ease, opacity var(--vcl-duration-normal) ease, transform var(--vcl-duration-normal) ease;
 }
 .toast-leave-active {
-  transition: all var(--vcl-transition-fast);
+  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease;
 }
 .toast-enter-from {
   opacity: 0;

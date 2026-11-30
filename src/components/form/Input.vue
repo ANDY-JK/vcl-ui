@@ -356,7 +356,7 @@ const floatingRaised = computed(() => {
     class="input-field"
     style="
       color: var(--vcl-color-danger-on-surface);
-      padding: var(--vcl-space-2);
+      padding: var(--vcl-space-8px);
       font-size: calc(12px * var(--vcl-scale));
     "
   >
