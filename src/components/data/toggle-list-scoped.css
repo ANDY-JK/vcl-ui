@@ -45,11 +45,15 @@
   min-width: 0;
 }
 .item-title {
+  /* 标题走「整段换行」：长串（无空格/URL/设备名）允许在任意字符处断行，不裁剪不省略 */
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: calc(15px * var(--vcl-scale));
   line-height: var(--vcl-text-subtitle-line);
   font-weight: 500;
 }
 .item-desc {
+  overflow-wrap: anywhere;
   font-size: calc(15px * var(--vcl-scale));
   line-height: var(--vcl-text-subtitle-line);
   color: var(--vcl-color-text-muted);
@@ -58,6 +62,9 @@
 
 .item-extras {
   display: flex;
+  /* 追加列（状态标签等）是固定内容：不许被主内容挤压，也不许折行 */
+  flex-shrink: 0;
+  white-space: nowrap;
   gap: calc(16px * var(--vcl-scale));
 }
 .item-extra {

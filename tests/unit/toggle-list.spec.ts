@@ -11,6 +11,7 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
+import { readFileSync } from 'node:fs'
 import ToggleList from '@/components/data/ToggleList.vue'
 
 const items = () => [
@@ -257,6 +258,66 @@ describe('ToggleList · 空态 / 加载态 / 追加列', () => {
     const w = mount(ToggleList, { props: { items: [{ id: 1, display_name: '仅标题' }] } })
     expect(w.find('.item-icon').exists()).toBe(false)
     expect(w.find('.item-desc').exists()).toBe(false)
+    w.unmount()
+  })
+})
+
+describe('ToggleList · 长文本布局契约（标题换行 / 追加列不被压缩）', () => {
+  /**
+   * 为什么是源码契约而不是 getComputedStyle：
+   * vitest 未开 `css: true`，SFC 的 scoped 样式不会注入 happy-dom 文档，
+   * 计算样式读不到这几条声明（读到的空值会变成假绿）。因此直接对样式文件断言。
+   */
+  const CSS = readFileSync('src/components/data/toggle-list-scoped.css', 'utf8')
+  const compact = (s: string) => s.replace(/\s+/g, '')
+
+  /** 取类选择器规则体；只认整条选择器，避免 `.item-title` 命中 `.item-title-x` */
+  function ruleBody(selector: string): string {
+    const re = new RegExp(`(?:^|\\n)\\s*${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([^}]*)\\}`, 'm')
+    const m = CSS.match(re)
+    expect(m, `样式文件里找不到 ${selector} 规则`).toBeTruthy()
+    return m![1]!
+  }
+
+  it('**标题整段换行**：.item-title 有 min-width:0 + overflow-wrap:anywhere，且不裁剪', () => {
+    const body = compact(ruleBody('.item-title'))
+    expect(body, '缺 min-width:0 → flex 子项按内容撑开，长标题会把 extras 挤出容器').toContain('min-width:0')
+    expect(body, '缺 overflow-wrap:anywhere → 无空格长串无法断行，只能溢出').toContain('overflow-wrap:anywhere')
+    // 用户已选定"整段换行"，不允许偷偷回到 clamp/省略号
+    expect(body, '标题不得再用 line-clamp 截断').not.toContain('line-clamp')
+    expect(body, '标题不得再用 ellipsis 截断').not.toContain('text-overflow')
+    expect(body, '标题不得再用 nowrap 压成一行').not.toContain('white-space:nowrap')
+  })
+
+  it('**描述同样允许断行**：.item-desc 有 overflow-wrap:anywhere', () => {
+    expect(compact(ruleBody('.item-desc'))).toContain('overflow-wrap:anywhere')
+  })
+
+  it('**追加列不被压缩**：.item-extras 有 flex-shrink:0 + white-space:nowrap', () => {
+    const body = compact(ruleBody('.item-extras'))
+    expect(body, '缺 flex-shrink:0 → 主内容会把 extras 挤扁').toContain('flex-shrink:0')
+    expect(body, '缺 white-space:nowrap → 状态标签会折行').toContain('white-space:nowrap')
+  })
+
+  it('**主内容占据剩余空间且可收缩**：.item-content 保持 flex:1 + min-width:0', () => {
+    const body = compact(ruleBody('.item-content'))
+    expect(body, '内容列必须 flex:1 吃掉剩余宽度').toContain('flex:1')
+    expect(body, '内容列必须 min-width:0，否则长标题仍会撑破行').toContain('min-width:0')
+  })
+
+  it('渲染层：无空格长标题完整落在 .item-title 里（不截断、不丢字）', () => {
+    const longTitle = 'A'.repeat(120)
+    const w = mount(ToggleList, {
+      props: {
+        items: [{ id: 1, display_name: longTitle, is_enabled: true }],
+        extraColumns: [{ key: 'status', label: '状态' }],
+      },
+    })
+    expect(w.find('.item-title').text(), '标题文本被裁剪 → 用户看不全名称').toBe(longTitle)
+    // 结构上 extras 与主内容是同级兄弟，压缩只可能发生在 flex 布局层（上一条已锁 flex-shrink:0）
+    const row = w.find('.list-item')
+    const kinds = row.findAll(':scope > div').map((n) => n.classes()[0])
+    expect(kinds.indexOf('item-content')).toBeLessThan(kinds.indexOf('item-extras'))
     w.unmount()
   })
 })
