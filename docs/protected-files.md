@@ -90,7 +90,7 @@
 | `src/components/login/portal_login.vue` | clamp() → px，表单结构，maxWidth 逻辑 | — |
 | `src/components/login/register.vue` | clamp() → px，表单结构 | — |
 | `src/components/nav/Breadcrumb.vue` | clamp() → px，RouterLink 路径逻辑 需我确认：separator 分隔符、item 接口字段 | separator 分隔符、item 接口字段 |
-| `src/components/nav/Menu.vue` | 递归渲染结构，hover | item 字段扩展（submenu 定位方式已于 2026-11-30 确认改为「Teleport 到 body + fixed」，不再逐次询问） |
+| `src/components/nav/Menu.vue` | 递归渲染结构，hover | item 字段扩展 |
 | `src/components/nav/Pagination.vue` | clamp() → px，页码计算逻辑，ellipsis 行为 需我确认：pageSize 选项、maxPages 显示数 | pageSize 选项、maxPages 显示数 |
 | `src/components/nav/Steps.vue` | clamp() → px，Step 接口，连线样式 需我确认：direction 方向、current 状态管理 | direction 方向、current 状态管理 |
 | `src/components/nav/Tabs.vue` | clamp() → px，active 指示器动画，TabItem 接口 需我确认：underline | underline |

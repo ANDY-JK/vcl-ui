@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // ⛔ 保护 — 多级菜单，禁止：递归渲染结构，hover/click 展开逻辑
-//    需我确认：item 字段扩展、submenu 定位方式
-//    （定位方式已按需求确认改为「Teleport 到 body + fixed」，hover/click 逻辑一字未动）
+//    submenu 定位方式已于 2026-11-30 确认改为 Teleport 加 fixed，无需再问
+//    需我确认：item 字段扩展
 import { ref, computed } from 'vue'
 import IconSvg from '@/components/basic/IconSvg.vue'
 import type { MenuItem } from './types'
