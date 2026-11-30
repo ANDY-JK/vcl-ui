@@ -65,10 +65,22 @@
 }
 
 /* ===== 浮层外壳（定位层）=====
-   管定位与箭头，overflow 可见让箭头露边；皮肤（圆角/边框/裁切）在内层 .pop-skin。 */
+   管定位与箭头，overflow 可见让箭头露边；皮肤（圆角/边框/裁切）在内层 .pop-skin。
+   键盘顶起时浮层被 max-height 限高，内容需可滚动触达底部（#309）。
+   min-height:0 让 flex 子项可收缩到 max-height 以下，而不是被内容撑开。 */
 .pop-skin {
-  overflow: hidden;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
   border-radius: var(--vcl-radius-lg);
+}
+/* tooltip 是 pointer-events:none 的轻量气泡，不承载可滚动交互；保持内容自然撑开，
+   避免出现不可滚动的裁切。真正的长内容应使用 popover。 */
+.tooltip-pop.pop-skin {
+  overflow: visible;
+  flex: 0 0 auto;
 }
 
 /* ===== 指向三角（arrow，可选能力，默认关）=====

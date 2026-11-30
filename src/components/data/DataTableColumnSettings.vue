@@ -3,10 +3,10 @@
 // 行为约定：共享列状态经 injectDataTableContext 注入（与主文件同一引用）；
 // 面板显隐与定位由本组件持有，主文件经 defineExpose 的 show/toggle/close/unfixFromMenu 驱动。
 // ⛔ 保护语义（z-index var(--vcl-z-top)、动画时序、禁 clamp）在 data-table-global.css，原样保留。
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useT } from '@/components/_internal/i18n'
 import IconSvg from '@/components/basic/IconSvg.vue'
-import { computeFloatingPosition } from '@/components/_internal/useFloating'
+import { computeFloatingPosition, getViewportBand } from '@/components/_internal/useFloating'
 import { markLayerOpen, matchPinyin, colTitle, sortColumnsByOrder } from './composables/utils'
 import { injectDataTableContext } from './composables/context'
 import type { Column } from './composables/types'
@@ -37,9 +37,11 @@ const _colSettingsShow = ref(false)
 const _colSettingsAbove = ref(false)
 const _colSettingsStyle = ref<Record<string, string>>({})
 const colSettingsRef = ref<HTMLElement | null>(null)
+const colSettingsAnchor = ref<HTMLElement | null>(null)
 // 面板宽度：380 → 480（2026-11-26 改版）。原型口径就是 ~480：
 // 新表头有 6 条列轨（勾选/排序/筛选/列名/宽度/顺序固定），380px 下列名列被压到只剩一个字。
 const _colSettingsWidth = 480
+let colSettingsViewportTimer: ReturnType<typeof setTimeout> | null = null
 /** 面板列列表：全部列（含隐藏列），按当前拖拽顺序 */
 const _settingsColumns = computed(() => sortColumnsByOrder(props.columns, _columnOrder.value))
 /** 列名搜索关键词 */
@@ -55,43 +57,142 @@ const _filteredSettingsColumns = computed(() => {
       return title.toLowerCase().includes(kw) || matchPinyin(title, kw)
     })
 })
-function toggleColSettings(e?: MouseEvent) {
-  _colSettingsShow.value = !_colSettingsShow.value
+function clampColSettingsMaxHeight(avail: number, band: ReturnType<typeof getViewportBand>) {
+  const bandH = Math.max(0, band.bottom - band.top)
+  // 尊重 CSS 的 70vh 上限语义，同时确保键盘顶起时不超出可视区域
+  return Math.max(120, Math.min(avail, Math.floor(bandH * 0.7)))
+}
+
+function updateColSettingsPosition() {
   if (!_colSettingsShow.value) return
-  markLayerOpen()
-  closeFilter()
-  const btn = (e?.currentTarget as HTMLElement | null) ?? null
-  const rect = btn?.getBoundingClientRect()
+  const rect = colSettingsAnchor.value?.getBoundingClientRect()
+  const band = getViewportBand()
   if (!rect) {
-    _colSettingsStyle.value = { top: '56px', right: '16px' }
+    _colSettingsStyle.value = {
+      top: `${band.top + 56}px`,
+      right: `${Math.max(16, window.innerWidth - band.right + 16)}px`,
+    }
     return
   }
-  // 用通用算法预估方向和位置
   const result = computeFloatingPosition({
     rect,
     floatingW: _colSettingsWidth,
     floatingH: 300,
     offset: 4,
     defaultDirection: 'down',
+    band,
   })
   _colSettingsAbove.value = result.direction === 'up'
+  const initialAvail =
+    result.direction === 'up'
+      ? Math.max(120, rect.top - band.top - 12)
+      : Math.max(120, band.bottom - rect.bottom - 12)
+  const initialMaxH = clampColSettingsMaxHeight(initialAvail, band)
   _colSettingsStyle.value =
     result.direction === 'up'
-      ? { bottom: `${window.innerHeight - rect.top + 4}px`, left: `${result.left}px` }
-      : { top: `${rect.bottom + 4}px`, left: `${result.left}px` }
-  // 渲染后按实际高度修正方向
+      ? { bottom: `${window.innerHeight - rect.top + 4}px`, left: `${result.left}px`, maxHeight: `${initialMaxH}px` }
+      : { top: `${rect.bottom + 4}px`, left: `${result.left}px`, maxHeight: `${initialMaxH}px` }
+
   nextTick(() => {
     const el = colSettingsRef.value
-    if (!el) return
-    const h = el.offsetHeight
-    const fitsBelow = rect.bottom + 4 + h <= window.innerHeight - 8
-    const spaceAbove = rect.top - 8
-    const spaceBelow = window.innerHeight - rect.bottom
-    if (!fitsBelow && spaceAbove > spaceBelow) {
-      _colSettingsAbove.value = true
-      _colSettingsStyle.value = { bottom: `${window.innerHeight - rect.top + 4}px`, left: `${result.left}px` }
+    if (!el || !_colSettingsShow.value) return
+    const curBand = getViewportBand()
+    const curRect = colSettingsAnchor.value?.getBoundingClientRect()
+    if (!curRect) return
+    // 擦除内联 max-height 测自然高度，避免上一轮残留夹小测量
+    const prevMax = el.style.maxHeight
+    el.style.maxHeight = ''
+    const h = el.scrollHeight || el.offsetHeight
+    el.style.maxHeight = prevMax
+    const fitsBelow = curRect.bottom + 4 + h <= curBand.bottom - 8
+    const spaceAbove = curRect.top - curBand.top - 8
+    const spaceBelow = curBand.bottom - curRect.bottom - 8
+    let above = _colSettingsAbove.value
+    if (!fitsBelow && spaceAbove > spaceBelow) above = true
+    else if (above && spaceBelow > spaceAbove && curRect.bottom + 4 + h <= curBand.bottom - 8) above = false
+    _colSettingsAbove.value = above
+    if (above) {
+      const avail = Math.max(120, curRect.top - curBand.top - 12)
+      const maxH = clampColSettingsMaxHeight(avail, curBand)
+      const top = Math.max(curBand.top + 8, curRect.top - 4 - Math.min(h, maxH))
+      _colSettingsStyle.value = { top: `${top}px`, left: `${result.left}px`, maxHeight: `${maxH}px` }
+    } else {
+      const avail = Math.max(120, curBand.bottom - curRect.bottom - 12)
+      const maxH = clampColSettingsMaxHeight(avail, curBand)
+      const top = Math.min(curRect.bottom + 4, curBand.bottom - 8 - Math.min(h, maxH))
+      _colSettingsStyle.value = { top: `${Math.max(curBand.top + 8, top)}px`, left: `${result.left}px`, maxHeight: `${maxH}px` }
+    }
+    // 最终兜底：键盘弹起后触发按钮本身可能已落在可视区之外（rect.top > band.bottom），
+    // 上面按锚点算出的 top + maxHeight 仍会越过可视底边（2026-11-29 实测 496 > 400）。
+    // 只在「确实越界」时收口：先压高度，压到 120 仍放不下才把 top 往上提。
+    const final = _colSettingsStyle.value
+    const curTop = parseFloat(String(final.top ?? '0'))
+    const curMaxH = parseFloat(String(final.maxHeight ?? '0'))
+    if (Number.isFinite(curTop) && Number.isFinite(curMaxH)) {
+      const limit = curBand.bottom - 8
+      const room = limit - curTop
+      if (room < curMaxH) {
+        const nextMaxH = Math.max(120, room)
+        const nextTop = nextMaxH > room ? Math.max(curBand.top + 8, limit - nextMaxH) : curTop
+        _colSettingsStyle.value = { ...final, top: `${nextTop}px`, maxHeight: `${nextMaxH}px` }
+      }
     }
   })
+}
+
+/** 视口变化（键盘弹起/旋转）合并窗口：连续 resize 只重排一次，50ms 小于一帧感知 */
+const COL_SETTINGS_VIEWPORT_DEBOUNCE_MS = 50
+
+function scheduleColSettingsPosition() {
+  if (colSettingsViewportTimer) clearTimeout(colSettingsViewportTimer)
+  colSettingsViewportTimer = setTimeout(() => {
+    colSettingsViewportTimer = null
+    updateColSettingsPosition()
+  }, COL_SETTINGS_VIEWPORT_DEBOUNCE_MS)
+}
+
+function onColSettingsViewportChange() {
+  if (!_colSettingsShow.value) return
+  scheduleColSettingsPosition()
+}
+
+function attachColSettingsListeners() {
+  if (typeof window === 'undefined') return
+  window.addEventListener('resize', onColSettingsViewportChange)
+  window.visualViewport?.addEventListener('resize', onColSettingsViewportChange)
+  window.visualViewport?.addEventListener('scroll', onColSettingsViewportChange, { passive: true })
+}
+
+function detachColSettingsListeners() {
+  if (typeof window === 'undefined') return
+  window.removeEventListener('resize', onColSettingsViewportChange)
+  window.visualViewport?.removeEventListener('resize', onColSettingsViewportChange)
+  window.visualViewport?.removeEventListener('scroll', onColSettingsViewportChange)
+  if (colSettingsViewportTimer) {
+    clearTimeout(colSettingsViewportTimer)
+    colSettingsViewportTimer = null
+  }
+}
+
+watch(_colSettingsShow, (open) => {
+  if (open) {
+    attachColSettingsListeners()
+  } else {
+    detachColSettingsListeners()
+  }
+})
+
+onBeforeUnmount(() => {
+  detachColSettingsListeners()
+})
+
+function toggleColSettings(e?: MouseEvent) {
+  _colSettingsShow.value = !_colSettingsShow.value
+  if (!_colSettingsShow.value) return
+  markLayerOpen()
+  closeFilter()
+  colSettingsAnchor.value = (e?.currentTarget as HTMLElement | null) ?? colSettingsAnchor.value
+  updateColSettingsPosition()
 }
 function closeColSettings() {
   _colSettingsShow.value = false

@@ -16,3 +16,9 @@
   color: var(--vcl-color-text-muted);
   cursor: pointer;
 }
+/* 浮层定位壳：flex 列让内层 .pop-skin 能吃到 useFloating 写在本层的 max-height，
+   否则 .pop-skin 仅 overflow 不限高，内容会溢出到键盘/视口外（#309）。 */
+.pop-floating {
+  display: flex;
+  flex-direction: column;
+}

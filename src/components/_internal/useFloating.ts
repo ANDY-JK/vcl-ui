@@ -206,6 +206,11 @@ export function computeFloatingPosition(input: PositionInput): PositionResult {
 
     // 垂直居中按触发器「高度」算（此前误用宽度，宽触发器会把浮层推到偏下方）
     top = anchorTop + (input.rect && input.rect.height > 0 ? (input.rect.height - fh) / 2 : 0)
+
+    // 侧向浮层也要限高：内容高于可视区时按可视高度收口，交给内层滚动容器。
+    // 此前左右分支从不产出 maxH，长内容会直接画到视口外（2026-11-29 复核发现）。
+    const bandH = band.bottom - band.top - 16
+    if (fh > bandH) maxH = Math.max(80, bandH)
   }
 
   // 3. 边界裁剪（边距相对**可视**边缘）
@@ -306,6 +311,16 @@ export function useFloating(options: FloatingOptions = {}) {
    */
   let lastFloatH = 0
 
+  function clearMaxHeight() {
+    const floating = floatingRef.value
+    if (floating) floating.style.maxHeight = ''
+    if ('maxHeight' in floatingStyle.value) {
+      const next = { ...floatingStyle.value }
+      delete next.maxHeight
+      floatingStyle.value = next
+    }
+  }
+
   function applyStyle(
     top: number,
     left: number,
@@ -343,7 +358,8 @@ export function useFloating(options: FloatingOptions = {}) {
       floating.style.zIndex = style.zIndex
       if (style.minWidth) floating.style.minWidth = style.minWidth
       if (style.maxWidth) floating.style.maxWidth = style.maxWidth
-      if (style.maxHeight) floating.style.maxHeight = style.maxHeight
+      // maxH 为 null 时清空上一轮内联限高，避免重开/测量受旧值夹制
+      floating.style.maxHeight = style.maxHeight ?? ''
       if (style['--vcl-arrow-offset']) floating.style.setProperty('--vcl-arrow-offset', style['--vcl-arrow-offset'])
     }
   }
@@ -362,9 +378,11 @@ export function useFloating(options: FloatingOptions = {}) {
         ? Math.max(minSize, Math.min(r.width, FLOATING_MATCH_WIDTH_CAP))
         : Math.max(floating.offsetWidth, minSize, r.width)
       : Math.max(floating.offsetWidth, minSize)
-    const fh = floating.offsetHeight || minSize
-    // 记住真实高度：下次 prepareOpen 用它预定位，不再假设 200px（TD-92，#390）
-    if (floating.offsetHeight) lastFloatH = floating.offsetHeight
+    // 先擦除内联 max-height，确保能测量到自然高度（防止上一轮的 max-height 夹小 offsetHeight）
+    clearMaxHeight()
+    const naturalH = floating.offsetHeight
+    if (naturalH) lastFloatH = naturalH
+    const fh = naturalH || minSize
 
     const result = computeFloatingPosition({
       rect: r,
@@ -398,6 +416,8 @@ export function useFloating(options: FloatingOptions = {}) {
    */
   function prepareOpen() {
     const trigger = triggerRef.value
+    // 关闭/重开时清空上一轮残留的内联 max-height，避免自然高度被旧值夹制
+    clearMaxHeight()
     if (!trigger) return
     const r = trigger.getBoundingClientRect()
     const band = getViewportBand()
