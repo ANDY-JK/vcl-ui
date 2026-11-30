@@ -132,13 +132,7 @@ const PROBE = (MIN_TARGET: number) => {
 
     // ---- M2 竖排文字 ----
     const txt = (el.textContent ?? '').trim()
-    if (
-      BLOCKISH.has(cs.display) &&
-      el.children.length === 0 &&
-      txt.length >= 4 &&
-      r.width > 0 &&
-      !inScroller(el)
-    ) {
+    if (BLOCKISH.has(cs.display) && el.children.length === 0 && txt.length >= 4 && r.width > 0 && !inScroller(el)) {
       const fs = parseFloat(cs.fontSize)
       const lh = parseFloat(cs.lineHeight) || fs * 1.5
       // 用 Range 量**文字自身**的盒子（元素盒高度会被同行最高的单元格撑大 → 假阳性）
@@ -209,8 +203,7 @@ test.describe('移动端布局不变形', () => {
         for (const c of r.clipped.slice(0, 5)) problems.push(`  横向裁切 ${c.cut}px：${c.at}`)
         for (const v of r.vertical.slice(0, 5))
           problems.push(`  竖排文字 宽${v.w}px 字号${v.fs}px：${v.at} 「${v.text}」`)
-        for (const s of r.small.slice(0, 8))
-          problems.push(`  触控目标 ${s.w}×${s.h}px < ${MIN_TARGET}px：${s.at}`)
+        for (const s of r.small.slice(0, 8)) problems.push(`  触控目标 ${s.w}×${s.h}px < ${MIN_TARGET}px：${s.at}`)
 
         expect(problems.join('\n'), `${width}px · ${route} 存在移动端布局问题`).toBe('')
       })
@@ -244,10 +237,20 @@ test('列设置面板：窄屏下 −/+ 微调按钮不被压扁（让位给输�
       // 保留小数：取整会把 13.8 抹成 14，反向验证时恰好压线通过（实测过）
       const w = (node: Element) => +node.getBoundingClientRect().width.toFixed(1)
       const move = item.querySelector('.dt-col-move')!.getBoundingClientRect()
+      // 视觉盒 spec = 16px × 当前 --vcl-scale。曲线会随视口变（2026-11-30 起是连续值），
+      // 不能把 0.9 写死，否则改曲线时这条断言会假红/假绿。借隐藏探针量真值。
+      const probe = document.createElement('div')
+      probe.style.cssText = 'position:absolute;visibility:hidden;width:calc(100px * var(--vcl-scale));'
+      document.body.appendChild(probe)
+      const scale = probe.getBoundingClientRect().width / 100
+      probe.remove()
       return {
         minus: w(minus),
         plus: w(plus),
         input: w(input),
+        spec: +(16 * scale).toFixed(1),
+        // 输入框要放得下三位数：字号也随 scale 缩，阈值必须跟着缩（22px 是 0.9 档的实测值）
+        inputSpec: +((22 * scale) / 0.9).toFixed(1),
         // 宽度格不能压到「顺序」格上（负数=留白，正数=重叠）
         overlap: +(wrap.getBoundingClientRect().right - move.left).toFixed(1),
         minusTouchesInput: +(minus.getBoundingClientRect().right - input.getBoundingClientRect().left).toFixed(1),
@@ -256,11 +259,11 @@ test('列设置面板：窄屏下 −/+ 微调按钮不被压扁（让位给输�
     })
 
     const problems: string[] = []
-    // 视觉盒 spec = 16px × scale(0.9) = 14.4px。去掉 flex 约束实测 13.8px（被挤 0.6px），
-    // 阈值卡 14.2 才能抓住这种「肉眼几乎看不出但字形已糊」的挤压。
-    if (r.minus < 14.2) problems.push(`− 被压到 ${r.minus}px（应 ≥14.2，spec 14.4）`)
-    if (r.plus < 14.2) problems.push(`+ 被压到 ${r.plus}px（应 ≥14.2，spec 14.4）`)
-    if (r.input < 22) problems.push(`输入框只剩 ${r.input}px（三位数放不下）`)
+    // 阈值 = 视觉盒 spec − 0.2px：去掉 flex 约束实测会被挤 0.6px，
+    // 卡 0.2 的余量才能抓住「肉眼几乎看不出但字形已糊」的挤压。
+    if (r.minus < r.spec - 0.2) problems.push(`− 被压到 ${r.minus}px（应 ≥${r.spec - 0.2}，spec ${r.spec}）`)
+    if (r.plus < r.spec - 0.2) problems.push(`+ 被压到 ${r.plus}px（应 ≥${r.spec - 0.2}，spec ${r.spec}）`)
+    if (r.input < r.inputSpec) problems.push(`输入框只剩 ${r.input}px（应 ≥${r.inputSpec}，三位数放不下）`)
     if (r.overlap > 1) problems.push(`宽度格压到顺序格 ${r.overlap}px`)
     if (r.minusTouchesInput > 1) problems.push(`− 与输入框重叠 ${r.minusTouchesInput}px`)
     if (r.inputTouchesPlus > 1) problems.push(`输入框与 + 重叠 ${r.inputTouchesPlus}px`)
@@ -362,7 +365,12 @@ test.describe('图像预览 · 窄屏视口', () => {
           },
           first: { left: first.left },
           last: { right: last.right },
-          wide: { firstLeft: wideFirst.left, lastRight: wideLast.right, scrollWidth: toolbar.scrollWidth, maxScroll: wideMax },
+          wide: {
+            firstLeft: wideFirst.left,
+            lastRight: wideLast.right,
+            scrollWidth: toolbar.scrollWidth,
+            maxScroll: wideMax,
+          },
         }
       })
 
@@ -377,10 +385,9 @@ test.describe('图像预览 · 窄屏视口', () => {
       expect(m.close.top, '关闭钮被 overlay 顶部裁切').toBeGreaterThanOrEqual(m.overlay.top - 0.5)
       expect(m.close.bottom, '关闭钮超出 overlay 底部').toBeLessThanOrEqual(m.overlay.bottom + 0.5)
       expect(m.close.top - m.overlay.top, '关闭钮掉行了（不在顶栏第一行）').toBeLessThanOrEqual(24)
-      expect(
-        m.close.left,
-        '关闭钮不在右上：掉到左半区说明顶栏网格分区失效',
-      ).toBeGreaterThan(m.overlay.left + (m.overlay.right - m.overlay.left) / 2)
+      expect(m.close.left, '关闭钮不在右上：掉到左半区说明顶栏网格分区失效').toBeGreaterThan(
+        m.overlay.left + (m.overlay.right - m.overlay.left) / 2,
+      )
       expect(m.close.right, '关闭钮超出 overlay 右缘').toBeLessThanOrEqual(m.overlay.right + 0.5)
 
       // P3 缩略图条与名称行都不被纵向裁切（旧实现：面板 57.6px 固定、名称压到 7px）

@@ -15,7 +15,7 @@ interface Props {
   rows?: number
   /** skeleton 模式 — 自定义宽高 */
   width?: string
-  /** 骨架块高度（默认 '14px'） */
+  /** 骨架块高度（默认 14px，随 --vcl-scale 缩放） */
   height?: string
   /** 全屏加载遮罩：fixed 定位 + backdrop-filter + spinner 居中 */
   fullscreen?: boolean
@@ -30,7 +30,9 @@ const props = withDefaults(defineProps<Props>(), {
   size: 'md',
   rows: 3,
   width: '100%',
-  height: '14px',
+  // 默认值与 loading-scoped.css 的 .skel-line/.skel-text 同一条缩放曲线：内联 style 会压过类，
+  // 写裸 14px 会让 skeleton-text 恒定、而同组件的 .skel-line 跟着缩（窄屏两种骨架行高差近一倍）
+  height: 'calc(14px * var(--vcl-scale))',
   fullscreen: false,
   overlay: true,
   teleportTo: 'body',

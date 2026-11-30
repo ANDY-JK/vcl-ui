@@ -15,12 +15,10 @@
 
 .otp-cell {
   box-sizing: border-box;
-  width: calc(36px * var(--vcl-scale));
-  height: calc(42px * var(--vcl-scale));
+  width: max(calc(36px * var(--vcl-scale)), var(--vcl-touch-target));
+  height: max(calc(42px * var(--vcl-scale)), calc(var(--vcl-touch-target) * 42 / 36));
   /* 触控热区下限：输入格本身就是热区，视觉尺寸跟着放大 ——
      6 位 × 44px + 间距在 360px 屏上仍放得下（6×44 + 5×6 = 294px）。 */
-  min-width: var(--vcl-touch-target);
-  min-height: var(--vcl-touch-target);
   padding: 0;
   border: 1px solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-md);

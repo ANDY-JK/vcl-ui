@@ -423,38 +423,28 @@
 /* a11y-target：三个勾选列的轨宽 = 勾选框热区常量（24px，WCAG 2.5.8 实际渲染值），
    不参与缩放；其余列轨用 fr/auto 自适应。 */
 /* a11y-target：轨宽是热区常量（24px）+ 固定列宽；两行共用同一组列位，表头与行才对齐 */
+/* 面板宽是 min(480px * var(--vcl-scale), 96vw)，1024 视口内容宽仅 ~253px：
+   旧单行 7 轨（24×3 + 56 + 76 + 50 + 150 + 6 个 gap ≈ 424px）在 1024/1440/1920 全溢出，
+   「宽度 / 顺序 / 固定」被挤进不可见的横向滚动里。故把「顺序 / 固定」整段换到第二行铺满，
+   任何视口都不裁列，用户点得到固定/取消固定。轨宽仍走 --vcl-scale（24px 三勾选轨为
+   a11y 常量，见上方标记）。 */
 .dt-col-item,
 .dt-col-head-labels,
 .dt-col-head-ctrls {
   display: grid;
+  /* a11y-target：三个勾选列的轨宽固定 24px 热区，不随 --vcl-scale 缩水 */
   grid-template-columns:
     24px 24px 24px
-    minmax(56px, 1fr)
-    76px 50px 150px;
+    minmax(calc(48px * var(--vcl-scale)), 1fr)
+    calc(68px * var(--vcl-scale)) calc(44px * var(--vcl-scale));
   gap: calc(6px * var(--vcl-scale));
+  row-gap: calc(4px * var(--vcl-scale));
   align-items: center;
 }
-/* 手机档（≤480 视口）：面板内容宽 ~326px，上面 7 条固定轨最小需 ~436px，
-   第 7 列「固定」必被面板 overflow:hidden 裁掉且无可见滚动条。
-   这里把第 7 列（无/左/右）整段换到第二行铺满；表头/行同断点同列位，上下仍逐列对齐。
-   轨宽仍走 --vcl-scale（24px 三勾选轨为 a11y 常量，见上方标记）。 */
-@media (max-width: 480px) {
-  .dt-col-item,
-  .dt-col-head-labels,
-  .dt-col-head-ctrls {
-    /* a11y-target：三个勾选列的轨宽固定 24px 热区，不随 --vcl-scale 缩水 */
-    grid-template-columns:
-      24px 24px 24px
-      minmax(48px, 1fr)
-      calc(68px * var(--vcl-scale))
-      calc(44px * var(--vcl-scale));
-    row-gap: calc(4px * var(--vcl-scale));
-  }
-  .dt-col-ops,
-  .dt-col-fix-master,
-  .dt-col-head-labels > .dt-col-head-label:last-child {
-    grid-column: 1 / -1;
-  }
+.dt-col-ops,
+.dt-col-fix-master,
+.dt-col-head-labels > .dt-col-head-label:last-child {
+  grid-column: 1 / -1;
 }
 .dt-col-item {
   /* 左右留出色条空间，避免固定区域色条与 checkbox/按钮重叠 */

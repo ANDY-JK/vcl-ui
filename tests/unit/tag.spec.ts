@@ -93,8 +93,8 @@ describe('Tag · 角标样式契约', () => {
   it('回归：角标定位保持原样（absolute 右上角 + 平移跨出角点）', () => {
     const body = ruleBody(CSS, '.tag-sup')
     expect(hasDecl(body, 'position', 'absolute')).toBe(true)
-    expect(hasDecl(body, 'top', '0')).toBe(true)
-    expect(hasDecl(body, 'right', '0')).toBe(true)
+    expect(hasDecl(body, 'top', 'calc\\(var\\(--tag-sup-top, 0px\\) \\* var\\(--vcl-scale\\)\\)')).toBe(true)
+    expect(hasDecl(body, 'right', 'calc\\(var\\(--tag-sup-right, 0px\\) \\* var\\(--vcl-scale\\)\\)')).toBe(true)
     expect(hasDecl(body, 'transform', 'translate\\(50%, -50%\\)')).toBe(true)
   })
 

@@ -2,6 +2,10 @@
 .stat-card {
   display: flex;
   align-items: center;
+  /* 空间不够时让「趋势」整块换到下一行，而不是让数值在中间断成两截（2026-11-30）：
+     根因是 .stat-body 原先的 flex-basis:0（`flex: 1`）让换行算法看不到内容宽度。
+     这里给换行权：图标 > 数值 > 趋势，趋势永远最先让位。 */
+  flex-wrap: wrap;
   gap: calc(16px * var(--vcl-scale));
   padding: calc(20px * var(--vcl-scale));
   background: var(--vcl-color-surface);
@@ -32,8 +36,11 @@
   border-radius: var(--vcl-radius-md);
 }
 .stat-body {
-  flex: 1;
-  /* flex 项默认 min-width:auto = 按最长内容撑开，必须归零才允许换行而不是撑破卡片 */
+  /* flex-basis 必须是 auto（不能用 `flex: 1` 的 0%）：basis:0 时换行算法只看到 0 宽，
+     永远判定「放得下」，数值就会被压着断行。auto 让换行按内容宽度判断，
+     空间不够时先把趋势整块换到下一行——数值才拿得到完整宽度。 */
+  flex: 1 1 auto;
+  /* 换行后仍允许收缩（极端窄卡片兜底）；正常卡片靠上面的换行拿到整行宽度 */
   min-width: 0;
 }
 .stat-value {
@@ -53,9 +60,14 @@
   gap: var(--vcl-space-1);
   font-size: calc(15px * var(--vcl-scale));
   font-weight: 500;
+  /* 趋势是整体读数（箭头 + 百分比）：不参与压缩，空间不够时由外层换行让它独占一行 */
+  flex-shrink: 0;
+  margin-inline-start: auto;
 }
 /* 统计文案统一按任意字符断行：超长数字/URL 不能溢出卡片（不截断、不加省略号）。
-   overflow-wrap:anywhere 同时把 min-content 算小，flex 子项才真正收得回来。 */
+   anywhere 同时把 min-content 算小；正常宽度下 12,847 这种短数字仍是一行 ——
+   数字被拆成两行是 flex-basis:0 让换行算法看不到内容宽度造成的（见 .stat-body），
+   不是 anywhere 造成的。 */
 .stat-value,
 .stat-label,
 .stat-trend {

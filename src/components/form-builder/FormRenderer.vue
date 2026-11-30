@@ -307,7 +307,12 @@ const styleClass = computed(() => styleConfig.value.customClass ?? '')
 const styleVars = computed<Record<string, string>>(() => {
   const vars: Record<string, string> = {}
   const sc = styleConfig.value
-  const radiusMap: Record<string, string> = { default: '6px', '0px': '0px', '12px': '12px', '20px': '20px' }
+  const radiusMap: Record<string, string> = {
+    default: 'calc(6px * var(--vcl-scale))',
+    '0px': '0px',
+    '12px': 'calc(12px * var(--vcl-scale))',
+    '20px': 'calc(20px * var(--vcl-scale))',
+  }
   if (sc.radius) vars['--fb-radius'] = radiusMap[sc.radius] ?? sc.radius
   if (sc.borderColor) vars['--fb-field-border'] = sc.borderColor
   if (sc.focusBorderColor) vars['--fb-field-focus-border'] = sc.focusBorderColor

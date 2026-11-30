@@ -184,7 +184,7 @@
 .ip-spinner {
   width: clamp(32px * var(--vcl-scale), 5cqw, 40px * var(--vcl-scale));
   height: clamp(32px * var(--vcl-scale), 5cqw, 40px * var(--vcl-scale));
-  border: 3px solid rgba(255, 255, 255, 0.2);
+  border: calc(3px * var(--vcl-scale)) solid rgba(255, 255, 255, 0.2);
   border-top-color: #fff;
   border-radius: 50%;
   animation: ip-spin 0.8s linear infinite;
@@ -414,10 +414,7 @@
   /* 顶栏单行：标题（封顶，让位给工具行）+ 工具（flex:1 拿剩余空间，色点按空间自适应裁减）+ 缩略图/关闭 */
   .ip-header {
     height: auto;
-    min-height: max(
-      clamp(38px * var(--vcl-scale), 6cqw, 44px * var(--vcl-scale)),
-      var(--vcl-touch-target, 0px)
-    );
+    min-height: max(clamp(38px * var(--vcl-scale), 6cqw, 44px * var(--vcl-scale)), var(--vcl-touch-target, 0px));
     padding: 0 var(--vcl-space-2) 0 var(--vcl-space-3);
   }
   .ip-title {

@@ -2678,6 +2678,8 @@ const lineMode = ref<'callback' | 'key'>('callback')
 .demo-add-btn {
   margin-top: calc(8px * var(--vcl-scale));
   padding: calc(6px * var(--vcl-scale)) calc(16px * var(--vcl-scale));
+  /* 触控热区（WCAG 2.5.8）：padding 撑出的高度在等比曲线 0.55 档只剩 19px */
+  min-height: var(--vcl-touch-target);
   border: 1px dashed var(--vcl-color-primary);
   border-radius: var(--vcl-radius-sm);
   background: var(--vcl-color-primary-light);

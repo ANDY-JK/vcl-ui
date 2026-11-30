@@ -104,9 +104,9 @@
 }
 .toast-enter-from {
   opacity: 0;
-  transform: translateY(-16px);
+  transform: translateY(calc(-16px * var(--vcl-scale)));
 }
 .toast-leave-to {
   opacity: 0;
-  transform: translateX(40px);
+  transform: translateX(calc(40px * var(--vcl-scale)));
 }

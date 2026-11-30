@@ -163,6 +163,9 @@ code {
   justify-content: center;
   width: calc(32px * var(--vcl-scale));
   height: calc(32px * var(--vcl-scale));
+  /* 触控热区（WCAG 2.5.8）：32 × scale 在等比曲线 0.55 档会掉到 17.6px */
+  min-width: var(--vcl-touch-target);
+  min-height: var(--vcl-touch-target);
   padding: 0;
   border: 1px solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-md);

@@ -10,6 +10,10 @@
  *   · `.stat-body` `min-width:0`（允许收缩到可用宽度内，文字才会换行）
  *   · 三段文案 `overflow-wrap:anywhere`（无空格长串也能断）
  *
+ * 2026-11-30 补：短数字被拆行（12,847 → 12,/847）的根因是
+ * `.stat-body` 用了 `flex: 1`（basis 0%）—— 换行算法看不到内容宽度。改为
+ * `flex: 1 1 auto` + `.stat-card { flex-wrap: wrap }`：空间不够先把趋势换行。
+ *
  * happy-dom 没有排版引擎，断言分两层：源码声明 + 挂载后文本完整。
  */
 import { describe, it, expect } from 'vitest'
@@ -58,6 +62,14 @@ describe('Card · stat 长数值布局（源码契约）', () => {
 
   it('.stat-body 允许收缩到卡片可用宽度', () => {
     expect(declarations('.stat-body'), 'flex 项默认 min-width:auto 会撑破卡片').toMatch(/min-width:\s*0\b/)
+  })
+
+  it('空间不足时换行，而不是把数值拆成两行（2026-11-30）', () => {
+    // flex-basis 是 0%（`flex: 1` 简写）时，换行算法只看到 0 宽，永远判定「放得下」→
+    // 数值被压着在中间断开（实测 12,847 显示成「12,」/「847」）。
+    // basis:auto 让换行按内容宽度判断，配合 flex-wrap 先把趋势整块挤到下一行。
+    expect(declarations('.stat-body'), 'basis 必须是 auto，否则换行永远不触发').toMatch(/flex:\s*1\s+1\s+auto\b/)
+    expect(declarations('.stat-card'), '允许换行才能把趋势让到下一行').toMatch(/flex-wrap:\s*wrap\b/)
   })
 
   it.each(['.stat-value', '.stat-label', '.stat-trend'])('%s 按任意字符断行、不截断', (selector) => {

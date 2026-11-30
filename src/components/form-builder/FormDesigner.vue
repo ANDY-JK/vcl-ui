@@ -79,7 +79,7 @@ const props = withDefaults(
     nodes: () => [],
     fields: () => [],
     meta: () => ({}),
-    height: '600px',
+    height: 'calc(600px * var(--vcl-scale))',
     store: undefined,
   },
 )
@@ -516,7 +516,11 @@ const fldIds = {
     <!-- ═══ 设计标签页 ═══ -->
     <div v-if="activeTab === 'design'" class="ld-body" :class="{ 'is-resizing': resizing }" :style="{ height }">
       <!-- 左栏：字段面板 -->
-      <DesignerPanel v-if="showPalette" :style="{ width: `${paletteW}px` }" @add="addNode" />
+      <DesignerPanel
+        v-if="showPalette"
+        :style="{ width: `max(150px, calc(${paletteW}px * var(--vcl-scale)))` }"
+        @add="addNode"
+      />
       <div
         v-if="showPalette"
         class="ld-splitter ld-splitter--palette"
@@ -528,7 +532,7 @@ const fldIds = {
       <!-- 左2栏：大纲树（主体过窄时自动收起） -->
       <OutlineTree
         v-if="outlineVisible"
-        :style="{ width: `${outlineW}px` }"
+        :style="{ width: `max(150px, calc(${outlineW}px * var(--vcl-scale)))` }"
         :nodes="currentNodes"
         :selected-id="selectedId"
         @select="handleSelect"
@@ -577,13 +581,18 @@ const fldIds = {
         />
         <PropsPanel
           v-if="selectedNode"
-          :style="{ width: `${propsW}px` }"
+          :style="{ width: `max(150px, calc(${propsW}px * var(--vcl-scale)))` }"
           :node="selectedNode"
           :all-nodes="currentNodes"
           @update="updateNode(selectedNode.id, $event)"
           @name-change="onLabelChange(selectedNode.id, $event)"
         />
-        <aside v-else class="ldp-props" :aria-label="t('fbp.propsConfig')" :style="{ width: `${propsW}px` }">
+        <aside
+          v-else
+          class="ldp-props"
+          :aria-label="t('fbp.propsConfig')"
+          :style="{ width: `max(150px, calc(${propsW}px * var(--vcl-scale)))` }"
+        >
           <div class="ldp-props-empty">
             <span>{{ t('fbd.emptySelectTip') }}</span>
           </div>
@@ -595,7 +604,12 @@ const fldIds = {
     <div
       v-else-if="activeTab === 'preview'"
       class="ld-body"
-      :style="{ height, display: 'block', padding: '24px', background: 'var(--vcl-color-bg-alt, #f8fafc)' }"
+      :style="{
+        height,
+        display: 'block',
+        padding: 'calc(24px * var(--vcl-scale))',
+        background: 'var(--vcl-color-bg-alt, #f8fafc)',
+      }"
     >
       <div class="ld-preview">
         <FormBuilder
@@ -607,7 +621,11 @@ const fldIds = {
     </div>
 
     <!-- ═══ Schema 代码查看标签页 ═══ -->
-    <div v-else-if="activeTab === 'schema'" class="ld-body" :style="{ height, display: 'block', padding: '24px' }">
+    <div
+      v-else-if="activeTab === 'schema'"
+      class="ld-body"
+      :style="{ height, display: 'block', padding: 'calc(24px * var(--vcl-scale))' }"
+    >
       <div class="ld-code-panel">
         <div class="ld-code-toolbar">
           <span class="ld-code-title">

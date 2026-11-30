@@ -68,7 +68,7 @@
 | `text` | `string` | — | 否 | 加载提示文字 |
 | `rows` | `number` | `3` | 否 | skeleton 模式 — 行数 |
 | `width` | `string` | `'100%'` | 否 | skeleton 模式 — 自定义宽高 |
-| `height` | `string` | `'14px'` | 否 | 骨架块高度（默认 '14px'） |
+| `height` | `string` | `'calc(14px * var(--vcl-scale))'` | 否 | 骨架块高度（默认 14px，随 --vcl-scale 缩放） |
 | `fullscreen` | `boolean` | `false` | 否 | 全屏加载遮罩：fixed 定位 + backdrop-filter + spinner 居中 |
 | `overlay` | `boolean` | `true` | 否 | fullscreen 模式 — 遮罩背景色（CSS 颜色或变量，默认半透明黑） |
 | `teleportTo` | `string \| HTMLElement` | `'body'` | 否 | Teleport 目标（WC/Shadow DOM 宿主指向自身容器），默认 'body' |
@@ -158,8 +158,8 @@
 | `visible` | `boolean` | — | 是 | 显隐（v-model:visible） |
 | `title` | `string` | `''` | 否 | 抽屉标题（标题栏；空串不渲染标题行） |
 | `placement` | `'left' \| 'right' \| 'top' \| 'bottom'` | `'right'` | 否 | 滑出方位（默认右侧） |
-| `width` | `string` | `'min(380px, 88vw)'` | 否 | 抽屉宽度（默认 'min(380px, 88vw)'） |
-| `height` | `string` | `'min(300px, 60vh)'` | 否 | 抽屉高度（上下方位时生效，默认 'min(300px, 60vh)'） |
+| `width` | `string` | `'min(calc(380px * var(--vcl-scale)), 88vw)'` | 否 | 抽屉宽度（默认 'min(calc(380px * var(--vcl-scale)), 88vw)'） |
+| `height` | `string` | `'min(calc(300px * var(--vcl-scale)), 60vh)'` | 否 | 抽屉高度（上下方位时生效，默认 'min(calc(300px * var(--vcl-scale)), 60vh)'） |
 | `closable` | `boolean` | `true` | 否 | 显示右上角关闭按钮（默认开） |
 | `maskClosable` | `boolean` | `true` | 否 | 点遮罩关闭（默认开） |
 | `zIndex` | `number` | — | 否 | 遮罩 z-index 覆盖 |

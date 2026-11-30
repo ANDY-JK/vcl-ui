@@ -217,7 +217,7 @@ const props = withDefaults(
     authResult?: { ok: boolean; message?: string } | null
   }>(),
   {
-    maxWidth: '960px',
+    maxWidth: 'calc(960px * var(--vcl-scale))',
     hideBrand: false,
     minHeight: '100%',
     tenantMode: false,

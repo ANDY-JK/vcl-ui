@@ -18,12 +18,20 @@ vi.mock('@/components/_internal/warnOnce', () => ({ warnOnce: warnSpy }))
 
 vi.mock('@/components/_internal/solar-icons-registry', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/components/_internal/solar-icons-registry')>()
-  return { ...actual, ensureSolarIcons: () => Promise.reject(new Error('solar network down')), isSolarReady: () => false }
+  return {
+    ...actual,
+    ensureSolarIcons: () => Promise.reject(new Error('solar network down')),
+    isSolarReady: () => false,
+  }
 })
 
 vi.mock('@/components/_internal/morphicons-registry', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/components/_internal/morphicons-registry')>()
-  return { ...actual, ensureMorphicons: () => Promise.reject(new Error('morph network down')), isMorphiconsReady: () => false }
+  return {
+    ...actual,
+    ensureMorphicons: () => Promise.reject(new Error('morph network down')),
+    isMorphiconsReady: () => false,
+  }
 })
 
 beforeEach(() => {
@@ -47,12 +55,24 @@ describe('Tag · 可见性优先级（hidden > dot > text > count）', () => {
   })
 
   it('text 为空串 → 角标不可见；非空 → 可见', () => {
-    expect(mount(Tag, { props: { text: '', sup: true } }).find('.tag-sup').exists()).toBe(false)
-    expect(mount(Tag, { props: { text: '新消息', sup: true } }).find('.tag-sup').exists()).toBe(true)
+    expect(
+      mount(Tag, { props: { text: '', sup: true } })
+        .find('.tag-sup')
+        .exists(),
+    ).toBe(false)
+    expect(
+      mount(Tag, { props: { text: '新消息', sup: true } })
+        .find('.tag-sup')
+        .exists(),
+    ).toBe(true)
   })
 
   it('count=0 默认隐藏；showZero 才显示 0', () => {
-    expect(mount(Tag, { props: { count: 0, sup: true } }).find('.tag-sup').exists()).toBe(false)
+    expect(
+      mount(Tag, { props: { count: 0, sup: true } })
+        .find('.tag-sup')
+        .exists(),
+    ).toBe(false)
     const w = mount(Tag, { props: { count: 0, sup: true, showZero: true } })
     expect(w.find('.tag-sup').exists()).toBe(true)
     expect(w.find('.tag-sup').text()).toBe('0')
@@ -72,8 +92,8 @@ describe('Tag · 实心底 / 角标定位 / 关闭契约', () => {
     const sup = w.find('.tag-sup')
     const style = sup.attributes('style') ?? ''
     expect(style).toContain('#00ff00')
-    expect(style, '正 y 向下').toContain('top: 4px')
-    expect(style, '正 x 向右 → right 取负').toContain('right: -10px')
+    expect(style, '正 y 向下').toContain('--tag-sup-top: 4px')
+    expect(style, '正 x 向右 → right 取负').toContain('--tag-sup-right: -10px')
   })
 
   it('closable → 关闭按钮带 aria-label，点击 emit close 且不冒泡', async () => {

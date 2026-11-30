@@ -100,8 +100,8 @@
   outline-offset: 2px;
 }
 .toggle-switch {
-  /* a11y-target：药丸是**视觉件**（46×26），热区在外层 label.item-toggle（44px 高），
-     这里刻意固定 26px，不随 --vcl-scale 缩水。 */
+  /* a11y-target：药丸是**视觉件**（46×26），热区在外层 label.item-toggle（44px 高，不随缩放），
+     药丸尺寸按 --vcl-scale 缩放。 */
   width: calc(46px * var(--vcl-scale));
   height: calc(26px * var(--vcl-scale));
   background: var(--vcl-color-border);
@@ -117,8 +117,8 @@
 .toggle-switch::after {
   content: '';
   position: absolute;
-  top: 2px;
-  left: 2px;
+  top: calc(2px * var(--vcl-scale));
+  left: calc(2px * var(--vcl-scale));
   width: calc(22px * var(--vcl-scale));
   height: calc(22px * var(--vcl-scale));
   background: white;
@@ -130,7 +130,7 @@
   background: var(--vcl-color-primary-solid);
 }
 .toggle-input:checked + .toggle-switch::after {
-  transform: translateX(20px);
+  transform: translateX(calc(20px * var(--vcl-scale)));
 }
 
 /* 操作按钮 */

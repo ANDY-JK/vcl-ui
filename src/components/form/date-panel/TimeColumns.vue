@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // ⛔ 保护 — 时间列面板（Select type="time" 复用），禁止：clamp() → px，分钟 step 对齐逻辑删除
 // ⭐ 时/分/秒三列滚动列表；select 输出 format 格式完整时间，分钟已对齐 step
-import { ref, computed, watch, nextTick } from 'vue'
+import { ref, computed, watch, nextTick, onUnmounted } from 'vue'
 import { pad2 } from '../utils/date-utils'
 import { useT } from '@/components/_internal/i18n'
 
@@ -96,6 +96,12 @@ watch(
   () => props.value,
   () => nextTick(scrollToValue),
 )
+
+if (typeof window !== 'undefined') {
+  const onRz = () => nextTick(scrollToValue)
+  window.addEventListener('resize', onRz)
+  onUnmounted(() => window.removeEventListener('resize', onRz))
+}
 
 defineExpose({ scrollToValue })
 

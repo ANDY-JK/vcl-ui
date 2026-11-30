@@ -74,7 +74,7 @@
   white-space: nowrap;
 }
 .codecap-topbar-spacer {
-  width: calc(36px * var(--vcl-scale));
+  width: var(--vcl-touch-target);
   flex-shrink: 0;
 }
 
@@ -209,7 +209,7 @@
 .codecap-spinner {
   width: calc(22px * var(--vcl-scale));
   height: calc(22px * var(--vcl-scale));
-  border: 3px solid rgba(255, 255, 255, 0.3);
+  border: calc(3px * var(--vcl-scale)) solid rgba(255, 255, 255, 0.3);
   border-top-color: #fff;
   border-radius: 50%;
   animation: codecap-spin 0.7s linear infinite;
@@ -299,7 +299,7 @@
 }
 .codecap-frozen {
   position: absolute;
-  transform: translate(-50%, calc(-100% - 6px));
+  transform: translate(-50%, calc(-100% - 6px * var(--vcl-scale)));
   display: flex;
   flex-direction: column;
   align-items: center;

@@ -245,7 +245,7 @@
 }
 .fl-wrap:has(.f-toggle-pwd) .f-input,
 .fl-wrap:has(.f-clear) .f-input {
-  padding-inline-end: calc(34px * var(--vcl-scale));
+  padding-inline-end: max(calc(34px * var(--vcl-scale)), calc(20px * var(--vcl-scale) + var(--vcl-touch-target) / 2));
 }
 /* 触屏：热区扩到 44px 后，正文右边界要跟着让出 */
 @media (pointer: coarse) {

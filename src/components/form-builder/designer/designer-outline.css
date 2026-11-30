@@ -74,6 +74,7 @@
   align-items: center;
   gap: calc(4px * var(--vcl-scale));
   padding: calc(4px * var(--vcl-scale)) calc(8px * var(--vcl-scale));
+  padding-left: calc(var(--ldo-indent, 8px) * var(--vcl-scale));
   border-radius: var(--vcl-radius-sm, calc(6px * var(--vcl-scale)));
   font-size: var(--vcl-fs-12);
   color: var(--vcl-color-text-secondary, #6b7280);

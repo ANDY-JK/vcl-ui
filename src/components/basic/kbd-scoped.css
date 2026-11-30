@@ -17,7 +17,7 @@
   justify-content: center;
   box-sizing: border-box;
   min-width: calc(18px * var(--vcl-scale));
-  height: calc(18px * var(--vcl-scale));
+  height: max(calc(18px * var(--vcl-scale)), calc(var(--vcl-fs-10) + 2px));
   padding: 0 calc(4px * var(--vcl-scale));
   border: 1px solid var(--vcl-color-border);
   border-bottom-width: calc(2px * var(--vcl-scale));
@@ -34,7 +34,7 @@
   min-width: calc(20px * var(--vcl-scale));
   height: calc(22px * var(--vcl-scale));
   padding: 0 calc(5px * var(--vcl-scale));
-  font-size: var(--vcl-text-caption-size);
+  font-size: max(var(--vcl-fs-10), var(--vcl-text-caption-size));
   letter-spacing: var(--vcl-text-caption-tracking);
 }
 

@@ -58,7 +58,8 @@
   border-radius: calc(7px * var(--vcl-scale));
   background: var(--vcl-color-danger);
   color: var(--vcl-color-text-inverse);
-  font-size: var(--vcl-fs-10);
+  /* 上限用恒定档令牌（≥1440 逐像素不变），窄屏取胶囊高度：字号永不超出 14px*scale 的角标 */
+  font-size: min(var(--vcl-fs-10), calc(14px * var(--vcl-scale)));
   line-height: calc(14px * var(--vcl-scale));
   font-weight: 600;
   text-align: center;

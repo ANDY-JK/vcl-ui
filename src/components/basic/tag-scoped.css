@@ -150,8 +150,8 @@
   white-space: nowrap;
   /* 绝对定位右上角，中心点骑在内容角上对半跨出边界 */
   position: absolute;
-  top: 0;
-  right: 0;
+  top: calc(var(--tag-sup-top, 0px) * var(--vcl-scale));
+  right: calc(var(--tag-sup-right, 0px) * var(--vcl-scale));
   transform: translate(50%, -50%);
   border: 1px solid var(--vcl-color-badge-ring, var(--vcl-color-surface));
   z-index: 1;

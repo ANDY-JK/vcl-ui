@@ -119,6 +119,8 @@ function pushOne() {
 .nc-demo-btn {
   padding: 0 var(--vcl-space-3);
   height: calc(28px * var(--vcl-scale));
+  /* 触控热区（WCAG 2.5.8）：28 × scale 在窄屏会掉到 22px，min-height 托住下限 */
+  min-height: var(--vcl-touch-target);
   border: 1px solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-md);
   background: var(--vcl-color-surface);

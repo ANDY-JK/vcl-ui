@@ -45,7 +45,7 @@
   /* 触控热区：桌面 32px（现状 48px 不变），窄屏/触屏 44px */
   min-height: var(--vcl-touch-target);
   padding: 0 calc(var(--vcl-ctrl-padding-x, calc(14px * var(--vcl-scale))) + 4px * var(--vcl-scale));
-  font-size: calc(var(--vcl-ctrl-font-size, calc(14px * var(--vcl-scale))) + 1px);
+  font-size: calc(var(--vcl-ctrl-font-size, calc(14px * var(--vcl-scale))) + 1px * var(--vcl-scale));
 }
 /* 触屏档 sm 盒体被 44px 热区撑高（28.8 → 44），字号同步提到控件正文档，
    否则 11.7px 小字悬在 44px 空盒中，视觉比例失衡 */
@@ -153,4 +153,7 @@
 .btn-arrow {
   flex-shrink: 0;
   opacity: 0.6;
+  /* touch-exempt: 箭头是按钮内部的装饰件，热区由外层 .btn 承担，本身不单独接收点击 */
+  width: calc(16px * var(--vcl-scale));
+  height: calc(16px * var(--vcl-scale));
 }

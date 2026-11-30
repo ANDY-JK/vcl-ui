@@ -28,7 +28,7 @@ interface Props {
   count?: number
   /** 自定义背景色（CSS 颜色或变量，默认随 variant） */
   color?: string
-  /** 角标偏移 [x, y]：正 x 向右、正 y 向下（仅 sup 角标模式生效） */
+  /** 角标偏移 [x, y]：正 x 向右、正 y 向下（仅 sup 角标模式生效）；单位按设计 px 随 --vcl-scale 缩放 */
   offset?: [number, number]
   /** count=0 时仍显示（默认 count=0 隐藏） */
   showZero?: boolean
@@ -109,8 +109,8 @@ const supStyle = computed(() => {
   const style: Record<string, string> = {}
   if (props.color) style.background = props.color
   if (props.offset) {
-    style.top = `${props.offset[1]}px`
-    style.right = `${-props.offset[0]}px`
+    style['--tag-sup-top'] = `${props.offset[1]}px`
+    style['--tag-sup-right'] = `${-props.offset[0]}px`
   }
   return style
 })

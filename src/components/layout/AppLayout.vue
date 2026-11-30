@@ -105,6 +105,14 @@ function toggleCollapse() {
 /* ---- 导航面包屑 ---- */
 const categoryName = computed(() => getCategory(route.path, props.navItems))
 const nav = computed(() => getPrevNext(route.path, props.navItems))
+/**
+ * 顶栏/底栏的短标签：去掉尾部「（…）」补充说明（如「Select 选择器（select/combobox/…）」）。
+ * 侧栏保留完整 label —— 那里是导航索引、有宽度也有滚动；顶栏只有一行，
+ * 长括号会把页面自己的名字挤成省略号。完整文本仍放在 title 提示里。
+ */
+function compactLabel(label: string): string {
+  return label.replace(/\s*[（(][^（()）]*[)）]\s*$/, '')
+}
 function goDemo(path: string) {
   if (path) router.push(path)
 }
@@ -241,7 +249,7 @@ function onProgressMouseUp() {
             <span class="vcl-topbar-sep">/</span>
           </template>
           <span v-if="nav.current" class="vcl-topbar-title" :title="navLabel(nav.current.label)">{{
-            navLabel(nav.current.label)
+            compactLabel(navLabel(nav.current.label))
           }}</span>
         </template>
 
@@ -299,7 +307,7 @@ function onProgressMouseUp() {
       <div class="vcl-content-bottombar">
         <button v-if="nav.prev" type="button" class="vcl-nav-btn" @click="goDemo(nav.prev.route!)">
           <IconSvg type="arrow-left" size="sm" /><span class="vcl-toolbar-label" :title="navLabel(nav.prev.label)">{{
-            navLabel(nav.prev.label)
+            compactLabel(navLabel(nav.prev.label))
           }}</span>
         </button>
         <span v-else class="vcl-nav-btn is-empty" />
@@ -312,7 +320,9 @@ function onProgressMouseUp() {
         </div>
 
         <button v-if="nav.next" type="button" class="vcl-nav-btn" @click="goDemo(nav.next.route!)">
-          <span class="vcl-toolbar-label" :title="navLabel(nav.next.label)">{{ navLabel(nav.next.label) }}</span
+          <span class="vcl-toolbar-label" :title="navLabel(nav.next.label)">{{
+            compactLabel(navLabel(nav.next.label))
+          }}</span
           ><IconSvg type="arrow-right" size="sm" />
         </button>
         <span v-else class="vcl-nav-btn is-empty" />

@@ -90,14 +90,14 @@ const drawerBottomVisible = ref(false)
           <tr>
             <td><code>width</code></td>
             <td>string</td>
-            <td>'min(380px, 88vw)'</td>
-            <td>抽屉宽度（默认 'min(380px, 88vw)'）</td>
+            <td>'min(calc(380px * var(--vcl-scale)), 88vw)'</td>
+            <td>抽屉宽度（默认 'min(calc(380px * var(--vcl-scale)), 88vw)'）</td>
           </tr>
           <tr>
             <td><code>height</code></td>
             <td>string</td>
-            <td>'min(300px, 60vh)'</td>
-            <td>抽屉高度（上下方位时生效，默认 'min(300px, 60vh)'）</td>
+            <td>'min(calc(300px * var(--vcl-scale)), 60vh)'</td>
+            <td>抽屉高度（上下方位时生效，默认 'min(calc(300px * var(--vcl-scale)), 60vh)'）</td>
           </tr>
           <tr>
             <td><code>closable</code></td>

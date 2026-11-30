@@ -24,30 +24,20 @@ const stats = [
     >
       stat — 统计卡片
     </h2>
-    <Card
-      v-for="s in stats"
-      :key="s.label"
-      type="stat"
-      :value="s.value"
-      :label="s.label"
-      :icon="s.icon"
-      :trend="s.trend"
-      :color="s.color"
-      style="margin-bottom: calc(12px * var(--vcl-scale))"
-    />
-
-    <div
-      style="
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(calc(220px * var(--vcl-scale)), 1fr));
-        gap: calc(16px * var(--vcl-scale));
-        margin-bottom: calc(32px * var(--vcl-scale));
-      "
-    >
-      <Card type="stat" value="12,847" label="总用户数" icon="user" trend="12" />
-      <Card type="stat" value="¥89,400" label="本月收入" icon="star" trend="8" color="var(--vcl-color-success)" />
-      <Card type="stat" value="342" label="订单数" icon="box" trend="-3" />
-      <Card type="stat" value="98.5%" label="系统可用率" icon="shield" trend="0.5" color="var(--vcl-color-success)" />
+    <!-- 统计卡片按响应式网格排：窄屏单列、宽屏自动多列；不再整屏拉成一条长条（2026-11-30）。
+         最小列宽 300（比通用 responsive-grid 的 280 宽）：stat 卡里有图标 + 大号数值 + 趋势，
+         280 一列时 ¥89,400 这类 7 字符数值会被迫把趋势挤到第二行。 -->
+    <div class="stat-grid">
+      <Card
+        v-for="s in stats"
+        :key="s.label"
+        type="stat"
+        :value="s.value"
+        :label="s.label"
+        :icon="s.icon"
+        :trend="s.trend"
+        :color="s.color"
+      />
     </div>
 
     <!-- grid 模式 -->
@@ -313,5 +303,21 @@ code {
   padding: 1px calc(5px * var(--vcl-scale));
   border-radius: calc(3px * var(--vcl-scale));
   font-size: calc(12px * var(--vcl-scale));
+}
+/* stat 卡片网格：图标 + 大号数值 + 趋势要挤得下，最小列宽比通用网格宽一档。
+   300 × 0.9 ≈ 270 是「数值 + 趋势同一行」的下限；装不下 4 列时切 2 列，
+   避免 auto-fill 排成 3+1 的孤行。 */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(300px * var(--vcl-scale))), 1fr));
+  gap: var(--vcl-space-5);
+  margin-bottom: calc(32px * var(--vcl-scale));
+}
+/* 装不下 4 列时切 2 列，避免 auto-fill 排成 3+1 的孤行。
+   断点取已登记档位（640/1079），不新增 560/1150 这类未登记值。 */
+@container demo (min-width: 640px) and (max-width: 1079px) {
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 </style>

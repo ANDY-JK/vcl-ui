@@ -25,7 +25,6 @@ import { nextTick } from 'vue'
 import FormBuilder from '@/components/form-builder/FormBuilder.vue'
 import type { FormSchema, FormData, FormField, FieldContainer } from '@/components/form-builder/types'
 
-
 /* runtime-observer 的 reportWarn 会被**预期告警**调用（安全策略拒绝等）。
    截流到局部数组，避免新增噪音类别触发第 16 步棘轮。
    ⚠️ 必须用 vi.mock 工厂：reportWarn 是 ESM 绑定，vi.spyOn 命名空间对象改不动它。 */
@@ -105,9 +104,7 @@ describe('数据同步（syncFormData / watch / initialData）', () => {
   it('**defaultMeta.type=currentTime 生成时间默认值**', async () => {
     const w = mountBuilder(
       {
-        fields: [
-          { key: 'a', type: 'text', label: '字段-a', defaultMeta: { type: 'currentTime' } } as FormField,
-        ],
+        fields: [{ key: 'a', type: 'text', label: '字段-a', defaultMeta: { type: 'currentTime' } } as FormField],
       } as FormSchema,
       {},
     )
@@ -119,9 +116,7 @@ describe('数据同步（syncFormData / watch / initialData）', () => {
   it('**defaultMeta.type=currentUser 用 userContext.name**', async () => {
     const w = mountBuilder(
       {
-        fields: [
-          { key: 'a', type: 'text', label: '字段-a', defaultMeta: { type: 'currentUser' } } as FormField,
-        ],
+        fields: [{ key: 'a', type: 'text', label: '字段-a', defaultMeta: { type: 'currentUser' } } as FormField],
       } as FormSchema,
       {},
       { userContext: { name: '张三' } },
@@ -133,9 +128,7 @@ describe('数据同步（syncFormData / watch / initialData）', () => {
   it('**defaultMeta.type=currentUser 无 userContext 时回落占位**', async () => {
     const w = mountBuilder(
       {
-        fields: [
-          { key: 'a', type: 'text', label: '字段-a', defaultMeta: { type: 'currentUser' } } as FormField,
-        ],
+        fields: [{ key: 'a', type: 'text', label: '字段-a', defaultMeta: { type: 'currentUser' } } as FormField],
       } as FormSchema,
       {},
     )
@@ -251,10 +244,7 @@ describe('可见字段与提交收集', () => {
     // ⚠️ visibleWhen 的键是 equals 不是 eq
     const w = mountBuilder(
       {
-        fields: [
-          field('a', 'text'),
-          field('b', 'text', { visibleWhen: { field: 'a', equals: 'show' } }),
-        ],
+        fields: [field('a', 'text'), field('b', 'text', { visibleWhen: { field: 'a', equals: 'show' } })],
       } as FormSchema,
       { a: 'hide' },
     )
@@ -267,10 +257,7 @@ describe('可见字段与提交收集', () => {
   it('**visibleWhen 成立的字段进 getFormData**', async () => {
     const w = mountBuilder(
       {
-        fields: [
-          field('a', 'text'),
-          field('b', 'text', { visibleWhen: { field: 'a', equals: 'show' } }),
-        ],
+        fields: [field('a', 'text'), field('b', 'text', { visibleWhen: { field: 'a', equals: 'show' } })],
       } as FormSchema,
       { a: 'show', b: 'vb' },
     )
@@ -281,10 +268,7 @@ describe('可见字段与提交收集', () => {
   it('**提交时隐藏字段不进 submit 载荷**', async () => {
     const w = mountBuilder(
       {
-        fields: [
-          field('a', 'text'),
-          field('b', 'text', { visibleWhen: { field: 'a', equals: 'show' } }),
-        ],
+        fields: [field('a', 'text'), field('b', 'text', { visibleWhen: { field: 'a', equals: 'show' } })],
       } as FormSchema,
       { a: 'hide', b: 'vb' },
     )
@@ -313,10 +297,7 @@ describe('可见字段与提交收集', () => {
   it('**visibleWhen 取反（not=true）**', async () => {
     const w = mountBuilder(
       {
-        fields: [
-          field('a', 'text'),
-          field('b', 'text', { visibleWhen: { field: 'a', equals: 'show', not: true } }),
-        ],
+        fields: [field('a', 'text'), field('b', 'text', { visibleWhen: { field: 'a', equals: 'show', not: true } })],
       } as FormSchema,
       { a: 'hide', b: 'vb' },
     )
@@ -333,10 +314,7 @@ describe('条件必填/禁用合成（effectiveFields）', () => {
   it('**requiredWhen 命中 → 校验拦截**', async () => {
     const w = mountBuilder(
       {
-        fields: [
-          field('a', 'text'),
-          field('b', 'text', { requiredWhen: { field: 'a', equals: 'must' } }),
-        ],
+        fields: [field('a', 'text'), field('b', 'text', { requiredWhen: { field: 'a', equals: 'must' } })],
       } as FormSchema,
       { a: 'must' },
     )
@@ -349,10 +327,7 @@ describe('条件必填/禁用合成（effectiveFields）', () => {
   it('**requiredWhen 不命中 → 不拦截**', async () => {
     const w = mountBuilder(
       {
-        fields: [
-          field('a', 'text'),
-          field('b', 'text', { requiredWhen: { field: 'a', equals: 'must' } }),
-        ],
+        fields: [field('a', 'text'), field('b', 'text', { requiredWhen: { field: 'a', equals: 'must' } })],
       } as FormSchema,
       { a: 'other' },
     )
@@ -364,10 +339,7 @@ describe('条件必填/禁用合成（effectiveFields）', () => {
   it('**disabledWhen 命中 → 字段禁用**', async () => {
     const w = mountBuilder(
       {
-        fields: [
-          field('a', 'text'),
-          field('b', 'text', { disabledWhen: { field: 'a', equals: 'lock' } }),
-        ],
+        fields: [field('a', 'text'), field('b', 'text', { disabledWhen: { field: 'a', equals: 'lock' } })],
       } as FormSchema,
       { a: 'lock' },
     )
@@ -380,10 +352,7 @@ describe('条件必填/禁用合成（effectiveFields）', () => {
   it('**disabledWhen 不命中 → 不禁用**', async () => {
     const w = mountBuilder(
       {
-        fields: [
-          field('a', 'text'),
-          field('b', 'text', { disabledWhen: { field: 'a', equals: 'lock' } }),
-        ],
+        fields: [field('a', 'text'), field('b', 'text', { disabledWhen: { field: 'a', equals: 'lock' } })],
       } as FormSchema,
       { a: 'open' },
     )
@@ -433,10 +402,7 @@ describe('提交链路', () => {
   })
 
   it('**submitLocked：once 模式提交后按钮禁用**', async () => {
-    const w = mountBuilder(
-      { fields: [field('a', 'text')], submitMode: 'once' } as FormSchema,
-      { a: 'v' },
-    )
+    const w = mountBuilder({ fields: [field('a', 'text')], submitMode: 'once' } as FormSchema, { a: 'v' })
     await nextTick()
     const btn = w.findAll('button').find((b) => b.text() === '提交')!
     expect(btn.attributes('disabled')).toBeUndefined()
@@ -446,10 +412,7 @@ describe('提交链路', () => {
   })
 
   it('**submitLocked：multiple 模式提交后不禁用**', async () => {
-    const w = mountBuilder(
-      { fields: [field('a', 'text')], submitMode: 'multiple' } as FormSchema,
-      { a: 'v' },
-    )
+    const w = mountBuilder({ fields: [field('a', 'text')], submitMode: 'multiple' } as FormSchema, { a: 'v' })
     await nextTick()
     await w.find('form.fb-form').trigger('submit')
     await nextTick()
@@ -483,10 +446,7 @@ describe('提交链路', () => {
   })
 
   it('**clearAfterSubmit：提交后清空数据**', async () => {
-    const w = mountBuilder(
-      { fields: [field('a', 'text')], clearAfterSubmit: true } as FormSchema,
-      { a: 'v' },
-    )
+    const w = mountBuilder({ fields: [field('a', 'text')], clearAfterSubmit: true } as FormSchema, { a: 'v' })
     await nextTick()
     await w.find('form.fb-form').trigger('submit')
     await nextTick()
@@ -494,10 +454,7 @@ describe('提交链路', () => {
   })
 
   it('**clearAfterSubmit=false：提交后保留数据**', async () => {
-    const w = mountBuilder(
-      { fields: [field('a', 'text')], clearAfterSubmit: false } as FormSchema,
-      { a: 'v' },
-    )
+    const w = mountBuilder({ fields: [field('a', 'text')], clearAfterSubmit: false } as FormSchema, { a: 'v' })
     await nextTick()
     await w.find('form.fb-form').trigger('submit')
     await nextTick()
@@ -511,9 +468,7 @@ describe('重置（handleReset）', () => {
   it('**重置回 default 并清错误、emit reset**', async () => {
     const w = mountBuilder(
       {
-        fields: [
-          { key: 'a', type: 'text', label: '字段-a', required: true, default: '初始' } as FormField,
-        ],
+        fields: [{ key: 'a', type: 'text', label: '字段-a', required: true, default: '初始' } as FormField],
       } as FormSchema,
       {},
     )
@@ -531,27 +486,30 @@ describe('重置（handleReset）', () => {
   })
 
   it('**重置清掉错误状态**（errors 暴露面为空）', async () => {
-    const w = mountBuilder(
-      { fields: [field('a', 'text', { required: true })] } as FormSchema,
-      {},
-    )
+    const w = mountBuilder({ fields: [field('a', 'text', { required: true })] } as FormSchema, {})
     await nextTick()
     await w.find('form.fb-form').trigger('submit')
-    expect(Object.keys((w.vm as unknown as { errors: Record<string, unknown> }).errors).length, '有错误').toBeGreaterThan(0)
-    await w.findAll('button').find((b) => b.text() === '重置')!.trigger('click')
+    expect(
+      Object.keys((w.vm as unknown as { errors: Record<string, unknown> }).errors).length,
+      '有错误',
+    ).toBeGreaterThan(0)
+    await w
+      .findAll('button')
+      .find((b) => b.text() === '重置')!
+      .trigger('click')
     await nextTick()
     expect(Object.keys((w.vm as unknown as { errors: Record<string, unknown> }).errors).length, '重置后无错误').toBe(0)
   })
 
   it('**重置后不再渲染字段级错误**', async () => {
-    const w = mountBuilder(
-      { fields: [field('a', 'text', { required: true })] } as FormSchema,
-      {},
-    )
+    const w = mountBuilder({ fields: [field('a', 'text', { required: true })] } as FormSchema, {})
     await nextTick()
     await w.find('form.fb-form').trigger('submit')
     expect(w.find('.fb-field-error').exists(), '有字段级错误').toBe(true)
-    await w.findAll('button').find((b) => b.text() === '重置')!.trigger('click')
+    await w
+      .findAll('button')
+      .find((b) => b.text() === '重置')!
+      .trigger('click')
     await nextTick()
     expect(w.find('.fb-field-error').exists(), '重置后字段级错误消失').toBe(false)
   })
@@ -572,7 +530,10 @@ describe('重置（handleReset）', () => {
     const nextBtn = w.findAll('button').find((b) => b.text().includes('下一步'))!
     await nextBtn.trigger('click')
     await nextTick()
-    await w.findAll('button').find((b) => b.text() === '重置')!.trigger('click')
+    await w
+      .findAll('button')
+      .find((b) => b.text() === '重置')!
+      .trigger('click')
     await nextTick()
     expect(w.text(), '回到第 1 步').toContain('一')
   })
@@ -653,10 +614,7 @@ describe('renderSections：容器/分组切分', () => {
   })
 
   it('**grid 容器 columns 缺省 2**', async () => {
-    const w = mountBuilder(
-      { fields: [inContainer('a', 'text', { id: 'c1', type: 'grid' })] } as FormSchema,
-      {},
-    )
+    const w = mountBuilder({ fields: [inContainer('a', 'text', { id: 'c1', type: 'grid' })] } as FormSchema, {})
     await nextTick()
     expect((w.find('.fb-fields').element as HTMLElement).style.getPropertyValue('--fb-cols')).toBe('2')
   })
@@ -697,7 +655,10 @@ describe('renderSections：容器/分组切分', () => {
         {},
       )
       await nextTick()
-      expect((w.find('.fb-fields').element as HTMLElement).style.getPropertyValue('--fb-flex-justify'), String(justify)).toBe(expected)
+      expect(
+        (w.find('.fb-fields').element as HTMLElement).style.getPropertyValue('--fb-flex-justify'),
+        String(justify),
+      ).toBe(expected)
     }
   })
 
@@ -707,7 +668,9 @@ describe('renderSections：容器/分组切分', () => {
       {},
     )
     await nextTick()
-    expect((w.find('.fb-fields').element as HTMLElement).style.getPropertyValue('--fb-flex-gap')).toBe('0px')
+    expect((w.find('.fb-fields').element as HTMLElement).style.getPropertyValue('--fb-flex-gap')).toBe(
+      'calc(0px * var(--vcl-scale))',
+    )
   })
 
   it('**flex 容器：gap 正常值转 px**', async () => {
@@ -716,7 +679,9 @@ describe('renderSections：容器/分组切分', () => {
       {},
     )
     await nextTick()
-    expect((w.find('.fb-fields').element as HTMLElement).style.getPropertyValue('--fb-flex-gap')).toBe('12px')
+    expect((w.find('.fb-fields').element as HTMLElement).style.getPropertyValue('--fb-flex-gap')).toBe(
+      'calc(12px * var(--vcl-scale))',
+    )
   })
 
   it('**flex 容器：gap 非数字兜底 0**', async () => {
@@ -727,14 +692,13 @@ describe('renderSections：容器/分组切分', () => {
       {},
     )
     await nextTick()
-    expect((w.find('.fb-fields').element as HTMLElement).style.getPropertyValue('--fb-flex-gap')).toBe('0px')
+    expect((w.find('.fb-fields').element as HTMLElement).style.getPropertyValue('--fb-flex-gap')).toBe(
+      'calc(0px * var(--vcl-scale))',
+    )
   })
 
   it('**普通分组：layout=grid 时走 grid 样式**', async () => {
-    const w = mountBuilder(
-      { layout: 'grid', columns: 4, fields: [field('a', 'text')] } as FormSchema,
-      {},
-    )
+    const w = mountBuilder({ layout: 'grid', columns: 4, fields: [field('a', 'text')] } as FormSchema, {})
     await nextTick()
     const el = w.find('.fb-fields').element as HTMLElement
     expect(el.classList.contains('fb-grid')).toBe(true)
@@ -757,10 +721,7 @@ describe('容器交互（tabs / collapse / steps）', () => {
   it('**tabs：默认激活第一个**', async () => {
     const w = mountBuilder(
       {
-        fields: [
-          inContainer('a', 'text', tabsContainer, 0),
-          inContainer('b', 'text', tabsContainer, 1),
-        ],
+        fields: [inContainer('a', 'text', tabsContainer, 0), inContainer('b', 'text', tabsContainer, 1)],
       } as FormSchema,
       {},
     )
@@ -772,10 +733,7 @@ describe('容器交互（tabs / collapse / steps）', () => {
   it('**tabs：切换后显示对应字段**', async () => {
     const w = mountBuilder(
       {
-        fields: [
-          inContainer('a', 'text', tabsContainer, 0),
-          inContainer('b', 'text', tabsContainer, 1),
-        ],
+        fields: [inContainer('a', 'text', tabsContainer, 0), inContainer('b', 'text', tabsContainer, 1)],
       } as FormSchema,
       {},
     )
@@ -828,22 +786,26 @@ describe('容器交互（tabs / collapse / steps）', () => {
     const w = mountBuilder(
       {
         fields: [
-          inContainer('a', 'text', {
-            id: 'sc',
-            type: 'steps',
-            steps: [
-              { title: '步一' },
-              { title: '步二' },
-            ],
-          }, 0),
-          inContainer('b', 'text', {
-            id: 'sc',
-            type: 'steps',
-            steps: [
-              { title: '步一' },
-              { title: '步二' },
-            ],
-          }, 1),
+          inContainer(
+            'a',
+            'text',
+            {
+              id: 'sc',
+              type: 'steps',
+              steps: [{ title: '步一' }, { title: '步二' }],
+            },
+            0,
+          ),
+          inContainer(
+            'b',
+            'text',
+            {
+              id: 'sc',
+              type: 'steps',
+              steps: [{ title: '步一' }, { title: '步二' }],
+            },
+            1,
+          ),
         ],
       } as FormSchema,
       {},
@@ -857,22 +819,26 @@ describe('容器交互（tabs / collapse / steps）', () => {
     const w = mountBuilder(
       {
         fields: [
-          inContainer('a', 'text', {
-            id: 'sc',
-            type: 'steps',
-            steps: [
-              { title: '步一' },
-              { title: '步二' },
-            ],
-          }, 0),
-          inContainer('b', 'text', {
-            id: 'sc',
-            type: 'steps',
-            steps: [
-              { title: '步一' },
-              { title: '步二' },
-            ],
-          }, 1),
+          inContainer(
+            'a',
+            'text',
+            {
+              id: 'sc',
+              type: 'steps',
+              steps: [{ title: '步一' }, { title: '步二' }],
+            },
+            0,
+          ),
+          inContainer(
+            'b',
+            'text',
+            {
+              id: 'sc',
+              type: 'steps',
+              steps: [{ title: '步一' }, { title: '步二' }],
+            },
+            1,
+          ),
         ],
       } as FormSchema,
       {},
@@ -917,13 +883,16 @@ describe('头部与动作区', () => {
   })
 
   it('**hideActions 时隐藏提交/重置**', async () => {
-    const w = mountBuilder(
-      { fields: [field('a', 'text')], hideActions: true } as FormSchema,
-      {},
-    )
+    const w = mountBuilder({ fields: [field('a', 'text')], hideActions: true } as FormSchema, {})
     await nextTick()
-    expect(w.findAll('button').some((b) => b.text() === '提交'), '提交应隐藏').toBe(false)
-    expect(w.findAll('button').some((b) => b.text() === '重置'), '重置应隐藏').toBe(false)
+    expect(
+      w.findAll('button').some((b) => b.text() === '提交'),
+      '提交应隐藏',
+    ).toBe(false)
+    expect(
+      w.findAll('button').some((b) => b.text() === '重置'),
+      '重置应隐藏',
+    ).toBe(false)
   })
 
   it('**view 模式隐藏动作区**（submitConfig.mode=view）', async () => {
@@ -935,7 +904,10 @@ describe('头部与动作区', () => {
       {},
     )
     await nextTick()
-    expect(w.findAll('button').some((b) => b.text() === '提交'), 'view 模式无提交').toBe(false)
+    expect(
+      w.findAll('button').some((b) => b.text() === '提交'),
+      'view 模式无提交',
+    ).toBe(false)
   })
 
   it('**自定义提交/重置文案**', async () => {
@@ -966,10 +938,7 @@ describe('头部与动作区', () => {
   })
 
   it('**view 模式字段只读**', async () => {
-    const w = mountBuilder(
-      { fields: [field('a', 'text')], submitConfig: { mode: 'view' } } as FormSchema,
-      { a: 'v' },
-    )
+    const w = mountBuilder({ fields: [field('a', 'text')], submitConfig: { mode: 'view' } } as FormSchema, { a: 'v' })
     await nextTick()
     expect(w.find('input').attributes('disabled')).toBeDefined()
   })
@@ -1004,7 +973,10 @@ describe('steps 布局模式', () => {
   it('**前进后显示上一步**', async () => {
     const w = mountBuilder(stepsSchema(), { a: 'v' })
     await nextTick()
-    await w.findAll('button').find((b) => b.text().includes('下一步'))!.trigger('click')
+    await w
+      .findAll('button')
+      .find((b) => b.text().includes('下一步'))!
+      .trigger('click')
     await nextTick()
     expect(w.findAll('button').some((b) => b.text().includes('上一步'))).toBe(true)
   })
@@ -1012,10 +984,16 @@ describe('steps 布局模式', () => {
   it('**上一步回到第 1 步**', async () => {
     const w = mountBuilder(stepsSchema(), { a: 'v' })
     await nextTick()
-    await w.findAll('button').find((b) => b.text().includes('下一步'))!.trigger('click')
+    await w
+      .findAll('button')
+      .find((b) => b.text().includes('下一步'))!
+      .trigger('click')
     await nextTick()
     expect(w.text()).toContain('字段-b')
-    await w.findAll('button').find((b) => b.text().includes('上一步'))!.trigger('click')
+    await w
+      .findAll('button')
+      .find((b) => b.text().includes('上一步'))!
+      .trigger('click')
     await nextTick()
     expect(w.text()).toContain('字段-a')
     expect(w.text()).not.toContain('字段-b')
@@ -1043,7 +1021,6 @@ describe('steps 布局模式', () => {
     expect(w.find('.fb-group-card').exists() || w.find('input').exists()).toBe(true)
   })
 })
-
 
 /* ═══════════ validateOnChange 实时校验 ═══════════ */
 
@@ -1147,10 +1124,7 @@ describe('实时校验（validateOnChange）', () => {
   })
 
   it('**关闭时不跑实时校验**（只在 submit 时校验）', async () => {
-    const w = mountBuilder(
-      { fields: [field('a', 'text', { required: true })] } as FormSchema,
-      {},
-    )
+    const w = mountBuilder({ fields: [field('a', 'text', { required: true })] } as FormSchema, {})
     await nextTick()
     await w.find('input').setValue('v')
     await nextTick()
@@ -1160,10 +1134,7 @@ describe('实时校验（validateOnChange）', () => {
   it('**实时校验跳过布局元素**', async () => {
     const w = mountBuilder(
       {
-        fields: [
-          field('a', 'text', { required: true }),
-          { key: 't', type: 'title', label: '标题' } as FormField,
-        ],
+        fields: [field('a', 'text', { required: true }), { key: 't', type: 'title', label: '标题' } as FormField],
         validateOnChange: true,
       } as FormSchema,
       { a: 'v' },
@@ -1223,10 +1194,7 @@ describe('collapse 展开状态切换', () => {
   })
 
   it('**collapseItems 缺省时不出错**', async () => {
-    const w = mountBuilder(
-      { fields: [inContainer('a', 'text', { id: 'cc', type: 'collapse' }, 0)] } as FormSchema,
-      {},
-    )
+    const w = mountBuilder({ fields: [inContainer('a', 'text', { id: 'cc', type: 'collapse' }, 0)] } as FormSchema, {})
     await nextTick()
     expect(w.findAllComponents({ name: 'Collapse' }).length, '无配置项 → 0 个折叠').toBe(0)
   })
@@ -1247,10 +1215,7 @@ describe('tabs 激活态切换', () => {
   it('**activeTabOf：运行时状态优先于第一个 tab**', async () => {
     const w = mountBuilder(
       {
-        fields: [
-          inContainer('a', 'text', tabsContainer, 0),
-          inContainer('b', 'text', tabsContainer, 1),
-        ],
+        fields: [inContainer('a', 'text', tabsContainer, 0), inContainer('b', 'text', tabsContainer, 1)],
       } as FormSchema,
       {},
     )
@@ -1276,7 +1241,6 @@ describe('tabs 激活态切换', () => {
     expect(w.findComponent({ name: 'Tabs' }).exists()).toBe(true)
   })
 })
-
 
 /* ═══════════ 负向对照驱动补齐：可分辨断言 ═══════════ */
 
@@ -1336,10 +1300,7 @@ describe('可分辨断言（防变异存活）', () => {
 
   /* 校验失败时最后一次 validate 必须是 false。 */
   it('**校验失败时 validate 最后一次为 false**', async () => {
-    const w = mountBuilder(
-      { fields: [field('a', 'text', { required: true })] } as FormSchema,
-      {},
-    )
+    const w = mountBuilder({ fields: [field('a', 'text', { required: true })] } as FormSchema, {})
     await nextTick()
     await w.find('form.fb-form').trigger('submit')
     const v = w.emitted('validate') ?? []
@@ -1349,10 +1310,7 @@ describe('可分辨断言（防变异存活）', () => {
 
   /* once 模式：stopSubmit 后再次提交仍被 hasSubmitted 拦。 */
   it('**once 模式：stopSubmit 后再次提交仍被拦**', async () => {
-    const w = mountBuilder(
-      { fields: [field('a', 'text')], submitMode: 'once' } as FormSchema,
-      { a: 'v' },
-    )
+    const w = mountBuilder({ fields: [field('a', 'text')], submitMode: 'once' } as FormSchema, { a: 'v' })
     await nextTick()
     await w.find('form.fb-form').trigger('submit')
     expect(w.emitted('submit')!.length).toBe(1)
@@ -1364,10 +1322,7 @@ describe('可分辨断言（防变异存活）', () => {
 
   /* multiple 模式提交后原生 disabled 必须是 false（不是空串）。 */
   it('**multiple 模式提交后原生 disabled 为 false**', async () => {
-    const w = mountBuilder(
-      { fields: [field('a', 'text')], submitMode: 'multiple' } as FormSchema,
-      { a: 'v' },
-    )
+    const w = mountBuilder({ fields: [field('a', 'text')], submitMode: 'multiple' } as FormSchema, { a: 'v' })
     await nextTick()
     await w.find('form.fb-form').trigger('submit')
     // 先释放 in-flight（loading 也会 disabled），才能单独观测 submitLocked
@@ -1379,15 +1334,15 @@ describe('可分辨断言（防变异存活）', () => {
 
   /* reset 后 once 模式可再次提交（hasSubmitted 复位）。 */
   it('**reset 后 once 模式可再次提交**', async () => {
-    const w = mountBuilder(
-      { fields: [field('a', 'text')], submitMode: 'once' } as FormSchema,
-      { a: 'v' },
-    )
+    const w = mountBuilder({ fields: [field('a', 'text')], submitMode: 'once' } as FormSchema, { a: 'v' })
     await nextTick()
     await w.find('form.fb-form').trigger('submit')
     expect(w.emitted('submit')!.length).toBe(1)
     ;(w.vm as unknown as { stopSubmit: () => void }).stopSubmit()
-    await w.findAll('button').find((b) => b.text() === '重置')!.trigger('click')
+    await w
+      .findAll('button')
+      .find((b) => b.text() === '重置')!
+      .trigger('click')
     await nextTick()
     await w.find('form.fb-form').trigger('submit')
     expect(w.emitted('submit')!.length, 'reset 后可再提交').toBe(2)
@@ -1407,10 +1362,16 @@ describe('可分辨断言（防变异存活）', () => {
       { a: 'v' },
     )
     await nextTick()
-    await w.findAll('button').find((b) => b.text().includes('下一步'))!.trigger('click')
+    await w
+      .findAll('button')
+      .find((b) => b.text().includes('下一步'))!
+      .trigger('click')
     await nextTick()
     expect(w.text(), '先到第 2 步').toContain('字段-b')
-    await w.findAll('button').find((b) => b.text() === '重置')!.trigger('click')
+    await w
+      .findAll('button')
+      .find((b) => b.text() === '重置')!
+      .trigger('click')
     await nextTick()
     expect(w.text(), '回到第 1 步').toContain('字段-a')
     expect(w.text(), '第 2 步字段消失').not.toContain('字段-b')
@@ -1479,7 +1440,10 @@ describe('可分辨断言（防变异存活）', () => {
     await w.find('input').setValue('')
     await nextTick()
     expect(w.text(), '清空后不可见').not.toContain('字段-b')
-    await w.findAll('button').find((b) => b.text() === '重置')!.trigger('click')
+    await w
+      .findAll('button')
+      .find((b) => b.text() === '重置')!
+      .trigger('click')
     await nextTick()
     expect(w.text(), 'reset 后恢复可见').toContain('字段-b')
   })
@@ -1502,10 +1466,7 @@ describe('可分辨断言（防变异存活）', () => {
 
   /* group 名作为段落标题。 */
   it('**group 名作为段落标题渲染**', async () => {
-    const w = mountBuilder(
-      { fields: [field('a', 'text', { group: '基本信息' })] } as FormSchema,
-      {},
-    )
+    const w = mountBuilder({ fields: [field('a', 'text', { group: '基本信息' })] } as FormSchema, {})
     await nextTick()
     expect(w.text(), 'group 名应在标题位置').toContain('基本信息')
   })
@@ -1538,10 +1499,7 @@ describe('可分辨断言（防变异存活）', () => {
   })
 
   it('**flex 容器 columns 归一为 24 但不进 DOM**（span 计算用）', async () => {
-    const w = mountBuilder(
-      { fields: [inContainer('a', 'text', { id: 'c1', type: 'flex' })] } as FormSchema,
-      {},
-    )
+    const w = mountBuilder({ fields: [inContainer('a', 'text', { id: 'c1', type: 'flex' })] } as FormSchema, {})
     await nextTick()
     expect((w.find('.fb-fields').element as HTMLElement).style.getPropertyValue('--fb-cols')).toBe('')
   })
@@ -1551,11 +1509,16 @@ describe('可分辨断言（防变异存活）', () => {
     const w = mountBuilder(
       {
         fields: [
-          inContainer('a', 'text', {
-            id: 'cc',
-            type: 'collapse',
-            collapseItems: [{ title: '折叠一', expanded: true }],
-          }, 0),
+          inContainer(
+            'a',
+            'text',
+            {
+              id: 'cc',
+              type: 'collapse',
+              collapseItems: [{ title: '折叠一', expanded: true }],
+            },
+            0,
+          ),
         ],
       } as FormSchema,
       {},
@@ -1591,16 +1554,12 @@ describe('可分辨断言（防变异存活）', () => {
     }
   })
 
-
   /* 外部 modelValue 同步：保留（已能杀「if (false)」变异） */
 
   /* submitLocked 不看 submitMode：once 模式 stopSubmit 后按钮仍锁，multiple 不锁。
      两条对照才能把「只看 hasSubmitted」的变异杀掉。 */
   it('**once 模式 stopSubmit 后按钮仍锁**（submitLocked 与 in-flight 解耦）', async () => {
-    const w = mountBuilder(
-      { fields: [field('a', 'text')], submitMode: 'once' } as FormSchema,
-      { a: 'v' },
-    )
+    const w = mountBuilder({ fields: [field('a', 'text')], submitMode: 'once' } as FormSchema, { a: 'v' })
     await nextTick()
     await w.find('form.fb-form').trigger('submit')
     ;(w.vm as unknown as { stopSubmit: () => void }).stopSubmit()
@@ -1610,10 +1569,7 @@ describe('可分辨断言（防变异存活）', () => {
   })
 
   it('**multiple 模式 stopSubmit 后可再提交**（不锁按钮）', async () => {
-    const w = mountBuilder(
-      { fields: [field('a', 'text')], submitMode: 'multiple' } as FormSchema,
-      { a: 'v' },
-    )
+    const w = mountBuilder({ fields: [field('a', 'text')], submitMode: 'multiple' } as FormSchema, { a: 'v' })
     await nextTick()
     await w.find('form.fb-form').trigger('submit')
     ;(w.vm as unknown as { stopSubmit: () => void }).stopSubmit()
@@ -1633,10 +1589,7 @@ describe('可分辨断言（防变异存活）', () => {
   it('**stopSubmit 清掉旧的兜底 timer**（旧 timer 到期不会覆盖新提交状态）', async () => {
     vi.useFakeTimers()
     try {
-      const w = mountBuilder(
-        { fields: [field('a', 'text')], submitMode: 'multiple' } as FormSchema,
-        { a: 'v' },
-      )
+      const w = mountBuilder({ fields: [field('a', 'text')], submitMode: 'multiple' } as FormSchema, { a: 'v' })
       await nextTick()
       await w.find('form.fb-form').trigger('submit') // t=0 起 timer A（t=3000 到期）
       // 先推进 1s 把 A/B 的到期点错开（否则两者同时到期，观测不到差异）
@@ -1666,10 +1619,7 @@ describe('可分辨断言（防变异存活）', () => {
   it('**setSubmitting 清掉旧的兜底 timer**', async () => {
     vi.useFakeTimers()
     try {
-      const w = mountBuilder(
-        { fields: [field('a', 'text')] } as FormSchema,
-        { a: 'v' },
-      )
+      const w = mountBuilder({ fields: [field('a', 'text')] } as FormSchema, { a: 'v' })
       await nextTick()
       await w.find('form.fb-form').trigger('submit') // 起 timer A
       const vm = w.vm as unknown as { setSubmitting: (v: boolean) => void }

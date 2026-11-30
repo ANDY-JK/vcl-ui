@@ -97,9 +97,9 @@ describe('基础渲染', () => {
   it('**容器节点默认展开，子节点以缩进渲染**（level → padding-left）', async () => {
     await tree([container('c', [field('k', '字段K')])])
     expect(labels(), '默认展开').toEqual(['卡片', '字段K'])
-    const pad = (i: number) => Number(nodes()[i]!.style.paddingLeft.replace('px', ''))
-    expect(pad(0), '一级 8').toBe(8)
-    expect(pad(1), '二级 8+16=24').toBe(24)
+    const styleOf = (i: number) => nodes()[i]!.getAttribute('style') ?? ''
+    expect(styleOf(0), '一级 8').toContain('--ldo-indent: 8px')
+    expect(styleOf(1), '二级 8+16=24').toContain('--ldo-indent: 24px')
   })
 
   it('**容器节点 aria-expanded=true，叶子节点无此属性**', async () => {
@@ -350,7 +350,17 @@ describe('拖拽：落点三区判定', () => {
   function dragEvt(el: HTMLElement, type: string, rect: { height: number }, clientY: number) {
     Object.defineProperty(el, 'getBoundingClientRect', {
       configurable: true,
-      value: () => ({ top: 0, left: 0, height: rect.height, width: 100, bottom: rect.height, right: 100, x: 0, y: 0, toJSON: () => ({}) }),
+      value: () => ({
+        top: 0,
+        left: 0,
+        height: rect.height,
+        width: 100,
+        bottom: rect.height,
+        right: 100,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }),
     })
     const ev = new Event(type, { bubbles: true, cancelable: true }) as Event & {
       dataTransfer: unknown
@@ -630,7 +640,17 @@ describe('图标与 dataTransfer 细节', () => {
     const stubRect = (el: HTMLElement) =>
       Object.defineProperty(el, 'getBoundingClientRect', {
         configurable: true,
-        value: () => ({ top: 0, left: 0, height: 60, width: 100, bottom: 60, right: 100, x: 0, y: 0, toJSON: () => ({}) }),
+        value: () => ({
+          top: 0,
+          left: 0,
+          height: 60,
+          width: 100,
+          bottom: 60,
+          right: 100,
+          x: 0,
+          y: 0,
+          toJSON: () => ({}),
+        }),
       })
     const fire = (el: HTMLElement, type: string, clientY: number) => {
       stubRect(el)
@@ -654,7 +674,7 @@ describe('搜索：大小写与子树匹配', () => {
   const input = () => document.querySelector('.ldo-search-input') as HTMLInputElement
   async function search(q: string) {
     input().value = q
-        input().dispatchEvent(new Event('input'))
+    input().dispatchEvent(new Event('input'))
     await nextTick()
     await nextTick()
   }

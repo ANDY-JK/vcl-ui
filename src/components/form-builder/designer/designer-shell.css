@@ -30,7 +30,7 @@
    ================================ */
 .ld-shortcuts {
   position: absolute;
-  top: calc(56px * var(--vcl-scale));
+  top: calc(24px * var(--vcl-scale) + var(--vcl-touch-target) + 8px * var(--vcl-scale));
   right: calc(12px * var(--vcl-scale));
   z-index: 30;
   width: calc(280px * var(--vcl-scale));
@@ -95,7 +95,7 @@
   font-size: var(--vcl-text-caption-size);
   line-height: var(--vcl-text-caption-line);
   font-weight: 700;
-  letter-spacing: 0.6px;
+  letter-spacing: var(--vcl-text-caption-tracking);
   text-transform: uppercase;
   color: var(--vcl-color-text-muted, #94a3b8);
 }

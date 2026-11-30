@@ -85,13 +85,15 @@ const tableRows = computed(() =>
     <Skeleton v-if="loading" :rows="4" />
     <Empty v-else-if="error" :description="error" />
     <Empty v-else-if="!rows.length" />
-    <ChartTable
-      v-else
-      :option="chartOption"
-      :columns="columns"
-      :table-data="tableRows"
-      :table-title="field.label"
-      height="300px"
-    />
+    <ChartTable v-else :option="chartOption" :columns="columns" :table-data="tableRows" :table-title="field.label" />
   </div>
 </template>
+
+<style scoped>
+/* ChartTable 根 .ct-root 是 height:100%，需父级给确定高度才会跟随；
+   原 height="300px" 属性落到 .ct-root 上（div 不认 height 属性）从不生效，
+   改由外层容器按缩放曲线给定高度。.ct-root 的 min-height 仍作下限。 */
+.fb-display-chart-table {
+  height: calc(300px * var(--vcl-scale));
+}
+</style>

@@ -37,7 +37,7 @@ const tableDesign = (apiUrl: string) => ({
 })
 
 test.describe('展示类 · api 数据源走真实 HTTP', () => {
-  test('同源接口：真实数据被拉取并渲染成表格', async ({ page }) => {
+  test('同源接口：真实数据被拉取并渲染', async ({ page }) => {
     const requested: string[] = []
     page.on('request', (r) => {
       if (r.url().includes('/api/lowcode-demo/rows')) requested.push(r.url())
@@ -48,11 +48,15 @@ test.describe('展示类 · api 数据源走真实 HTTP', () => {
     // 真实接口确实被请求了一次
     await expect.poll(() => requested.length, { timeout: 15_000 }).toBeGreaterThan(0)
 
-    // 真实数据落到页面上（端点的固定数据，见 vite.config 的 lowcodeDemoApiPlugin）
-    await expect(page.getByText('门店 A · 冷藏柜')).toBeVisible({ timeout: 15_000 })
-    await expect(page.getByText('SP-1001')).toBeVisible()
+    // 真实数据落到页面上（端点的固定数据，见 vite.config 的 lowcodeDemoApiPlugin）。
+    // 表格 / 卡片两种视图都可能命中同一段文案（DataTable 按容器宽切换，分享页在
+    // 1280 视口下容器只有 648px → 卡片视图），所以只认当前**可见**的那个，
+    // 本条用例守的是「真实 HTTP → 渲染」链路，不是某一种视图形态。
+    const visibleSpan = (text: string) => page.locator('span:visible').filter({ hasText: text }).first()
+    await expect(visibleSpan('门店 A · 冷藏柜')).toBeVisible({ timeout: 15_000 })
+    await expect(visibleSpan('SP-1001')).toBeVisible()
     // 配置的列标题生效（而不是用原始字段名）
-    await expect(page.getByText('编号', { exact: true })).toBeVisible()
+    await expect(visibleSpan('编号')).toBeVisible()
   })
 
   test('外域接口：默认被拦，零请求，并显示拒绝原因', async ({ page }) => {

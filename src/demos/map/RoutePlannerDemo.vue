@@ -674,6 +674,8 @@ onMounted(() => {
 .btn-key,
 .btn-clear {
   padding: calc(6px * var(--vcl-scale)) calc(14px * var(--vcl-scale));
+  /* 触控热区（WCAG 2.5.8）：padding 撑出的高度在等比曲线 0.55 档只剩 20px */
+  min-height: var(--vcl-touch-target);
   border-radius: calc(6px * var(--vcl-scale));
   font-size: calc(13px * var(--vcl-scale));
   cursor: pointer;
@@ -696,6 +698,8 @@ onMounted(() => {
 
 .btn-export {
   padding: calc(6px * var(--vcl-scale)) calc(14px * var(--vcl-scale));
+  /* 触控热区（WCAG 2.5.8）：同上，等比曲线 0.55 档高度只剩 20px */
+  min-height: var(--vcl-touch-target);
   border-radius: calc(6px * var(--vcl-scale));
   font-size: calc(13px * var(--vcl-scale));
   cursor: pointer;
@@ -1051,6 +1055,8 @@ onMounted(() => {
 
 .days-input {
   width: calc(36px * var(--vcl-scale));
+  /* 触控热区（WCAG 2.5.8）：36 × 0.55 = 20px，托到 24 */
+  min-width: var(--vcl-touch-target);
   padding: calc(5px * var(--vcl-scale)) 2px;
   border: none;
   outline: none;

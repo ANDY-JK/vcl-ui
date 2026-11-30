@@ -22,11 +22,15 @@
   inset-inline-start: var(--vcl-ctrl-padding-x, calc(14px * var(--vcl-scale)));
   top: 50%;
   transform: translateY(-50%);
-  font-size: calc(14px * var(--vcl-scale));
+  /* 字号保 12px 可读下限：1024（scale=0.55）下原 7.7px 比输入正文还小，
+     聚焦上浮时又突涨到 12px，出现「小标签比正文大」的层级倒挂。
+     代价是窄屏静止标签反比正文大，与 raised 态同一可读性取舍。 */
+  font-size: max(12px, calc(14px * var(--vcl-scale)));
   color: var(--vcl-color-text-muted);
   pointer-events: none;
   transition: all var(--vcl-transition-fast);
-  line-height: 1;
+  /* 只加字号不加行高时 12px 字上下各被裁约 1px（1.35 才容得下下伸墨迹） */
+  line-height: 1.35;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -39,7 +43,7 @@
   transform: translateY(-50%);
   /* 字号走缩放但保 12px 可读下限：0.9 下原 9.9px 比正文 12.6px 还小一档且明显发虚 */
   font-size: max(12px, calc(11px * var(--vcl-scale)));
-  line-height: var(--vcl-text-caption-line);
+  line-height: 1.35;
   color: var(--vcl-color-primary-on-surface);
   background: var(--fl-label-bg, var(--vcl-color-surface));
   padding: 0 var(--vcl-space-1);

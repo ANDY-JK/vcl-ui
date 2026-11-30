@@ -23,9 +23,9 @@ interface Props {
   title?: string
   /** 滑出方位（默认右侧） */
   placement?: 'left' | 'right' | 'top' | 'bottom'
-  /** 抽屉宽度（默认 'min(380px, 88vw)'） */
+  /** 抽屉宽度（默认 'min(calc(380px * var(--vcl-scale)), 88vw)'） */
   width?: string
-  /** 抽屉高度（上下方位时生效，默认 'min(300px, 60vh)'） */
+  /** 抽屉高度（上下方位时生效，默认 'min(calc(300px * var(--vcl-scale)), 60vh)'） */
   height?: string
   /** 显示右上角关闭按钮（默认开） */
   closable?: boolean
@@ -47,8 +47,8 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   title: '',
   placement: 'right',
-  width: 'min(380px, 88vw)',
-  height: 'min(300px, 60vh)',
+  width: 'min(calc(380px * var(--vcl-scale)), 88vw)',
+  height: 'min(calc(300px * var(--vcl-scale)), 60vh)',
   closable: true,
   maskClosable: true,
   destroyOnClose: true,

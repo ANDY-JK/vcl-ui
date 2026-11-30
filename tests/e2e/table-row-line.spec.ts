@@ -10,15 +10,24 @@ const W = 1440
 const H = 900
 
 const SCOPE = '.row-line-demo'
-const firstTd = (trClasses: string) =>
-  `${SCOPE} tbody tr.${trClasses.split(' ').join('.')} td:first-child`
+const firstTd = (trClasses: string) => `${SCOPE} tbody tr.${trClasses.split(' ').join('.')} td:first-child`
 
-/** 页面 --vcl-scale 当前值（宽度做了 calc(Npx*scale)，断言须跟着 scale 走） */
+/** 页面 --vcl-scale 当前值（宽度做了 calc(Npx*scale)，断言须跟着 scale 走）
+ *
+ * 不能直接 Number(getComputedStyle(...).getPropertyValue('--vcl-scale'))：
+ * 自定义属性的计算值是未化简的记号流，2026-11-30 曲线改成 clamp(0.55, calc(...), 0.9) 后
+ * 读出来是一整串文本，Number() 得 NaN。借 100px × scale 的隐藏探针量真实渲染值，
+ * 曲线改形状也不用动这里。
+ */
 async function readScale(page: import('@playwright/test').Page): Promise<number> {
   return page.evaluate(() => {
-    const v = getComputedStyle(document.documentElement).getPropertyValue('--vcl-scale').trim()
-    const n = Number(v)
-    if (!Number.isFinite(n) || n <= 0) throw new Error(`--vcl-scale 解析失败: ${v}`)
+    const probe = document.createElement('div')
+    probe.style.cssText = 'position:absolute;visibility:hidden;width:calc(100px * var(--vcl-scale));'
+    document.body.appendChild(probe)
+    const w = probe.getBoundingClientRect().width
+    probe.remove()
+    const n = w / 100
+    if (!Number.isFinite(n) || n <= 0) throw new Error(`--vcl-scale 探针量不到: ${w}`)
     return n
   })
 }

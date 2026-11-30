@@ -12,7 +12,7 @@ interface Props {
   variant?: 'primary' | 'success' | 'warning' | 'danger'
   /** 显示百分比文字 */
   showText?: boolean
-  /** 轨道高度（px，默认 6） */
+  /** 轨道高度（px，按 --vcl-scale 缩放，默认 6） */
   height?: number
   /** 条纹轨道 */
   striped?: boolean
@@ -257,7 +257,8 @@ onUnmounted(unbindWindowPointer)
 
   <!-- ========== 只读进度条模式 ========== -->
   <div v-else class="progress-wrap">
-    <div class="progress-track" :style="{ height: height + 'px' }">
+    <!-- 高度走自定义属性交给 CSS 做 calc：内联 calc(... * var()) 在 happy-dom 里会被丢弃 -->
+    <div class="progress-track" :style="{ '--pb-height': `${height}px` }">
       <div
         class="progress-fill"
         :class="[`fill-${variant}`, { striped, animated }]"

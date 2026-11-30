@@ -9,6 +9,7 @@ import type { WriteEntry } from './cell-types'
 import { isColumnReadonly } from './cell-types'
 import { clampFloatingPosition, markLayerOpen } from './utils'
 import { computeFloatingPosition } from '@/components/_internal/useFloating'
+import { readVclScale } from '@/components/_internal/scale'
 
 /** 单元格图片单击开灯箱的等待：留出双击判定的窗口 */
 const _LIGHTBOX_CLICK_DELAY_MS = 280
@@ -161,8 +162,10 @@ export function useTableCellMenus(
     const td = event.currentTarget as HTMLElement
     const rect = td.getBoundingClientRect()
     _optDropTriggerRect = rect
-    // 预估下拉面板高度：每项 32px + 内边距
-    const estMenuH = Math.min(320, Math.max(120, col.options!.length * 32 + 12))
+    // 预估下拉面板高度：每项 32px 设计尺寸 + 内边距，随 --vcl-scale 缩（与 CSS 面板的 clamp 同口径，
+    // 否则首帧翻转判断会在 198~320px 区间把本可向下展开的面板误判为需要向上弹）
+    const s = readVclScale()
+    const estMenuH = Math.min(320 * s, Math.max(120 * s, col.options!.length * 32 * s + 12 * s))
     const result = computeFloatingPosition({
       rect,
       floatingW: Math.max(rect.width, 100),

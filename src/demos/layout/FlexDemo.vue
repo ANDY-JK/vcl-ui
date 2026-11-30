@@ -270,7 +270,11 @@ code {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--vcl-color-primary);
+  /* 白字压主色必须用 -solid（实心底专用色）：--vcl-color-primary 是 #4f6ef7，
+     白字对比 4.28 < 4.5，只有 ≥24px 粗体（axe 判「大字号」，3:1 即可）时才侥幸达标。
+     2026-11-30 等比曲线下调后，24px × 0.6 = 14.4px 落到普通字号，立即判红。
+     改用 -solid 后任何缩放档位都达标。 */
+  background: var(--vcl-color-primary-solid);
   color: white;
   border-radius: calc(6px * var(--vcl-scale));
   font-size: calc(14px * var(--vcl-scale));

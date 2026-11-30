@@ -1,5 +1,6 @@
 // 单例 canvas 复用，避免每次测量创建新元素
 import { fileToBase64 } from '@/components/_internal/utils'
+import { readVclScale } from '@/components/_internal/scale'
 import type { TableRow, CellValue } from '@/components/_internal/api-any'
 
 let _measureCanvas: HTMLCanvasElement | null = null
@@ -184,15 +185,17 @@ export function measureColumnWidth(
   let maxW = 0
   let sawImage = false
   let sawNonImage = false
+  // 列宽是渲染 px：缩略图尺寸与文字字号都随 --vcl-scale 缩，量宽必须同一口径
+  const s = readVclScale()
   for (const row of sample) {
     const raw = getCellText(row[col.key], col, row, 0)
     if (isImageUrl(raw, imageDomains)) {
       sawImage = true
-      maxW = Math.max(maxW, (col.imageSize ?? 40) + 20) // 缩略图宽 + 单元格左右 padding
+      maxW = Math.max(maxW, (col.imageSize ?? 40) * s + 20 * s) // 缩略图宽 + 单元格左右 padding（均乘缩放）
       continue
     }
     if (raw.trim() !== '') sawNonImage = true
-    const lineW = Math.max(...raw.split('\n').map((l) => measureTextWidth(l, 14)), 0)
+    const lineW = Math.max(...raw.split('\n').map((l) => measureTextWidth(l, 14 * s)), 0)
     if (lineW > maxW) maxW = lineW
   }
   return { maxW, allImage: sawImage && !sawNonImage }

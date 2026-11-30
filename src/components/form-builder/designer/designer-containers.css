@@ -41,7 +41,7 @@
 .ldc-canvas-tip {
   margin-inline-start: auto;
   font-size: var(--vcl-fs-10);
-  line-height: calc(14px * var(--vcl-scale));
+  line-height: 1.4;
 }
 
 /* ── 画布缩放控制 ── */
@@ -318,6 +318,7 @@
   justify-content: center;
   min-width: calc(16px * var(--vcl-scale));
   height: calc(14px * var(--vcl-scale));
+  min-height: var(--vcl-fs-9);
   padding: 0 calc(4px * var(--vcl-scale));
   margin-inline-start: calc(4px * var(--vcl-scale));
   font-size: var(--vcl-fs-9);

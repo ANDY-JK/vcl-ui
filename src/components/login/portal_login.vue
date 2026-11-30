@@ -187,7 +187,7 @@ defineExpose({
 @keyframes slideUp {
   from {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(calc(20px * var(--vcl-scale)));
   }
   to {
     opacity: 1;

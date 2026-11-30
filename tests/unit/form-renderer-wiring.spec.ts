@@ -33,10 +33,7 @@ function field(over: Partial<FormField> & { type: string }): FormField {
 }
 
 /** 挂单个字段；`stubs: { FieldError: true }` 与既有 spec 保持一致 */
-function render(
-  f: FormField,
-  opts: { modelValue?: unknown; disabled?: boolean; dynamicOptions?: unknown } = {},
-) {
+function render(f: FormField, opts: { modelValue?: unknown; disabled?: boolean; dynamicOptions?: unknown } = {}) {
   return mount(FormRenderer, {
     props: {
       field: f,
@@ -204,10 +201,10 @@ describe('styleConfig 落地为 CSS 变量', () => {
 
   it('**radius 四档映射**', () => {
     const cases: Array<[string, string]> = [
-      ['default', '6px'],
+      ['default', 'calc(6px * var(--vcl-scale))'],
       ['0px', '0px'],
-      ['12px', '12px'],
-      ['20px', '20px'],
+      ['12px', 'calc(12px * var(--vcl-scale))'],
+      ['20px', 'calc(20px * var(--vcl-scale))'],
     ]
     for (const [radius, expected] of cases) {
       const w = render(field({ type: 'text', props: { styleConfig: { radius } } }))
@@ -293,10 +290,10 @@ describe('styleConfig 落地为 CSS 变量', () => {
   })
 
   it('**controlWidth 空串不下发**', () => {
-    const empty = render(field({ type: 'text', props: { styleConfig: { controlWidth: '' } } }))
-      .find('.fb-renderer').element as HTMLElement
-    const real = render(field({ type: 'text', props: { styleConfig: { controlWidth: '300px' } } }))
-      .find('.fb-renderer').element as HTMLElement
+    const empty = render(field({ type: 'text', props: { styleConfig: { controlWidth: '' } } })).find('.fb-renderer')
+      .element as HTMLElement
+    const real = render(field({ type: 'text', props: { styleConfig: { controlWidth: '300px' } } })).find('.fb-renderer')
+      .element as HTMLElement
     // 对照组证明「下发了就一定在 style 属性里」
     expect(real.getAttribute('style')).toContain('--fb-control-width')
     expect(real.style.getPropertyValue('--fb-control-width')).toBe('300px')
@@ -487,8 +484,12 @@ describe('分发细节', () => {
     // ⚠️ uploadProps.accept 对非 image-upload 恒 undefined，但 Upload 组件 props 有
     //    accept: 'image/*' 默认值 —— VTU 读 props 拿到的是「解析后」的值，
     //    所以这里断言的是「FormRenderer 没有把它覆盖成别的」。
-    const plain = render(field({ type: 'upload' })).findComponent({ name: 'Upload' }).props('accept')
-    const img = render(field({ type: 'image-upload' })).findComponent({ name: 'Upload' }).props('accept')
+    const plain = render(field({ type: 'upload' }))
+      .findComponent({ name: 'Upload' })
+      .props('accept')
+    const img = render(field({ type: 'image-upload' }))
+      .findComponent({ name: 'Upload' })
+      .props('accept')
     expect(plain, '普通 upload 不被覆盖').toBe(img)
     expect(plain).toBe('image/*')
   })
@@ -735,7 +736,10 @@ describe('各分支 v-model 回写（子组件 emit → 父层转发）', () => 
     const after = w.emitted('update:modelValue') ?? []
     expect(after.length, '我的 emit 应新增一次').toBeGreaterThan(before)
     // ⚠️ RendererSerial 的 watch 会在之后自己再生成一个流水号，所以 at(-1) 未必是我的值
-    expect(after.some((e) => e[0] === 'SN-001'), '我的值应被转发').toBe(true)
+    expect(
+      after.some((e) => e[0] === 'SN-001'),
+      '我的值应被转发',
+    ).toBe(true)
   })
 
   it('**serial 在 modelValue 为空时自动生成流水号**（不依赖用户输入）', async () => {

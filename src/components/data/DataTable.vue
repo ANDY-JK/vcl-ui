@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="T extends TableRow = TableRow">
 import { useDataTableScroll } from './useDataTableScroll'
 import { reportError } from '@/components/_internal/runtime-observer'
+import { readVclScale, refreshVclScale } from '@/components/_internal/scale'
 // ⛔ 保护 — 禁止：clamp() → px，table-layout:fixed 删除，列宽计算链路，结构层级
 //    允许：autoFit 开启时外部 col.width 已被禁止，列宽完全由内部动态管理
 //    需我确认：props 增删、默认值修改、模板结构变更、CSS 变量替换
@@ -371,20 +372,24 @@ const _displayDataRef = ref<TableRow[]>([])
 
 // 操作按钮列是否可见 + 动态宽度
 const _hasActions = computed(() => (props.rowActions?.length ?? 0) > 0)
+/** --vcl-scale 真实渲染值：操作列宽 / 行高 / 下拉最小高度都用它换算（resize 时刷新） */
+const _vclScale = ref(readVclScale())
 const _totalCols = computed(
   () => (props.selectable ? 1 : 0) + visibleColumns.value.length + (_hasActions.value ? 1 : 0),
 )
 // 操作列宽度：表头"操作"(28px) + 每个按钮(icon16 + gap4 + 文字12*字数 + 内边距20) + 间距6 + 单元格边距8*2
+// 全部设计尺寸随 --vcl-scale 缩，否则 1024 下按钮文字缩到 6.6px 而列宽仍按 13px/字预留，虚高近一倍
 const _actionColWidth = computed(() => {
   if (!_hasActions.value || !props.rowActions) return 0
+  const s = _vclScale.value
   let btnsW = 0
   for (const act of props.rowActions) {
-    const iconW = act.icon ? 16 + 4 : 0
-    const textW = act.label.length * 13
-    btnsW += iconW + textW + 20 + 6
+    const iconW = act.icon ? 20 * s : 0
+    const textW = act.label.length * 13 * s
+    btnsW += iconW + textW + 20 * s + 6 * s
   }
-  if (btnsW > 0) btnsW -= 6 // 减最后一个按钮的间距
-  return Math.max(60, btnsW + 16) // 不低于 60px + 单元格内边距
+  if (btnsW > 0) btnsW -= 6 * s // 减最后一个按钮的间距
+  return Math.max(60 * s, btnsW + 16 * s) // 不低于 60px + 单元格内边距
 })
 
 // 1. 列管理（含拖拽排序）
@@ -488,9 +493,15 @@ watch(globalSearch, (val) => {
 // 4. 数据核心：排序 + 数据管道 + 分页/虚拟滚动
 // 服务端模式：搜索由后端处理，客户端跳过 searchTerm 过滤（避免只搜当前页）
 const _effectiveSearchTerm = computed(() => (props.searchMode === 'server' ? '' : searchTerm.value))
-// 实际渲染行高 = 基础行高 × 缩放系数（保底 32/26px：缩小到 50% 时文字仍可读、虚拟滚动不溢出）
+// 实际渲染行高 = 基础行高 × 表格内部缩放（保底：原有 32/26px 下限与内容下限取大——
+// 行操作按钮触控热区 24px + 单元格上下 padding，普通 2×8px / 紧凑 2×4px，均随 --vcl-scale 缩）
 // 注：_dense / _zoomY 在此之后声明，computed 回调惰性求值，首次渲染时已初始化
-const _effectiveRowHeight = computed(() => Math.max((_dense.value ? 32 : 40) * _zoomY.value, _dense.value ? 26 : 32))
+const _effectiveRowHeight = computed(() => {
+  const s = _vclScale.value
+  const base = (_dense.value ? 32 : 40) * s
+  const contentFloor = _hasActions.value ? 24 + (_dense.value ? 8 : 16) * s : 0
+  return Math.max(base * _zoomY.value, (_dense.value ? 26 : 32) * s, contentFloor)
+})
 const {
   sortState,
   sortHistory,
@@ -1290,6 +1301,12 @@ const _onScroll = (e: Event) => {
   if (_optDrop.value && !(t instanceof HTMLElement && t.closest('.opt-drop-panel'))) closeOptDrop()
 }
 
+/** resize：--vcl-scale 是视口宽度函数，先刷新比例（虚拟行高/操作列宽依赖它）再走原有的列宽重算 */
+function _onWindowResize() {
+  _vclScale.value = refreshVclScale()
+  onWindowResizeCard()
+}
+
 onMounted(() => {
   _releaseZTop = boostZTop()
   // 原先这里有一条「virtualScroll 需配合 maxHeight」提示：无 maxHeight 的行数无上限表格
@@ -1298,7 +1315,7 @@ onMounted(() => {
   document.addEventListener('keydown', _onKeydown, true)
   document.addEventListener('keydown', onCellKeydown, true)
   document.addEventListener('scroll', _onScroll, true)
-  window.addEventListener('resize', onWindowResizeCard)
+  window.addEventListener('resize', _onWindowResize)
   // 锁定初始容器高度，防止缩放后内容撑大父控件
   nextTick(() => {
     if (props.autoHeight && !props.maxHeight && tableWrapRef.value) {
@@ -1398,7 +1415,7 @@ onUnmounted(() => {
   document.removeEventListener('keydown', _onKeydown, true)
   document.removeEventListener('keydown', onCellKeydown, true)
   document.removeEventListener('scroll', _onScroll, true)
-  window.removeEventListener('resize', onWindowResizeCard)
+  window.removeEventListener('resize', _onWindowResize)
   // 全屏清理：防止组件销毁后残留 DOM/事件/样式。teardown 内部无条件先作废"等待进入全屏"
   // 并还原侧栏（等待期间切路由时 _isFullscreen 还是 false，若留给落地分支会把已卸载组件置为
   // 全屏、导航栏无人复原），再归还节点：onUnmounted 跑在 Vue 摘除根节点之后，被搬到 body 的
@@ -1582,7 +1599,11 @@ provideDataTableContext({
           class="table-scroll"
           :class="{ 'table-scroll-fixed': !!maxHeight }"
           :style="
-            maxHeight ? { maxHeight } : autoHeight ? { '--dt-scroll-min': (_dense ? 32 : 40) * 10 + 'px' } : undefined
+            maxHeight
+              ? { maxHeight }
+              : autoHeight
+                ? { '--dt-scroll-min': `calc(${(_dense ? 32 : 40) * 10}px * var(--vcl-scale))` }
+                : undefined
           "
           @scroll="onScrollTable"
         >
@@ -1723,7 +1744,11 @@ provideDataTableContext({
                   v-if="_hasActions"
                   class="th-actions-col"
                   :class="{ 'col-fixed-right': _hasFixedRightCol }"
-                  :style="{ width: _actionColWidth * _zoomX + 'px', minWidth: 60 * _zoomX + 'px', textAlign: 'center' }"
+                  :style="{
+                    width: _actionColWidth * _zoomX + 'px',
+                    minWidth: 60 * _vclScale * _zoomX + 'px',
+                    textAlign: 'center',
+                  }"
                 >
                   {{ t('table.actions') }}
                 </th>
@@ -1925,7 +1950,10 @@ provideDataTableContext({
                       class="cell-image"
                       loading="lazy"
                       decoding="async"
-                      :style="{ width: (col.imageSize || 40) + 'px', height: (col.imageSize || 40) + 'px' }"
+                      :style="{
+                        width: `calc(${col.imageSize || 40}px * var(--vcl-scale))`,
+                        height: `calc(${col.imageSize || 40}px * var(--vcl-scale))`,
+                      }"
                       @error="onImgError"
                       @click.stop="
                         onImageClick($event, cellVal(row, col.key, rowMetaMap.get(row)?.texts[col.key] ?? ''))
@@ -2080,7 +2108,10 @@ provideDataTableContext({
               maxHeight
                 ? { maxHeight }
                 : autoHeight
-                  ? { '--dt-scroll-min': (_dense ? 32 : 40) * 10 + 'px', maxHeight: _lockedMaxH || undefined }
+                  ? {
+                      '--dt-scroll-min': `calc(${(_dense ? 32 : 40) * 10}px * var(--vcl-scale))`,
+                      maxHeight: _lockedMaxH || undefined,
+                    }
                   : _cardViewHeight
                     ? { maxHeight: _cardViewHeight }
                     : undefined
@@ -2568,7 +2599,6 @@ provideDataTableContext({
               top: _optDrop.top + 'px',
               left: _optDrop.left + 'px',
               minWidth: _optDrop.width + 'px',
-              maxHeight: '320px',
               zIndex: 'var(--vcl-z-tooltip, 3000)',
             }"
             role="listbox"

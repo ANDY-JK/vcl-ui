@@ -21,7 +21,7 @@
 
 | 属性 | 类型 | 默认值 | 必填 | 说明 |
 | --- | --- | --- | --- | --- |
-| `maxWidth` | `string` | `'960px'` | 否 | 容器最大宽度，CSS 值，默认 960px |
+| `maxWidth` | `string` | `'calc(960px * var(--vcl-scale))'` | 否 | 容器最大宽度，CSS 值，默认 960px |
 | `hideBrand` | `boolean` | `false` | 否 | 强制隐藏左侧品牌面板 |
 | `minHeight` | `string` | `'100%'` | 否 | 容器最小高度，CSS 值，默认 100% |
 | `tenantMode` | `boolean` | `false` | 否 | 租户登录模式 |
@@ -68,7 +68,7 @@
 
 | 属性 | 类型 | 默认值 | 必填 | 说明 |
 | --- | --- | --- | --- | --- |
-| `maxWidth` | `string` | `'960px'` | 否 | 容器最大宽度，CSS 值，默认 960px |
+| `maxWidth` | `string` | `'calc(960px * var(--vcl-scale))'` | 否 | 容器最大宽度，CSS 值，默认 960px |
 | `hideBrand` | `boolean` | `false` | 否 | 强制隐藏左侧品牌面板 |
 | `minHeight` | `string` | `'100vh'` | 否 | 容器最小高度，CSS 值，默认 100vh |
 | `loading` | `boolean` | `false` | 否 | 外部控制加载态（如 API 请求中） |
@@ -102,7 +102,7 @@
 
 | 属性 | 类型 | 默认值 | 必填 | 说明 |
 | --- | --- | --- | --- | --- |
-| `maxWidth` | `string` | `'960px'` | 否 | 容器最大宽度，CSS 值，默认 960px |
+| `maxWidth` | `string` | `'calc(960px * var(--vcl-scale))'` | 否 | 容器最大宽度，CSS 值，默认 960px |
 | `hideBrand` | `boolean` | `false` | 否 | 强制隐藏左侧品牌面板 |
 | `minHeight` | `string` | `'100vh'` | 否 | 容器最小高度，CSS 值，默认 100vh |
 | `loading` | `boolean` | `false` | 否 | 外部控制加载态（如 API 请求中） |

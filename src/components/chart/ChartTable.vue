@@ -215,7 +215,7 @@ function onChartReady(inst: ECharts) {
     <!-- .has-table 限定堆叠样式只在表格在场时生效；表格开关关掉后不得残留 vertical
          （开关不触发 ResizeObserver，isVertical 可能停在 true） -->
     <div class="ct-body" :class="{ vertical: isVertical && showTableLocal, 'has-table': showTableLocal }">
-      <div class="ct-chart" :style="{ width: chartWidth, minWidth: CHART_MIN_W + 'px' }">
+      <div class="ct-chart" :style="{ width: chartWidth }">
         <Chart
           :type="type"
           :option="option"

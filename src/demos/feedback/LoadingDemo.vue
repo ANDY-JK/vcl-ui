@@ -184,8 +184,8 @@ const loading = ref(true)
           <tr>
             <td><code>height</code></td>
             <td>string</td>
-            <td>'14px'</td>
-            <td>骨架块高度（默认 '14px'）</td>
+            <td>'calc(14px * var(--vcl-scale))'</td>
+            <td>骨架块高度（默认 14px，随 --vcl-scale 缩放）</td>
           </tr>
           <tr>
             <td><code>fullscreen</code></td>

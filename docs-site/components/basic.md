@@ -63,7 +63,7 @@
 | `max` | `number` | `99` | 否 | 数字溢出上限，如 99 → 99+，仅当 text 为纯数字或 count 生效时生效 |
 | `count` | `number` | — | 否 | 数字徽标：显示数量；与 text 同时传入时 text 优先 |
 | `color` | `string` | — | 否 | 自定义背景色（CSS 颜色或变量，默认随 variant） |
-| `offset` | `[number, number]` | — | 否 | 角标偏移 [x, y]：正 x 向右、正 y 向下（仅 sup 角标模式生效） |
+| `offset` | `[number, number]` | — | 否 | 角标偏移 [x, y]：正 x 向右、正 y 向下（仅 sup 角标模式生效）；单位按设计 px 随 --vcl-scale 缩放 |
 | `showZero` | `boolean` | `false` | 否 | count=0 时仍显示（默认 count=0 隐藏） |
 | `hidden` | `boolean` | `false` | 否 | 强制隐藏 |
 | `sup` | `boolean` | `false` | 否 | 角标模式：包裹内容时角标定位在右上角（原 Badge 的核心功能） |

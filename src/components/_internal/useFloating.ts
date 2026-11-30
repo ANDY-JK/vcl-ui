@@ -44,6 +44,36 @@ export function getViewportBand(): ViewportBand {
 
 /** resize 连发时合并重算的静默窗口：停止改变这么久才重排一次浮层 */
 const RESIZE_COALESCE_MS = 50
+
+/**
+ * --vcl-scale 的真实渲染值（offset 间距要跟着设计尺寸一起缩）。
+ *
+ * 自定义属性的计算值是未化简的记号流，`getComputedStyle` 读不出数字（本库 tokens.css
+ * 没有 @property 声明）——只能借一个隐藏元素把 `calc(100px * var(--vcl-scale))`
+ * 落进布局再量出来，这与 useDesignerPanels 的探针同源。量到 0（SSR / happy-dom
+ * 不解析 CSS 变量布局）时回落 1，即设计值原样使用。
+ *
+ * 结果缓存：每次 scroll 重排都插删 DOM 不可接受；窗口 resize 时置脏（见 onWindowResize），下一次定位重探。
+ */
+let _renderedScale: number | null = null
+function renderedScale(): number {
+  if (_renderedScale != null) return _renderedScale
+  if (typeof document !== 'undefined' && typeof document.body !== 'undefined') {
+    const probe = document.createElement('div')
+    probe.style.cssText =
+      'position:absolute;visibility:hidden;pointer-events:none;width:calc(100px * var(--vcl-scale));'
+    document.body.appendChild(probe)
+    const pw = probe.getBoundingClientRect().width
+    probe.remove()
+    const scale = pw / 100
+    if (pw > 0 && Number.isFinite(scale) && scale >= 0.1 && scale <= 4) {
+      _renderedScale = scale
+      return scale
+    }
+  }
+  return 1
+}
+
 /**
  * 预定位的兜底高度（TD-92，#390）：**首次打开**还没量过真实高度时的估计值。
  * 面板通常 300~420px，200 是保守下界（宁可少减，不要排到触发器上方之外）。
@@ -295,7 +325,9 @@ export function useFloating(options: FloatingOptions = {}) {
 
   // 配置项在每次定位时读取，而非 setup 时解构：调用方可用 getter 传入随 props 变化的配置
   // （如 Popover 的 offset/minSize 随 isTooltip 切换），否则一次求值后动态改动不生效
-  const optOffset = () => options.offset ?? 4
+  // offset 是设计尺寸（触发器与浮层的间距），与触发器/浮层一起按 --vcl-scale 收放：
+  // 各宿主仍传 6/8/4 的设计值，缩放在这里单点完成，Select/IconPicker/Popover/NotificationCenter 一致生效
+  const optOffset = () => (options.offset ?? 4) * renderedScale()
   const optDirection = () => options.defaultDirection ?? 'down'
   const optMinSize = () => options.minSize ?? 120
   const optMatchWidth = () => options.matchWidth ?? true
@@ -496,11 +528,16 @@ export function useFloating(options: FloatingOptions = {}) {
    * 具体口径见 `shouldListen()`。
    */
   let listenersAttached = false
+  /** 窗口尺寸变化：--vcl-scale 跟着视口走，缓存作废后重探（滚动不走这里，避免每次滚动插删探针） */
+  function onWindowResize() {
+    _renderedScale = null
+    onResize()
+  }
   function attachListeners() {
     if (listenersAttached) return
     if (typeof window === 'undefined') return
     listenersAttached = true
-    window.addEventListener('resize', onResize)
+    window.addEventListener('resize', onWindowResize)
     document.addEventListener('scroll', onScroll, { capture: true, passive: true })
     window.visualViewport?.addEventListener('resize', onViewportChange)
     window.visualViewport?.addEventListener('scroll', onViewportChange, { passive: true })
@@ -509,7 +546,7 @@ export function useFloating(options: FloatingOptions = {}) {
   function detachListeners() {
     if (!listenersAttached) return
     listenersAttached = false
-    window.removeEventListener('resize', onResize)
+    window.removeEventListener('resize', onWindowResize)
     document.removeEventListener('scroll', onScroll, { capture: true })
     window.visualViewport?.removeEventListener('resize', onViewportChange)
     window.visualViewport?.removeEventListener('scroll', onViewportChange)

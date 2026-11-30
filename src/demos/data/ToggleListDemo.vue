@@ -6,11 +6,34 @@ import Card from '@/components/data/Card.vue'
 import Toast from '@/components/feedback/Toast.vue'
 
 // 示例 1：系统设置（Switch 变体）
+// status 是给人看的追加列（extraColumns）：直接塞 is_enabled 会显示成 true/false，
+// 在中文界面里像调试输出。追加列取 status，切换时在 onToggle 里同步。
 const switchItems = ref([
-  { id: 1, display_name: 'WiFi', description: '无线网络连接', is_enabled: true, icon: 'wifi' },
-  { id: 2, display_name: '蓝牙', description: '短距离无线通信', is_enabled: false, icon: 'bluetooth' },
-  { id: 3, display_name: '飞行模式', description: '关闭所有无线连接', is_enabled: false, icon: 'plane' },
-  { id: 4, display_name: '省电模式', description: '降低功耗延长续航', is_enabled: true, icon: 'battery-low' },
+  { id: 1, display_name: 'WiFi', description: '无线网络连接', is_enabled: true, status: '已启用', icon: 'wifi' },
+  {
+    id: 2,
+    display_name: '蓝牙',
+    description: '短距离无线通信',
+    is_enabled: false,
+    status: '已停用',
+    icon: 'bluetooth',
+  },
+  {
+    id: 3,
+    display_name: '飞行模式',
+    description: '关闭所有无线连接',
+    is_enabled: false,
+    status: '已停用',
+    icon: 'plane',
+  },
+  {
+    id: 4,
+    display_name: '省电模式',
+    description: '降低功耗延长续航',
+    is_enabled: true,
+    status: '已启用',
+    icon: 'battery-low',
+  },
 ])
 
 // 示例 2：通知设置（Switch 变体）— 原 ListDemo 的数据
@@ -30,6 +53,8 @@ const buttonItems = ref([
 ])
 
 function onToggle(item: TableRow, val: boolean) {
+  // 追加列（status）随开关同步：ToggleList 只回写 toggleField，展示列由调用方维护
+  if ('status' in item) item.status = val ? '已启用' : '已停用'
   // eslint-disable-next-line no-console -- 演示页事件日志:演示行为的人类可读取证,不进产物
   console.log('toggle', item.display_name, val)
 }
@@ -51,7 +76,7 @@ function onButtonClick(payload: { name: string; phone: string; address: string }
       <ToggleList
         :items="switchItems"
         variant="switch"
-        :extra-columns="[{ key: 'is_enabled', label: '状态' }]"
+        :extra-columns="[{ key: 'status', label: '状态' }]"
         @toggle="onToggle"
       />
     </Card>

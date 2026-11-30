@@ -354,7 +354,14 @@ const displayTitle = computed(() => {
             :title="$t('imagePreview.lineWidth', { w })"
             @click="annoWidth = w"
           >
-            <span :style="{ width: w * 2 + 'px', height: w * 2 + 'px', borderRadius: '50%', background: annoColor }" />
+            <span
+              :style="{
+                width: `calc(${w * 2}px * var(--vcl-scale))`,
+                height: `calc(${w * 2}px * var(--vcl-scale))`,
+                borderRadius: '50%',
+                background: annoColor,
+              }"
+            />
           </button>
         </div>
         <div class="ip-header-right">

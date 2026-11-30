@@ -32,8 +32,9 @@ const initials = computed(() => {
     .toUpperCase()
 })
 
-const sizeMap: Record<string, number> = { sm: 32, md: 40, lg: 56, xl: 72 }
-const fontSizeMap: Record<string, string> = { sm: '12px', md: '14px', lg: '18px', xl: '24px' }
+// 内置档位的尺寸/字号是组件自己的设计尺寸，走等比缩放——落成 CSS 类（.avatar.size-*，见下方样式块），
+// 而不是内联 style：与 Skeleton 同口径；内联 calc 在 happy-dom 会被整条丢弃。
+// 档位像素值不变（32/40/56/72、12/14/18/24），只跟随 --vcl-scale。
 
 // 图片加载失败时回退到 initials 文字头像
 const imgError = ref(false)
@@ -51,13 +52,9 @@ watch(
 </script>
 
 <template>
-  <div
-    class="avatar"
-    :class="[`size-${size}`, `shape-${shape}`]"
-    :style="{ width: sizeMap[size] + 'px', height: sizeMap[size] + 'px' }"
-  >
+  <div class="avatar" :class="[`size-${size}`, `shape-${shape}`]">
     <img v-if="showImg" :src="src" :alt="name || 'avatar'" class="avatar-img" @error="onImgError" />
-    <span v-else class="avatar-text" :style="{ fontSize: fontSizeMap[size] }">
+    <span v-else class="avatar-text">
       {{ initials }}
     </span>
   </div>
@@ -80,6 +77,28 @@ watch(
 }
 .shape-rounded {
   border-radius: var(--vcl-radius-md);
+}
+
+/* 内置档位（= 组件自己的设计尺寸）跟随 --vcl-scale；字号同档位缩，保持头身比例 */
+.avatar.size-sm {
+  width: calc(32px * var(--vcl-scale));
+  height: calc(32px * var(--vcl-scale));
+  font-size: calc(12px * var(--vcl-scale));
+}
+.avatar.size-md {
+  width: calc(40px * var(--vcl-scale));
+  height: calc(40px * var(--vcl-scale));
+  font-size: calc(14px * var(--vcl-scale));
+}
+.avatar.size-lg {
+  width: calc(56px * var(--vcl-scale));
+  height: calc(56px * var(--vcl-scale));
+  font-size: calc(18px * var(--vcl-scale));
+}
+.avatar.size-xl {
+  width: calc(72px * var(--vcl-scale));
+  height: calc(72px * var(--vcl-scale));
+  font-size: calc(24px * var(--vcl-scale));
 }
 
 .avatar-img {

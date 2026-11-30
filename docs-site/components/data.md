@@ -341,7 +341,7 @@
 | `percent` | `number` | `0` | 否 | 进度百分比 0-100（非交互模式） |
 | `variant` | `'primary' \| 'success' \| 'warning' \| 'danger'` | `'primary'` | 否 | 语义色 |
 | `showText` | `boolean` | `true` | 否 | 显示百分比文字 |
-| `height` | `number` | `6` | 否 | 轨道高度（px，默认 6） |
+| `height` | `number` | `6` | 否 | 轨道高度（px，按 --vcl-scale 缩放，默认 6） |
 | `striped` | `boolean` | `false` | 否 | 条纹轨道 |
 | `animated` | `boolean` | `false` | 否 | 流光动画 |
 | `interactive` | `boolean` | `false` | 否 | 交互模式：进度条变滑块（拖拽/键盘/数字输入） |

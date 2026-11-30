@@ -14,13 +14,11 @@ const PANEL_MIN_W = 150
 const PANEL_MAX_W = 420
 
 /**
- * 首开默认宽随视口收放：小屏少占面板、画布优先。
- * 尺子＝tokens.css --vcl-scale 的 JS 镜像。
- *
- * [2026-11-25] --vcl-scale 恒为 1（取消等比缩放，见 tokens.css 同段决策记录），
- * 面板首开宽不再随视口缩放，一律按设计尺寸给（220/190/290），再由
- * PANEL_MIN_W 兜底。用户拖过/存过布局则由 restorePanels 覆盖，永不强行改。
- * 注：拖动下限 PANEL_MIN_W 是可用性地板，不随缩放走（再窄放不下内容）。
+ * 面板宽度存**设计尺寸**（220/190/290，clamp 150~420），渲染时才乘 --vcl-scale：
+ * 模板写 `width: max(150px, calc(Npx * var(--vcl-scale)))`，150px 是可用性地板
+ * （0.55 时 220*0.55=121，纯 calc 会跌破地板，故用 CSS max 兜住）。
+ * 尺子＝tokens.css --vcl-scale（现行曲线 0.55~0.9）。
+ * 用户拖过/存过布局则由 restorePanels 覆盖，永不强行改。
  */
 
 /**
@@ -28,8 +26,8 @@ const PANEL_MAX_W = 420
  * 自定义属性的计算值是未化简的记号流，getComputedStyle 读不出数字；
  * 只有落到布局里才能拿到真值——这是与 CSS 唯一不会失步的镜子，
  * 曲线怎么改它都自动跟。
- * 探针不可用（SSR / 测试环境不解析 CSS 变量布局，量到 0）时回落 1
- * （scale 恒 1 的当前口径；将来若恢复缩放曲线，这里要跟着改）。
+ * 探针不可用（SSR / 测试环境不解析 CSS 变量布局，量到 0）时回落 1。
+ * 拖拽换算与旧值迁移都用它除当前 scale。
  */
 function renderedScale(): number {
   if (typeof document !== 'undefined' && typeof document.body !== 'undefined') {
@@ -45,14 +43,10 @@ function renderedScale(): number {
   return 1
 }
 
-function fittedDefault(base: number, min: number): number {
-  return Math.max(min, Math.round(base * renderedScale()))
-}
-
 export function useDesignerPanels() {
-  const paletteW = ref(fittedDefault(220, PANEL_MIN_W))
-  const outlineW = ref(fittedDefault(190, PANEL_MIN_W))
-  const propsW = ref(fittedDefault(290, PANEL_MIN_W))
+  const paletteW = ref(clampPanelW(220))
+  const outlineW = ref(clampPanelW(190))
+  const propsW = ref(clampPanelW(290))
   const showPalette = ref(true)
   const showOutline = ref(true)
   const showProps = ref(true)
@@ -96,9 +90,10 @@ export function useDesignerPanels() {
         showOutline: boolean
         showProps: boolean
       }>
-      if (typeof saved.paletteW === 'number') paletteW.value = clampPanelW(saved.paletteW)
-      if (typeof saved.outlineW === 'number') outlineW.value = clampPanelW(saved.outlineW)
-      if (typeof saved.propsW === 'number') propsW.value = clampPanelW(saved.propsW)
+      // 旧值是按上一视口缩放后的 px；先除当前 scale 还原成设计值再 clamp
+      if (typeof saved.paletteW === 'number') paletteW.value = clampPanelW(saved.paletteW / renderedScale())
+      if (typeof saved.outlineW === 'number') outlineW.value = clampPanelW(saved.outlineW / renderedScale())
+      if (typeof saved.propsW === 'number') propsW.value = clampPanelW(saved.propsW / renderedScale())
       if (typeof saved.showPalette === 'boolean') showPalette.value = saved.showPalette
       if (typeof saved.showOutline === 'boolean') showOutline.value = saved.showOutline
       if (typeof saved.showProps === 'boolean') showProps.value = saved.showProps
@@ -141,7 +136,8 @@ export function useDesignerPanels() {
     const startW = key === 'palette' ? paletteW.value : key === 'outline' ? outlineW.value : propsW.value
     resizing.value = key
     const onMove = (ev: MouseEvent): void => {
-      const next = clampPanelW(startW + (ev.clientX - startX) * dir)
+      // 光标位移是屏幕 px；除当前 scale 换算成设计值增量，否则 splitter 跟不上光标
+      const next = clampPanelW(startW + ((ev.clientX - startX) * dir) / renderedScale())
       if (key === 'palette') paletteW.value = next
       else if (key === 'outline') outlineW.value = next
       else propsW.value = next

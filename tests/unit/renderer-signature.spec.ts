@@ -7,9 +7,9 @@
  * （`findComponent(...).vm.$emit(...)`）——**签字绘制逻辑本身 6 个函数全未覆盖**。
  * 这个组件是低代码表单里唯一需要 canvas 手写交互的字段，失败模式都在这里：
  *
- * ① **坐标换算**（`signaturePoint`）—— canvas 有 `width/height` 属性尺寸（400×120）
- *    与 CSS 显示尺寸（`100%` × `120px * scale`），二者不一致时必须按 `rect` 缩放，
- *    否则高分辨率屏/缩放下笔迹整体偏移。
+ * ① **坐标换算**（`signaturePoint`）—— canvas 位图按「CSS 显示尺寸 × dpr」同步
+ *    （`syncBitmapSize`），故 `canvas.width / rect.width` 恒为 dpr；点坐标需按 `rect`
+ *    缩放到内部像素，否则高分辨率屏/缩放下笔迹整体偏移。
  * ② **指针捕获**（`startSignature`）—— 笔迹滑出画布若不 `setPointerCapture`，
  *    后续 `pointermove` 不再派发，线断在边界；老内核不支持时要能退化（try/catch）。
  * ③ **绘制结束即回写 dataURL**（`endSignature`）—— 保证提交时签名字段有值；
@@ -47,6 +47,7 @@ function makeFakeCtx(): FakeCtx & Record<string, ReturnType<typeof vi.fn>> {
       if (k === 'getImageData') {
         if (!(k in t)) {
           t[k] = vi.fn(() => {
+            // 默认位图 = RECT 200×60 × dpr2 = 400×120，按新位图给数据尺寸
             const n = 400 * 120 * 4
             const data = new Uint8ClampedArray(n)
             if (_fakeInk) for (let i = 0; i < n; i += 4) data[i + 3] = 255
@@ -72,6 +73,7 @@ let ctx: ReturnType<typeof makeFakeCtx>
 const origGetContext = HTMLCanvasElement.prototype.getContext
 const origToDataURL = HTMLCanvasElement.prototype.toDataURL
 const origGetBCR = HTMLCanvasElement.prototype.getBoundingClientRect
+const origDPR = window.devicePixelRatio
 
 const PNG_URL = 'data:image/png;base64,SAVED'
 const RECT = { left: 10, top: 20, width: 200, height: 60 }
@@ -95,6 +97,8 @@ function ptr(x: number, y: number, pointerId = 1) {
 }
 
 beforeEach(() => {
+  // 位图按「显示尺寸 × dpr」归一：固定 dpr=2，默认 RECT 200×60 → 位图 400×120
+  window.devicePixelRatio = 2
   ctx = makeFakeCtx()
   HTMLCanvasElement.prototype.getContext = vi.fn(() => ctx) as never
   HTMLCanvasElement.prototype.toDataURL = vi.fn(() => PNG_URL) as never
@@ -105,6 +109,7 @@ afterEach(() => {
   HTMLCanvasElement.prototype.getContext = origGetContext
   HTMLCanvasElement.prototype.toDataURL = origToDataURL
   HTMLCanvasElement.prototype.getBoundingClientRect = origGetBCR
+  window.devicePixelRatio = origDPR
   document.body.innerHTML = ''
   _fakeInk = true
   vi.restoreAllMocks()
@@ -113,11 +118,13 @@ afterEach(() => {
 /* ═══════════ 模板结构 ═══════════ */
 
 describe('模板结构', () => {
-  it('**canvas 属性尺寸 400×120**（与 CSS 显示尺寸解耦）', () => {
+  it('**位图尺寸 = 显示尺寸 × dpr，且保持 400:120 比例**', () => {
     const w = mountSig()
     const c = canvasOf(w)
-    expect(c.getAttribute('width')).toBe('400')
-    expect(c.getAttribute('height')).toBe('120')
+    const dpr = window.devicePixelRatio || 1
+    expect(c.width, '宽 = rect.width × dpr').toBe(Math.round(RECT.width * dpr))
+    expect(c.height, '高 = rect.height × dpr').toBe(Math.round(RECT.height * dpr))
+    expect(c.width / c.height, '横纵同比例（400:120）').toBeCloseTo(400 / 120, 5)
   })
 
   it('**清除按钮文案走 i18n**（formBuilder.clear）', () => {
@@ -139,13 +146,14 @@ describe('signaturePoint 坐标换算（CSS 尺寸 → canvas 内部像素）', 
     expect(ctx.moveTo, '换算后应到 (200,60)').toHaveBeenCalledWith(200, 60)
   })
 
-  it('**非等比缩放分别作用在 x/y 上**（宽 200 高 40 → sx=2、sy=3）', async () => {
+  it('**位图随显示尺寸×dpr 归一，x/y 同倍缩放**（宽 200 高 40 → sx=sy=dpr）', async () => {
     HTMLCanvasElement.prototype.getBoundingClientRect = vi.fn(
       () => ({ left: 0, top: 0, width: 200, height: 40 }) as DOMRect,
     ) as never
     const w = mountSig()
     await w.find('canvas').trigger('pointerdown', ptr(50, 10))
-    expect(ctx.moveTo).toHaveBeenCalledWith(100, 30) // x: 50×2, y: 10×3
+    const dpr = window.devicePixelRatio || 1
+    expect(ctx.moveTo).toHaveBeenCalledWith(50 * dpr, 10 * dpr)
   })
 
   it('**原点偏移被扣除**（点击点在显示区内相对坐标）', async () => {
@@ -154,8 +162,9 @@ describe('signaturePoint 坐标换算（CSS 尺寸 → canvas 内部像素）', 
     ) as never
     const w = mountSig()
     await w.find('canvas').trigger('pointerdown', ptr(150, 230))
-    // 区内 (50, 30)，缩放 1 → 原样
-    expect(ctx.moveTo).toHaveBeenCalledWith(50, 30)
+    // 区内 (50, 30)，× dpr
+    const dpr = window.devicePixelRatio || 1
+    expect(ctx.moveTo).toHaveBeenCalledWith(50 * dpr, 30 * dpr)
   })
 })
 
@@ -166,7 +175,8 @@ describe('startSignature 起笔', () => {
     const w = mountSig()
     await w.find('canvas').trigger('pointerdown', ptr(10, 20))
     expect(ctx.strokeStyle).toBe('#1e293b')
-    expect(ctx.lineWidth).toBe(2)
+    // lineWidth 是位图像素：2 CSS px × (位图/显示) 比例（= dpr）
+    expect(ctx.lineWidth).toBe(2 * (window.devicePixelRatio || 1))
     expect(ctx.lineCap).toBe('round')
   })
 

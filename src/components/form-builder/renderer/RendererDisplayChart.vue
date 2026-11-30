@@ -60,6 +60,6 @@ const chartOption = computed(() => (isOption.value ? (raw.value as Record<string
     <Skeleton v-if="loading" :rows="4" />
     <Empty v-else-if="error" :description="error" />
     <Empty v-else-if="!rows.length" />
-    <Chart v-else :option="chartOption" height="320px" />
+    <Chart v-else :option="chartOption" height="calc(320px * var(--vcl-scale))" />
   </div>
 </template>

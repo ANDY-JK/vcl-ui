@@ -24,7 +24,7 @@ export function useContainerStates() {
       '--fb-flex-justify':
         c.justify === 'center' ? 'center' : c.justify === 'space-between' ? 'space-between' : 'flex-start',
     }
-    if (c.gap !== undefined) s['--fb-flex-gap'] = `${Math.max(0, Number(c.gap) || 0)}px`
+    if (c.gap !== undefined) s['--fb-flex-gap'] = `calc(${Math.max(0, Number(c.gap) || 0)}px * var(--vcl-scale))`
     return s
   }
 

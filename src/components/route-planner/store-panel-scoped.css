@@ -16,6 +16,8 @@
 
 .btn-add {
   padding: var(--vcl-space-1) calc(14px * var(--vcl-scale));
+  /* 触控热区（WCAG 2.5.8）：仅靠 padding 撑高，窄屏缩放后会掉到 21px */
+  min-height: var(--vcl-touch-target);
   background: var(--vcl-color-primary);
   color: var(--vcl-color-surface);
   border: none;

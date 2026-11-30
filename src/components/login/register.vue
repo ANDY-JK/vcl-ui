@@ -157,7 +157,7 @@ const props = withDefaults(
     requirePhone?: boolean
   }>(),
   {
-    maxWidth: '960px',
+    maxWidth: 'calc(960px * var(--vcl-scale))',
     hideBrand: false,
     minHeight: '100vh',
     loading: false,

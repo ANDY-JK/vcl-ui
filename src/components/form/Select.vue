@@ -229,7 +229,7 @@ const {
 } = useFloating({
   offset: 4,
   defaultDirection: 'down',
-  minSize: 160,
+  minSize: 100,
   zIndex: props.zIndex,
   // 日期/时间面板固有宽度，不随触发器拉伸（列表型面板仍与触发器同宽）
   matchWidth: !isDateTime.value,

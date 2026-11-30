@@ -7,6 +7,7 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useT } from '@/components/_internal/i18n'
 import IconSvg from '@/components/basic/IconSvg.vue'
 import { computeFloatingPosition, getViewportBand } from '@/components/_internal/useFloating'
+import { readVclScale } from '@/components/_internal/scale'
 import { markLayerOpen, matchPinyin, colTitle, sortColumnsByOrder } from './composables/utils'
 import { injectDataTableContext } from './composables/context'
 import type { Column } from './composables/types'
@@ -40,6 +41,8 @@ const colSettingsRef = ref<HTMLElement | null>(null)
 const colSettingsAnchor = ref<HTMLElement | null>(null)
 // 面板宽度：380 → 480（2026-11-26 改版）。原型口径就是 ~480：
 // 新表头有 6 条列轨（勾选/排序/筛选/列名/宽度/顺序固定），380px 下列名列被压到只剩一个字。
+// ⚠️ 这是**设计尺寸**：实际渲染宽是 CSS 的 min(480px * var(--vcl-scale), 96vw)，
+// 定位算法必须按同一口径换算（floatingW 见 updateColSettingsPosition），否则左缘会多推。
 const _colSettingsWidth = 480
 let colSettingsViewportTimer: ReturnType<typeof setTimeout> | null = null
 /** 面板列列表：全部列（含隐藏列），按当前拖拽顺序 */
@@ -76,7 +79,7 @@ function updateColSettingsPosition() {
   }
   const result = computeFloatingPosition({
     rect,
-    floatingW: _colSettingsWidth,
+    floatingW: Math.min(_colSettingsWidth * readVclScale(), window.innerWidth * 0.96),
     floatingH: 300,
     offset: 4,
     defaultDirection: 'down',
@@ -84,9 +87,7 @@ function updateColSettingsPosition() {
   })
   _colSettingsAbove.value = result.direction === 'up'
   const initialAvail =
-    result.direction === 'up'
-      ? Math.max(120, rect.top - band.top - 12)
-      : Math.max(120, band.bottom - rect.bottom - 12)
+    result.direction === 'up' ? Math.max(120, rect.top - band.top - 12) : Math.max(120, band.bottom - rect.bottom - 12)
   const initialMaxH = clampColSettingsMaxHeight(initialAvail, band)
   _colSettingsStyle.value =
     result.direction === 'up'
@@ -120,7 +121,11 @@ function updateColSettingsPosition() {
       const avail = Math.max(120, curBand.bottom - curRect.bottom - 12)
       const maxH = clampColSettingsMaxHeight(avail, curBand)
       const top = Math.min(curRect.bottom + 4, curBand.bottom - 8 - Math.min(h, maxH))
-      _colSettingsStyle.value = { top: `${Math.max(curBand.top + 8, top)}px`, left: `${result.left}px`, maxHeight: `${maxH}px` }
+      _colSettingsStyle.value = {
+        top: `${Math.max(curBand.top + 8, top)}px`,
+        left: `${result.left}px`,
+        maxHeight: `${maxH}px`,
+      }
     }
     // 最终兜底：键盘弹起后触发按钮本身可能已落在可视区之外（rect.top > band.bottom），
     // 上面按锚点算出的 top + maxHeight 仍会越过可视底边（2026-11-29 实测 496 > 400）。

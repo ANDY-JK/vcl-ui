@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 电子签字字段 — canvas 手写签名，绘制结束回写 dataURL，挂载时回显已有签名
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useT } from '@/components/_internal/i18n'
 import type { FormField } from '../types'
 
@@ -62,7 +62,9 @@ function startSignature(e: PointerEvent): void {
   const ctx = canvas.getContext('2d')
   if (!ctx) return
   ctx.strokeStyle = '#1e293b'
-  ctx.lineWidth = 2
+  // lineWidth 是位图像素：按位图/CSS 比例换算，屏幕上恒为约 2 CSS px
+  // （每次起笔都重设：重设位图后 ctx 状态被清也不受影响）
+  ctx.lineWidth = 2 * (canvas.width / canvas.getBoundingClientRect().width)
   ctx.lineCap = 'round'
   ctx.beginPath()
   const p = signaturePoint(e)
@@ -91,8 +93,8 @@ function drawSignature(e: PointerEvent): void {
  * 全透明即视为空白，不回写（与"单击不回写"同一语义：空白签名不是签名）。
  *
  * 为什么用 getImageData 而不是逐笔记录：压感笔的 alpha 由浏览器合成，
- * JS 侧拿不到"这一笔实际画出了什么"；而 400×120 的画布一次扫描约 192KB，
- * 只在收笔瞬间跑一次，开销可忽略。
+ * JS 侧拿不到"这一笔实际画出了什么"；而位图随显示尺寸×dpr 放大后，
+ * dpr=2、500px 宽时一次扫描约 1.2MB，只在收笔瞬间跑一次，开销可忽略。
  */
 function canvasHasInk(cv: HTMLCanvasElement): boolean {
   const ctx = cv.getContext('2d')
@@ -149,8 +151,55 @@ function loadSignatureImage(): void {
   img.src = dataUrl
 }
 
-onMounted(() => {
+/** 位图尺寸观察器（窗口/容器变化时重设位图，避免笔迹被非等比拉伸） */
+let signatureResizeObserver: ResizeObserver | null = null
+
+/**
+ * 按「CSS 显示尺寸 × devicePixelRatio」重设位图，使位图与显示框保持同一比例。
+ * 位图固定 400×120 而显示框横纵各自缩放时，笔迹会被横向拉伸且随视口变化。
+ * 返回是否真的重设了（重设后已顺带重绘，调用方可据此避免重复加载）。
+ */
+function syncBitmapSize(): boolean {
+  const canvas = signatureCanvasRef.value
+  if (!canvas) return false
+  const rect = canvas.getBoundingClientRect()
+  // 隐藏/零尺寸（happy-dom 无布局、display:none）保持原属性值，不把位图打成 0
+  if (rect.width <= 0 || rect.height <= 0) return false
+  // 画到一半重设位图会清空笔迹：本笔结束前不重设
+  if (signatureDrawing) return false
+  const dpr = window.devicePixelRatio || 1
+  const w = Math.round(rect.width * dpr)
+  const h = Math.round(rect.height * dpr)
+  // 尺寸未变即不动：防 ResizeObserver 抖动反复清画布
+  if (canvas.width === w && canvas.height === h) return false
+  canvas.width = w
+  canvas.height = h
+  // 重设位图会清空画布：按当前 modelValue 重绘已有签名
   loadSignatureImage()
+  return true
+}
+
+function onWindowResize(): void {
+  syncBitmapSize()
+}
+
+onMounted(() => {
+  // 先归一化位图，再回显（sync 真正重设位图时已顺带回显，避免重复建图）
+  const resized = syncBitmapSize()
+  if (!resized) loadSignatureImage()
+  if (typeof ResizeObserver !== 'undefined') {
+    signatureResizeObserver = new ResizeObserver(() => syncBitmapSize())
+    if (signatureCanvasRef.value) signatureResizeObserver.observe(signatureCanvasRef.value)
+  } else {
+    // 无 ResizeObserver 的内核退化为窗口 resize
+    window.addEventListener('resize', onWindowResize)
+  }
+})
+
+onUnmounted(() => {
+  signatureResizeObserver?.disconnect()
+  signatureResizeObserver = null
+  window.removeEventListener('resize', onWindowResize)
 })
 </script>
 
@@ -189,7 +238,9 @@ onMounted(() => {
 .fb-signature-canvas {
   display: block;
   width: 100%;
-  height: calc(120px * var(--vcl-scale));
+  /* 高度由位图固有比例决定：横纵同倍缩放，笔迹不被拉伸 */
+  height: auto;
+  aspect-ratio: 400 / 120;
   cursor: crosshair;
   /* 手机签名时阻止页面跟随滚动/下拉刷新，否则笔迹中断 */
   touch-action: none;

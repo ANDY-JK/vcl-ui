@@ -117,7 +117,6 @@
 .vcl-logo-text {
   font-size: var(--vcl-text-subtitle-size);
   line-height: var(--vcl-text-subtitle-line);
-  letter-spacing: var(--vcl-text-subtitle-tracking);
   font-weight: 600;
   white-space: nowrap;
   letter-spacing: 0.3px;
@@ -261,6 +260,24 @@
      地板取 min(6em, 26%)——窄屏按比例让位，宽屏不抢工具的位。 */
   min-width: min(6em, 26%);
   flex-shrink: 1;
+}
+
+/* 窄屏顶栏只留当前页名（2026-11-30）：
+   分类前缀 + 分隔符 + 提示符在 360~767 占掉约 128px，标题只剩 67px，
+   显示成「ToggleList ...」——用户连自己在哪一页都读不全。
+   隐藏分类后标题拿到整段宽度，完整文本仍在 title 提示里。 */
+@container layout (max-width: 767px) {
+  .vcl-topbar-prompt,
+  .vcl-topbar-category,
+  .vcl-topbar-sep {
+    display: none;
+  }
+  /* 标题地板抬到 45%：默认的 6em/26% 只让标题剩 ~90px，
+     刚好卡在「Select 选择器」这个长度的边上，仍会出省略号。
+     工具条本来就能横向滚，把余量让给页面名。 */
+  .vcl-topbar-title {
+    min-width: 45%;
+  }
 }
 
 /* ---- 顶栏工具 + 用户区 ---- */
@@ -671,7 +688,8 @@
 }
 @media (hover: hover) {
   .vcl-nav-center:hover .vcl-nav-progress-track {
-    height: calc(4px * var(--vcl-scale));
+    /* 2px 常态是发丝线不缩放；hover 放大给 3px 地板，避免 1024（scale 0.55）时 4*0.55=2.2px 只剩 +10% */
+    height: max(3px, calc(4px * var(--vcl-scale)));
     border-radius: var(--vcl-radius-sm);
   }
 }

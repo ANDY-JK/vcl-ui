@@ -17,6 +17,7 @@ import type { Column } from './types'
 import type { TableRow } from '@/components/_internal/api-any'
 import { measureColumnWidth, measureDomTextWidth, sortColumnsByOrder } from './utils'
 import { BP_LG } from '@/components/_internal/breakpoints'
+import { readVclScale } from '@/components/_internal/scale'
 
 /** 拖完列宽后抑制紧随的 click（mouseup 与 click 同帧触发，不抑制会误触排序/筛选） */
 const _RESIZE_CLICK_GUARD_MS = 150
@@ -231,21 +232,24 @@ export function useTableColumns(
 
   // --- autoFit 智能列宽压缩 ---
   /** 表头文字宽度缓存：measureDomTextWidth 内部强制 reflow（写样式+读 getBoundingClientRect），
-      每列每次渲染重复测量 = N 列 × 强制布局；按文本缓存后同文本只测一次 */
+      每列每次渲染重复测量 = N 列 × 强制布局；按「文本@缩放」缓存后同文本只测一次
+      （缩放变了要重测：字号和 th 内边距都随 --vcl-scale 缩，旧宽度会顶住 autoFit 下限） */
   const _headerTextWCached = new Map<string, number>()
-  /** 表头最小宽度 = DOM 实测文字宽度 + 图标 + 间距 */
+  /** 表头最小宽度 = DOM 实测文字宽度 + 图标 + 间距（全部是设计尺寸，随 --vcl-scale 缩） */
   function headerMinW(col: Column): number {
     const text = col.title || col.label || col.key
-    let textW = _headerTextWCached.get(text)
+    const s = readVclScale()
+    const cacheKey = `${text}@${s}`
+    let textW = _headerTextWCached.get(cacheKey)
     if (textW === undefined) {
-      textW = measureDomTextWidth(text, 14, 600)
-      _headerTextWCached.set(text, textW)
+      textW = measureDomTextWidth(text, 14 * s, 600)
+      _headerTextWCached.set(cacheKey, textW)
     }
     let w = textW
-    if (col.sortable !== false || col.filterable !== false) w += ICON_GAP
-    if (col.sortable !== false) w += SORT_ARROW_W
-    if (col.filterable !== false) w += FILTER_GAP + FILTER_ICON_W
-    return Math.ceil(w + 21) // TH padding 10px×2 + flex 子像素舍入 1px
+    if (col.sortable !== false || col.filterable !== false) w += ICON_GAP * s
+    if (col.sortable !== false) w += SORT_ARROW_W * s
+    if (col.filterable !== false) w += (FILTER_GAP + FILTER_ICON_W) * s
+    return Math.ceil(w + 21 * s) // TH padding 10px×2 + flex 子像素舍入 1px（同样乘 --vcl-scale）
   }
 
   // ── applyAutoFit 冷却：多 watch 并发触发时只执行最后一次 ──

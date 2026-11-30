@@ -83,8 +83,9 @@
   /* touch-exempt: sm 档刻意只有 26px 高（工具条内嵌的紧凑档），
      桌面端不放大以免 sm 与 md 同高；触屏设备由下面的 pointer:coarse 规则提到 44px。 */
   height: calc(26px * var(--vcl-scale));
-  /* touch-exempt: 同上 —— sm 档视觉宽度 40px，触屏另提到 44px */
-  min-width: calc(40px * var(--vcl-scale));
+  /* 视觉宽度 40 × scale；2026-11-30 加 max() 兜底：等比曲线降到 0.55 时
+     40 × 0.55 = 22px，低于 WCAG 2.5.8 的 24px 下限。0.9 档仍是 36px，桌面视觉不变。 */
+  min-width: max(var(--vcl-touch-target), calc(40px * var(--vcl-scale)));
   padding: 0 calc(8px * var(--vcl-scale));
   font-size: var(--vcl-text-label-size);
   line-height: var(--vcl-text-label-line);

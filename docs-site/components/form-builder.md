@@ -140,7 +140,7 @@
 | `nodes` | `DesignerNode[]` | `() => []` | 否 | 设计节点树（v-model:nodes） |
 | `fields` | `DesignerNode[]` | `() => []` | 否 | @deprecated v2 兼容，会自动转换为 nodes |
 | `meta` | `FormMeta` | `() => ({})` | 否 | 表单元信息（v-model:meta） |
-| `height` | `string` | `'600px'` | 否 | 画布高度 |
+| `height` | `string` | `'calc(600px * var(--vcl-scale))'` | 否 | 画布高度 |
 | `store` | `FormStore` | `undefined` | 否 | 宿主注入的存储实现（注入后「存储方式」切换 UI 隐藏，保存/列表/收集全部走此实现） |
 
 ### Events

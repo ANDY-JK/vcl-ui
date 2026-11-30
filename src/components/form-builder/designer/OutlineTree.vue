@@ -276,7 +276,7 @@ function hasMatchInChildren(children: DesignerNode[], q: string): boolean {
             'ldo-drop-after': dropTarget?.id === item.node.id && dropTarget.position === 'after',
             'ldo-drop-inside': dropTarget?.id === item.node.id && dropTarget.position === 'inside',
           }"
-          :style="{ 'padding-left': 8 + item.level * 16 + 'px' }"
+          :style="{ '--ldo-indent': `${8 + item.level * 16}px` }"
           :draggable="true"
           role="treeitem"
           :tabindex="(selectedId ?? flatTree[0]?.node.id) === item.node.id ? 0 : -1"

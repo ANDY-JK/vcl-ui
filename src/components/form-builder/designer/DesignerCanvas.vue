@@ -546,7 +546,7 @@ const { ZOOM_MIN, ZOOM_MAX, zoom, zoomPercent, zoomStyle, zoomIn, zoomOut, reset
                   <div
                     class="ldc-flex-row"
                     :style="{
-                      '--flex-gap': (node.containerConfig?.gap ?? 12) + 'px',
+                      '--flex-gap': `calc(${node.containerConfig?.gap ?? 12}px * var(--vcl-scale))`,
                       '--flex-wrap': node.containerConfig?.wrap === false ? 'nowrap' : 'wrap',
                       '--flex-justify':
                         node.containerConfig?.justify === 'center'

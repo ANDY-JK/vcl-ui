@@ -307,9 +307,9 @@ function onPanelMousedown() {
   opacity: 0;
 }
 .modal-enter-from .modal-box {
-  transform: scale(0.95) translateY(10px);
+  transform: scale(0.95) translateY(calc(10px * var(--vcl-scale)));
 }
 .modal-leave-to .modal-box {
-  transform: scale(0.95) translateY(10px);
+  transform: scale(0.95) translateY(calc(10px * var(--vcl-scale)));
 }
 </style>
