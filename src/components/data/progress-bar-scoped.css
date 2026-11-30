@@ -102,6 +102,18 @@
   touch-action: none;
   border-radius: calc(100px * var(--vcl-scale));
 }
+/* 轨道热区：视觉仍是约 5.4px 的细条，可点区域扩到 24px（WCAG 2.5.8 实际渲染值）。
+   事件挂在 .slider-track 上，点伪元素等同点轨道。 */
+.slider-track::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  /* a11y-target：热区固定 24px，不随 --vcl-scale 缩水 */
+  height: 24px;
+}
 .slider-track.dragging {
   cursor: grabbing;
 }
@@ -170,6 +182,19 @@
   cursor: grabbing;
   box-shadow: var(--vcl-shadow-md);
   transform: translate(-50%, -50%) scale(1.15);
+}
+/* 拇指热区：视觉仍是约 12.6px，可拖区域扩到 24px（WCAG 2.5.8 实际渲染值）。
+   事件挂在 .slider-thumb 上，点伪元素等同抓住拇指。 */
+.slider-thumb::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  /* a11y-target：热区固定 24px，不随 --vcl-scale 缩水 */
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
 }
 
 .progress-slider.disabled {
