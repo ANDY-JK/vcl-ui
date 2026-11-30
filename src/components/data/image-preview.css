@@ -32,7 +32,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: var(--vcl-ctrl-height);
+  /* 高度跟随内容：coarse 下关闭钮热区是 44px，若这里锁死 --vcl-ctrl-height
+     （36px × 0.9 ≈ 32px），按钮会从 .ip-overlay 的 overflow:hidden 上下被裁掉。
+     min-height 取「控件高 / 关闭钮热区」的较大值，保证顶栏一定容得下按钮。 */
+  height: auto;
+  min-height: max(var(--vcl-ctrl-height), var(--vcl-touch-target, 0px));
   padding: 0 var(--vcl-space-3) 0 var(--vcl-space-4);
   flex-shrink: 0;
   background: rgba(255, 255, 255, 0.04);
@@ -322,6 +326,8 @@
   white-space: nowrap;
   text-align: center;
   line-height: 1.3;
+  /* 名称行不许被压缩（父级高度收窄时仍保留一行，配合 .ip-thumbs 的 auto 高度） */
+  flex-shrink: 0;
 }
 .ip-thumb.active .ip-thumb-label {
   color: rgba(255, 255, 255, 0.85);
@@ -331,7 +337,11 @@
 .ip-toolbar {
   display: flex;
   align-items: center;
-  justify-content: center;
+  /* 居中不用 justify-content:safe center：库支持面是 chrome/edge ≥105、safari ≥16，
+     而 safe 关键字 Chrome 115 / Safari 17.6 才生效（105–114 与 16–17.5 上等同普通 center，
+     溢出内容左端仍会被推出可滚范围）。改用首尾 auto margin：富余空间由两侧 margin 均分 →
+     视觉居中；内容溢出时 auto 解析为 0 → 从起始端开始排，两端都滚得到（全内核 flex 一致）。 */
+  justify-content: flex-start;
   gap: var(--vcl-space-2);
   height: clamp(44px * var(--vcl-scale), 7cqw, 56px * var(--vcl-scale));
   padding: 0 var(--vcl-space-4);
@@ -341,6 +351,13 @@
   /* 按钮多、窄屏放不下：横向滚动而不是被裁掉（被裁掉的按钮点不到） */
   overflow-x: auto;
   scrollbar-width: none;
+}
+/* 首尾 auto margin 承担居中（见上）；用逻辑方向，RTL 下同样成立 */
+.ip-toolbar > :first-child {
+  margin-inline-start: auto;
+}
+.ip-toolbar > :last-child {
+  margin-inline-end: auto;
 }
 .ip-toolbar::-webkit-scrollbar {
   display: none;
@@ -382,16 +399,25 @@
 }
 
 /* ===== 移动端适配（窄视口） ===== */
-@container image-preview (max-width: 640px) {
-  /* 弹层收窄、降低高度，避免顶天立地 */
+/* 弹层自身就是 container（:26-27），@container 只能查询「容器的后代」，所以原先写在
+   @container 里的 .ip-overlay 规则永不匹配（2026-11-29 窄屏审查实测：375 下高度仍是 90vh）。
+   改按视口断点，只收高度与圆角；宽度继续走 :15 的 92cqw，避免桌面宽度基准从宿主容器变成视口。 */
+@media (max-width: 640px) {
   .ip-overlay {
-    width: calc(100cqw - var(--vcl-space-4));
     height: 80vh;
+    /* dvh 兜底：地址栏收起/展开时 vh 取大视口，面板会被浏览器 UI 压住 */
+    height: 80dvh;
     border-radius: var(--vcl-radius-lg);
   }
+}
+@container image-preview (max-width: 640px) {
   /* 顶栏单行：标题（封顶，让位给工具行）+ 工具（flex:1 拿剩余空间，色点按空间自适应裁减）+ 缩略图/关闭 */
   .ip-header {
-    height: clamp(38px * var(--vcl-scale), 6cqw, 44px * var(--vcl-scale));
+    height: auto;
+    min-height: max(
+      clamp(38px * var(--vcl-scale), 6cqw, 44px * var(--vcl-scale)),
+      var(--vcl-touch-target, 0px)
+    );
     padding: 0 var(--vcl-space-2) 0 var(--vcl-space-3);
   }
   .ip-title {
@@ -465,7 +491,11 @@
   .ip-thumbs {
     position: static;
     width: auto;
-    height: clamp(64px * var(--vcl-scale), 12cqw, 86px * var(--vcl-scale));
+    /* 高度由内容（缩略图 + 名称）撑开：固定高度在窄屏会小于
+       「图片 clamp + 标签一行 + 内边距」，标签整条被 overflow-y:hidden 裁掉。
+       min-height 保留原高度作为下限，视觉不塌。 */
+    height: auto;
+    min-height: clamp(64px * var(--vcl-scale), 12cqw, 86px * var(--vcl-scale));
     flex-direction: row;
     overflow-x: auto;
     overflow-y: hidden;
@@ -482,5 +512,73 @@
   }
   .ip-thumb-label {
     padding: var(--vcl-space-1);
+  }
+}
+
+/* ==================== 触屏：标注工具与色点 ====================
+ * 375 触屏上工具行可用宽度约 183px：3 个工具钮 + 3 个线宽钮 + 6 个色点放不下，
+ * fitAnnoColors 会把色点逐步隐藏，最后只剩当前选中的 1 个颜色（2026-11-29 窄屏审查）。
+ * 触屏改为允许换行，并把工具行独占第二行：6 个颜色全部可见，不再靠隐藏换空间。
+ *
+ * 顶栏用 grid 而不是 flex-wrap：DOM 顺序是 title → .ip-anno-tools → .ip-header-right
+ * （ImagePreview.vue），flex 换行时 third child 的 .ip-header-right 不会回填第一行，
+ * 实测 375 触屏下关闭钮会掉到第三行左侧。grid 明确分区——
+ * 第一行 title + header-right（关闭钮恒在右上），第二行 anno-tools 跨两列。
+ */
+@media (pointer: coarse) {
+  .ip-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'title right'
+      'tools tools';
+    align-items: center;
+    column-gap: var(--vcl-space-2);
+    row-gap: var(--vcl-space-1);
+    height: auto;
+    /* 44px 关闭钮热区是硬下限：行高/工具行再挤也不能把按钮裁掉（热区不缩） */
+    min-height: max(calc(34px * var(--vcl-scale)), var(--vcl-touch-target, 0px));
+    padding-block: calc(4px * var(--vcl-scale));
+  }
+  .ip-title {
+    grid-area: title;
+    min-width: 0;
+    max-width: 55cqw;
+  }
+  .ip-header-right {
+    grid-area: right;
+    justify-self: end;
+    min-width: 0;
+  }
+  .ip-anno-tools {
+    grid-area: tools;
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    row-gap: var(--vcl-space-1);
+  }
+  /* a11y-target：图标钮热区固定 24px，不随 --vcl-scale 缩水 */
+  .ip-anno-tools .ip-hdr-btn {
+    min-width: 24px;
+    min-height: 24px;
+  }
+  /* 色点的背景就是元素自身（inline background）——直接给 min-width/min-height:24px
+     会把色点视觉圆也放大到 24px，与 14–16px 的线宽小圆点不一致。
+     这里用透明伪元素扩出 24px 命中面，视觉圆仍保持组件原有的 clamp 尺寸。
+     a11y-target 标记：24px 是刻意固定的热区，不随 --vcl-scale 缩水。 */
+  .ip-color-dot {
+    position: relative;
+  }
+  .ip-color-dot::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    /* a11y-target */
+    width: 24px;
+    /* a11y-target */
+    height: 24px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
   }
 }

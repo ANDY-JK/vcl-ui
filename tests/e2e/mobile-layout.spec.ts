@@ -12,7 +12,7 @@
 // 视口在 spec 内切换（不用新增 playwright project）：这样它跑在现有
 // chromium 项目里，不增加 CI 浏览器下载与运行时长。
 // 跨浏览器（WebKit/Safari）复跑见 playwright.responsive.config.ts。
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 
 const BASE = process.env.E2E_BASE || 'http://localhost:3721'
 
@@ -292,4 +292,112 @@ test('窄屏下侧栏抽屉可开可关（汉堡按钮 → 抽屉出现）', asy
       return b ? Math.round(b.x + b.width) : null
     })
     .toBeLessThanOrEqual(391)
+})
+
+/* ══════════════ 图像预览：窄屏/触屏视口回归 ══════════════
+ * 纯 CSS 修复（grid 顶栏 / auto 缩略图条 / 首尾 auto margin）在单测里只能读源码字符串，
+ * 测不到真实布局。2026-11-29 窄屏审查实测暴露过：
+ *   · flex-wrap 把 .ip-header-right 冲到第三行左侧（关闭钮跑到左下）；
+ *   · 缩略图条固定高度把名称压成 7px；
+ *   · 工具栏 center 居中让溢出内容两端不可达。
+ * 这里用移动端上下文（isMobile + hasTouch → pointer:coarse）在真实布局上钉住这三点。
+ */
+test.describe('图像预览 · 窄屏视口', () => {
+  test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true })
+
+  async function openMultiPreview(page: Page) {
+    await page.goto(`${BASE}/#/image`, { waitUntil: 'domcontentloaded', timeout: 25_000 })
+    await page.getByRole('button', { name: '风景照 — 宽幅' }).click()
+    await expect(page.locator('.ip-overlay')).toBeVisible()
+  }
+
+  for (const [width, height] of [
+    [375, 812],
+    [412, 915],
+  ] as const) {
+    test(`${width}px · 关闭钮右上 / 缩略图名称完整 / 工具栏两端可达`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await openMultiPreview(page)
+
+      const m = await page.evaluate(() => {
+        const overlay = document.querySelector('.ip-overlay') as HTMLElement
+        const close = document.querySelector('.ip-close') as HTMLElement
+        const thumbs = document.querySelector('.ip-thumbs') as HTMLElement
+        const label = thumbs.querySelector('.ip-thumb-label') as HTMLElement | null
+        const toolbar = document.querySelector('.ip-toolbar') as HTMLElement
+        const buttons = Array.from(toolbar.querySelectorAll('button')) as HTMLElement[]
+
+        const ob = overlay.getBoundingClientRect()
+        const cb = close.getBoundingClientRect()
+        const tb = toolbar.getBoundingClientRect()
+        const maxScroll = toolbar.scrollWidth - toolbar.clientWidth
+        const realScrollWidth = toolbar.scrollWidth
+        // 滚到最右量末钮，再回最左量首钮（同一个 evaluate 内同步生效）
+        toolbar.scrollLeft = maxScroll
+        const last = buttons[buttons.length - 1]!.getBoundingClientRect()
+        toolbar.scrollLeft = 0
+        const first = buttons[0]!.getBoundingClientRect()
+
+        // 压测：复制按钮把内容撑到 2 倍以上，验证真实溢出时两端都可达。
+        // 旧实现 justify-content:center 会把溢出量平均分到两端，首钮落到 toolbar.left 左侧
+        // 且 scrollLeft 最小只能到 0 → 左端永久不可达；flex-start + auto margin 则从起始端排。
+        for (let i = 0; i < 12; i++) toolbar.appendChild(buttons[i % buttons.length]!.cloneNode(true))
+        const wideMax = toolbar.scrollWidth - toolbar.clientWidth
+        toolbar.scrollLeft = wideMax
+        const wideLast = toolbar.lastElementChild!.getBoundingClientRect()
+        toolbar.scrollLeft = 0
+        const wideFirst = toolbar.firstElementChild!.getBoundingClientRect()
+
+        return {
+          overlay: { left: ob.left, top: ob.top, right: ob.right, bottom: ob.bottom, height: ob.height },
+          viewportHeight: window.innerHeight,
+          close: { left: cb.left, top: cb.top, right: cb.right, bottom: cb.bottom },
+          thumbs: { clientHeight: thumbs.clientHeight, scrollHeight: thumbs.scrollHeight },
+          label: label ? { clientHeight: label.clientHeight, scrollHeight: label.scrollHeight } : null,
+          toolbar: {
+            left: tb.left,
+            right: tb.right,
+            clientWidth: toolbar.clientWidth,
+            scrollWidth: realScrollWidth,
+          },
+          first: { left: first.left },
+          last: { right: last.right },
+          wide: { firstLeft: wideFirst.left, lastRight: wideLast.right, scrollWidth: toolbar.scrollWidth, maxScroll: wideMax },
+        }
+      })
+
+      // P1 overlay 高度 = 80dvh（地址栏场景下由 80vh 兜底）
+      expect(
+        Math.abs(m.overlay.height - m.viewportHeight * 0.8),
+        `overlay 高 ${m.overlay.height}px，视口 ${m.viewportHeight}px（应 ≈80dvh）`,
+      ).toBeLessThanOrEqual(3)
+
+      // P2 关闭钮：在 overlay 内、贴着第一行、位于右半区。
+      // 「离 overlay 顶部 ≤24px」同时能抓住 flex-wrap 把它冲到第三行（那里离顶部 >90px）。
+      expect(m.close.top, '关闭钮被 overlay 顶部裁切').toBeGreaterThanOrEqual(m.overlay.top - 0.5)
+      expect(m.close.bottom, '关闭钮超出 overlay 底部').toBeLessThanOrEqual(m.overlay.bottom + 0.5)
+      expect(m.close.top - m.overlay.top, '关闭钮掉行了（不在顶栏第一行）').toBeLessThanOrEqual(24)
+      expect(
+        m.close.left,
+        '关闭钮不在右上：掉到左半区说明顶栏网格分区失效',
+      ).toBeGreaterThan(m.overlay.left + (m.overlay.right - m.overlay.left) / 2)
+      expect(m.close.right, '关闭钮超出 overlay 右缘').toBeLessThanOrEqual(m.overlay.right + 0.5)
+
+      // P3 缩略图条与名称行都不被纵向裁切（旧实现：面板 57.6px 固定、名称压到 7px）
+      expect(m.thumbs.scrollHeight, '缩略图条纵向溢出 → 名称被裁').toBeLessThanOrEqual(m.thumbs.clientHeight + 1)
+      expect(m.label, '缩略图名称节点缺失').toBeTruthy()
+      expect(m.label!.clientHeight, '名称行被压扁').toBeGreaterThanOrEqual(m.label!.scrollHeight - 1)
+      expect(m.label!.clientHeight, '名称行不可见').toBeGreaterThan(10)
+
+      // P4 工具栏：真实布局首末都在容器内；再压测 2 倍宽内容，溢出时两端仍可达。
+      // 旧 safe center 在溢出时首钮落到 toolbar.left 左侧且 scrollLeft 无法回退 → 左端永久不可达。
+      expect(m.first.left, '工具栏首个按钮被推出左缘').toBeGreaterThanOrEqual(m.toolbar.left - 1)
+      expect(m.last.right, '工具栏末个按钮滚不到').toBeLessThanOrEqual(m.toolbar.right + 1)
+      expect(m.wide.scrollWidth, '压测前提：复制按钮后内容应明显宽于容器').toBeGreaterThan(m.toolbar.clientWidth + 100)
+      expect(m.wide.firstLeft, '溢出时首个按钮被推出左缘（center 负向溢出不可达）').toBeGreaterThanOrEqual(
+        m.toolbar.left - 1,
+      )
+      expect(m.wide.lastRight, '溢出时末个按钮滚不到').toBeLessThanOrEqual(m.toolbar.right + 1)
+    })
+  }
 })
