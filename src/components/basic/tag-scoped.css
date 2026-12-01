@@ -1,11 +1,41 @@
 /* ===== 内联标签模式 ===== */
+/* 可配置旋钮（L4，契约 §6）：
+   --vcl-tag-pad-sm    小号标签内距（纵 1px 恒定线 / 横 8px）
+   --vcl-tag-pad-md    中号标签内距（纵 4px / 横 10px）
+   --vcl-tag-font-size 标签字号（sm / md 两档同字）
+   --vcl-tag-radius    标签圆角
+   --vcl-tag-close-hover 关闭钮悬停底色（8% 黑；按下态走 opacity，不设底色）
+   说明（如实）：最后一条不是 §6 意义上的可配置旋钮——它的作用只是把原先直接写在
+   .tag-close:hover 里的 rgba 字面量提到根规则承载，渲染值不变。
+   命名口径：关闭钮悬停底色**不是遮罩**，不用 scrim（scrim 只给铺满视口的遮罩：
+   --vcl-drawer-scrim / --vcl-loading-scrim / --vcl-overlay-readonly-scrim）；
+   状态后缀用 -hover，与令牌层既有写法一致（tokens.css:91 --vcl-color-primary-hover、
+   :96 --vcl-color-primary-active），也与同批 feedback/toast-scoped.css:11 的
+   --vcl-toast-inline-hover 同名式。
+   tokens.css 没有通用的「半透明黑」L3 令牌：写死颜色值的 rgba( 只出现在
+   --vcl-shadow-*（阴影）、--vcl-color-sidebar-hover/active（白/蓝）、--vcl-glass-bg-strong
+   （白），均非可用作底色的黑；本轮禁改令牌层，所以默认值只能保留原 rgba。
+   此点已记入返回的 exceptions。 */
 .tag {
+  --vcl-tag-pad-sm: var(--vcl-space-1px) var(--vcl-space-8px);
+  --vcl-tag-pad-md: var(--vcl-space-4px) var(--vcl-space-10px);
+  --vcl-tag-font-size: var(--vcl-font-15);
+  --vcl-tag-radius: var(--vcl-radius-sm);
+  --vcl-tag-close-hover: rgba(0, 0, 0, 0.08);
+
   display: inline-flex;
   align-items: center;
   gap: var(--vcl-space-4px);
   font-weight: 500;
   white-space: nowrap;
-  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, max-width var(--vcl-duration-fast) ease;
+  transition:
+    color var(--vcl-duration-fast) ease,
+    background-color var(--vcl-duration-fast) ease,
+    border-color var(--vcl-duration-fast) ease,
+    box-shadow var(--vcl-duration-fast) ease,
+    opacity var(--vcl-duration-fast) ease,
+    transform var(--vcl-duration-fast) ease,
+    max-width var(--vcl-duration-fast) ease;
   /* 长串不越出父容器：100% 封顶（不压 min-width，标签本身没有尺寸下限问题），
      超出部分收省略号；slot 直传文本时由这一层负责切。 */
   max-width: 100%;
@@ -24,17 +54,17 @@
   text-overflow: ellipsis;
 }
 .tag-sm {
-  padding: 1px var(--vcl-space-8px);
-  font-size: var(--vcl-font-15);
+  padding: var(--vcl-tag-pad-sm);
+  font-size: var(--vcl-tag-font-size);
   line-height: var(--vcl-text-subtitle-line);
 }
 .tag-md {
-  padding: var(--vcl-space-4px) var(--vcl-space-10px);
-  font-size: var(--vcl-font-15);
+  padding: var(--vcl-tag-pad-md);
+  font-size: var(--vcl-tag-font-size);
   line-height: var(--vcl-text-subtitle-line);
 }
 .tag.rounded {
-  border-radius: calc(100px * var(--vcl-scale));
+  border-radius: var(--vcl-radius-pill);
 }
 
 /* dot 模式：纯圆点 */
@@ -65,7 +95,7 @@
   background: var(--vcl-color-bg-alt);
   color: var(--vcl-color-text-secondary);
   border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-sm);
+  border-radius: var(--vcl-tag-radius);
 }
 .tag-primary {
   /* 同其它语义色口径：浅底上的文字用深档令牌。--vcl-color-primary 基色压在
@@ -73,31 +103,31 @@
   background: var(--vcl-color-primary-light);
   color: var(--vcl-color-primary-on-surface);
   border: var(--vcl-border-w) solid var(--vcl-color-primary);
-  border-radius: var(--vcl-radius-sm);
+  border-radius: var(--vcl-tag-radius);
 }
 .tag-success {
   background: var(--vcl-color-success-bg);
   color: var(--vcl-color-success-text);
   border: var(--vcl-border-w) solid var(--vcl-color-success-border);
-  border-radius: var(--vcl-radius-sm);
+  border-radius: var(--vcl-tag-radius);
 }
 .tag-danger {
   background: var(--vcl-color-danger-bg);
   color: var(--vcl-color-danger-on-surface);
   border: var(--vcl-border-w) solid var(--vcl-color-danger-border);
-  border-radius: var(--vcl-radius-sm);
+  border-radius: var(--vcl-tag-radius);
 }
 .tag-warning {
   background: var(--vcl-color-warning-bg);
   color: var(--vcl-color-warning-text);
   border: var(--vcl-border-w) solid var(--vcl-color-warning-border);
-  border-radius: var(--vcl-radius-sm);
+  border-radius: var(--vcl-tag-radius);
 }
 .tag-info {
   background: var(--vcl-color-info-bg);
   color: var(--vcl-color-info-text);
   border: var(--vcl-border-w) solid var(--vcl-color-info-border);
-  border-radius: var(--vcl-radius-sm);
+  border-radius: var(--vcl-tag-radius);
 }
 
 .tag-close {
@@ -119,10 +149,28 @@
   border-radius: var(--vcl-radius-sm);
 }
 @media (hover: hover) {
-  .tag-close:hover {
+  .tag-close:hover:not(:disabled) {
     opacity: 1;
-    background: rgba(0, 0, 0, 0.08);
+    background: var(--vcl-tag-close-hover);
   }
+}
+/* 按下态（契约 §7 第三档）：触屏没有 hover，按下必须有独立反馈。
+   方向必须是「变暗」：静止 0.5、悬停 1.0，按下取 0.5 × 0.82 ≈ 0.41
+   （0.82 是全库按下压暗比例，见 tokens.css 的 (hover:none) 兜底与
+   feedback/toast.css:132-135）。此前写 0.82 会让触屏按下从 .5 变亮到 .82，
+   方向与其它关闭钮相反。只改 opacity，不动布局。 */
+.tag-close:active:not(:disabled) {
+  opacity: 0.41;
+}
+/* 焦点环：`.tag` 根规则是 overflow:hidden，默认的外侧 outline 会被裁掉。
+   与同批 feedback/notification-center-scoped.css:275-278 的 .nc-item 完全同一手法：
+   同一个 outline 令牌 + 负 offset，环画在自身盒内，父级 overflow 裁不到它。
+   （§7:268 写的 `box-shadow: var(--vcl-focus-ring)` 照抄不可用：该令牌是 border 简写
+   `2px solid <color>`（tokens.css:315），塞进 box-shadow 是非法值、整条声明被丢弃，
+   结果正是 §7 禁止的「outline: none 而无等值替代」。） */
+.tag-close:focus-visible {
+  outline: var(--vcl-focus-ring);
+  outline-offset: calc(-2px * var(--vcl-scale));
 }
 
 /* ===== 角标模式（原 Badge） ===== */
@@ -139,7 +187,7 @@
   min-width: calc(18px * var(--vcl-scale));
   height: calc(18px * var(--vcl-scale));
   padding: 0 var(--vcl-space-6px);
-  border-radius: calc(100px * var(--vcl-scale));
+  border-radius: var(--vcl-radius-pill);
   /* 实心底压白字：用 --vcl-color-danger-solid（暗色下 --vcl-color-danger 被提亮为 #f87171，
      白字对比度仅 2.77 不达标） */
   background: var(--vcl-color-danger-solid);

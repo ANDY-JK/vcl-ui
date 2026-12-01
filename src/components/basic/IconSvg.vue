@@ -121,32 +121,46 @@ export default defineComponent({
 
 <style scoped>
 .icon-svg {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-icon-width-xs  12px 档图标边长
+     --vcl-icon-width-sm  16px 档图标边长
+     --vcl-icon-width-md  20px 档图标边长（也是未指定档位时的兜底）
+     --vcl-icon-width-lg  24px 档图标边长
+     --vcl-icon-width-xl  28px 档图标边长
+     ⚠ tokens.css 无 L3 图标尺寸档（且本轮不改令牌层），默认值只能写成
+     calc(Npx * var(--vcl-scale))；值与原字面量逐像素一致。 */
+  --vcl-icon-width-xs: calc(12px * var(--vcl-scale));
+  --vcl-icon-width-sm: calc(16px * var(--vcl-scale));
+  --vcl-icon-width-md: calc(20px * var(--vcl-scale));
+  --vcl-icon-width-lg: calc(24px * var(--vcl-scale));
+  --vcl-icon-width-xl: calc(28px * var(--vcl-scale));
+
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   /* 覆盖 width/height 属性：属性塞不进 calc()，图标会在全站等比缩放里掉队 */
-  width: calc(20px * var(--vcl-scale));
-  height: calc(20px * var(--vcl-scale));
+  width: var(--vcl-icon-width-md);
+  height: var(--vcl-icon-width-md);
 }
 .icon-sz-xs {
-  width: calc(12px * var(--vcl-scale));
-  height: calc(12px * var(--vcl-scale));
+  width: var(--vcl-icon-width-xs);
+  height: var(--vcl-icon-width-xs);
 }
 .icon-sz-sm {
-  width: calc(16px * var(--vcl-scale));
-  height: calc(16px * var(--vcl-scale));
+  width: var(--vcl-icon-width-sm);
+  height: var(--vcl-icon-width-sm);
 }
 .icon-sz-md {
-  width: calc(20px * var(--vcl-scale));
-  height: calc(20px * var(--vcl-scale));
+  width: var(--vcl-icon-width-md);
+  height: var(--vcl-icon-width-md);
 }
 .icon-sz-lg {
-  width: calc(24px * var(--vcl-scale));
-  height: calc(24px * var(--vcl-scale));
+  width: var(--vcl-icon-width-lg);
+  height: var(--vcl-icon-width-lg);
 }
 .icon-sz-xl {
-  width: calc(28px * var(--vcl-scale));
-  height: calc(28px * var(--vcl-scale));
+  width: var(--vcl-icon-width-xl);
+  height: var(--vcl-icon-width-xl);
 }
 </style>

@@ -140,9 +140,7 @@ describe('圆角 / 边框 / 动效（§4）', () => {
 
 describe('密度档（§5）', () => {
   it('compact / comfortable 两档只设置 --vcl-density', () => {
-    const densityBlocks = ruleBodies(TOKENS).filter((b) =>
-      /--vcl-density\s*:\s*(0\.875|1\.125)/.test(b.body),
-    )
+    const densityBlocks = ruleBodies(TOKENS).filter((b) => /--vcl-density\s*:\s*(0\.875|1\.125)/.test(b.body))
     expect(densityBlocks.length, '缺少 compact / comfortable 密度块').toBeGreaterThanOrEqual(2)
     for (const b of densityBlocks) {
       const decls = (b.body.match(/--[a-z0-9-]+\s*:/g) ?? []).map((d) => d.replace(/\s*:$/, ''))
@@ -262,5 +260,343 @@ describe('旧名清零（§9）', () => {
       }
     }
     expect(offenders, `仍残留旧令牌名（应改用 §9 的新名）：\n  ${offenders.join('\n  ')}`).toEqual([])
+  })
+})
+
+// ── 组件级旋钮（§6）─────────────────────────────────────────────────────────
+// 组件里把字面量换成 L4 旋钮后，原字面量的「值」必须原样落在旋钮默认值上，
+// 否则默认档渲染会静默偏移。这里锁的是「旋钮默认值 = 改造前的原值」。
+describe('基础控件 L4 旋钮（§6）', () => {
+  const BASIC = join(COMPONENTS, 'basic')
+  const buttonCss = readFileSync(join(BASIC, 'button-scoped.css'), 'utf8')
+  const tagCss = readFileSync(join(BASIC, 'tag-scoped.css'), 'utf8')
+  const kbdCss = readFileSync(join(BASIC, 'kbd-scoped.css'), 'utf8')
+  const iconVue = readFileSync(join(BASIC, 'IconSvg.vue'), 'utf8')
+
+  /** 某条规则体内某个自定义属性的值（剥注释、去空白差异） */
+  function declIn(css: string, selector: string, prop: string): string {
+    const masked = maskComments(css)
+    const esc = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const rule = new RegExp(`(?:^|\\n)[ \\t]*${esc}[ \\t]*\\{([^{}]*)\\}`, 'm').exec(masked)
+    expect(rule, `找不到规则 ${selector}`).toBeTruthy()
+    const decl = new RegExp(`(?:^|;)\\s*${prop}\\s*:\\s*([^;]+)`).exec(rule![1])
+    expect(decl, `${selector} 未声明旋钮 ${prop}`).toBeTruthy()
+    return decl![1].trim().replace(/\s+/g, ' ')
+  }
+
+  // 契约 §8「默认档不得漂移，本轮只改值的表达方式」：
+  // 旋钮默认值 = 改造前规则里那个值。lg 盒高 42px 与 sm 内距 12px 与 §4 的 44 / 10 不同，
+  // 属既有设计，不许借「对齐三档」之名改默认档。
+  it('Button 三档盒高 / 横向内距旋钮 = 改造前的渲染值', () => {
+    expect(declIn(buttonCss, '.base-btn', '--vcl-btn-height-sm')).toBe('var(--vcl-control-h-sm)')
+    expect(declIn(buttonCss, '.base-btn', '--vcl-btn-height-md')).toBe('var(--vcl-control-h-md)')
+    expect(declIn(buttonCss, '.base-btn', '--vcl-btn-height-lg')).toBe(
+      'calc(var(--vcl-ctrl-height) + 6px * var(--vcl-scale))',
+    )
+    expect(declIn(buttonCss, '.base-btn', '--vcl-btn-pad-x-sm')).toBe('var(--vcl-space-12px)')
+    expect(declIn(buttonCss, '.base-btn', '--vcl-btn-pad-x-md')).toBe('var(--vcl-control-px-md)')
+    expect(declIn(buttonCss, '.base-btn', '--vcl-btn-pad-x-lg')).toBe('var(--vcl-control-px-lg)')
+  })
+
+  it('Tag 两档内距 / 字号 / 圆角旋钮 = 改造前的原值', () => {
+    expect(declIn(tagCss, '.tag', '--vcl-tag-pad-sm')).toBe('var(--vcl-space-1px) var(--vcl-space-8px)')
+    expect(declIn(tagCss, '.tag', '--vcl-tag-pad-md')).toBe('var(--vcl-space-4px) var(--vcl-space-10px)')
+    expect(declIn(tagCss, '.tag', '--vcl-tag-font-size')).toBe('var(--vcl-font-15)')
+    expect(declIn(tagCss, '.tag', '--vcl-tag-radius')).toBe('var(--vcl-radius-sm)')
+  })
+
+  it('Kbd 两档键帽尺寸旋钮 = 改造前的原值', () => {
+    expect(declIn(kbdCss, '.kbd-group', '--vcl-kbd-height-sm')).toBe(
+      'max(calc(18px * var(--vcl-scale)), calc(var(--vcl-font-10) + 2px))',
+    )
+    expect(declIn(kbdCss, '.kbd-group', '--vcl-kbd-width-sm')).toBe('calc(18px * var(--vcl-scale))')
+    expect(declIn(kbdCss, '.kbd-group', '--vcl-kbd-height-md')).toBe('calc(22px * var(--vcl-scale))')
+    expect(declIn(kbdCss, '.kbd-group', '--vcl-kbd-width-md')).toBe('calc(20px * var(--vcl-scale))')
+    expect(declIn(kbdCss, '.kbd-group', '--vcl-kbd-pad-x-sm')).toBe('var(--vcl-space-4px)')
+    expect(declIn(kbdCss, '.kbd-group', '--vcl-kbd-pad-x-md')).toBe('calc(5px * var(--vcl-scale))')
+  })
+
+  it('IconSvg 五档图标尺寸旋钮 = 改造前的 12/16/20/24/28 × scale', () => {
+    for (const [key, px] of [
+      ['xs', 12],
+      ['sm', 16],
+      ['md', 20],
+      ['lg', 24],
+      ['xl', 28],
+    ] as const) {
+      expect(declIn(iconVue, '.icon-svg', `--vcl-icon-width-${key}`)).toBe(`calc(${px}px * var(--vcl-scale))`)
+    }
+  })
+
+  // 圆角是「默认档漂移」最容易被旋钮改造掩盖的一维：高度/内距都被锁了，
+  // 但 .btn-sm 若被顺手改成 8px，上面几条断言全绿、界面已经变了。
+  it('Button 三档圆角与改造前一致（sm 4px / md 与底座 8px）', () => {
+    expect(declIn(buttonCss, '.base-btn', 'border-radius')).toBe('var(--vcl-radius-md)')
+    expect(declIn(buttonCss, '.btn-sm', 'border-radius')).toBe('var(--vcl-radius-sm)')
+    expect(declIn(buttonCss, '.btn-md', 'border-radius')).toBe('var(--vcl-ctrl-radius)')
+  })
+
+  it('Tag 关闭钮：悬停底色走私有旋钮（不是遮罩，故不叫 scrim）', () => {
+    // 命名与 feedback/toast-scoped.css:11 的 --vcl-toast-inline-hover 同口径：
+    // scrim 只给铺满视口的遮罩（drawer / loading / readonly-overlay）
+    expect(declIn(tagCss, '.tag', '--vcl-tag-close-hover')).toBe('rgba(0, 0, 0, 0.08)')
+    const hoverBlock = /@media \(hover: hover\) \{\s*\.tag-close:hover:not\(:disabled\) \{([^}]*)\}/.exec(
+      maskComments(tagCss),
+    )
+    expect(hoverBlock, '找不到 .tag-close 的 hover 规则').toBeTruthy()
+    expect(hoverBlock![1]).toContain('var(--vcl-tag-close-hover)')
+    expect(hoverBlock![1], 'hover 底色不得再写裸 rgba').not.toMatch(/rgba?\(/)
+  })
+
+  it('Tag 关闭钮按下态「变暗」而非变亮（静止 .5 / 悬停 1 / 按下 .41）', () => {
+    const activeBlock = /\.tag-close:active:not\(:disabled\) \{([^}]*)\}/.exec(maskComments(tagCss))
+    expect(activeBlock, '找不到 .tag-close 的 active 规则').toBeTruthy()
+    const opacity = /\.tag-close:active:not\(:disabled\) \{[^}]*opacity:\s*([\d.]+)/.exec(maskComments(tagCss))
+    expect(opacity, 'active 未声明 opacity').toBeTruthy()
+    // 0.5（静止）× 0.82（全库按下压暗比例）≈ 0.41；必须小于悬停的 1.0
+    expect(Number(opacity![1])).toBeLessThan(1)
+    expect(Number(opacity![1])).toBeCloseTo(0.41, 2)
+  })
+
+  it('Tag 关闭钮焦点环与 .nc-item 同手法（outline 令牌 + 负 offset，不被父级裁切）', () => {
+    const body = declIn(tagCss, '.tag-close:focus-visible', 'outline')
+    expect(body).toBe('var(--vcl-focus-ring)')
+    expect(declIn(tagCss, '.tag-close:focus-visible', 'outline-offset')).toBe('calc(-2px * var(--vcl-scale))')
+  })
+})
+
+// ── 反馈浮层 L4 旋钮（§6）───────────────────────────────────────────────────
+// 本轮把反馈域的字面量收进组件旋钮。默认档渲染值必须与改造前逐像素一致，
+// 这里逐条锁「旋钮默认值 = 改造前规则里那个字面量」；rgba 收编成私有令牌的，
+// 锁私有令牌的默认值等于原 rgba。
+describe('反馈浮层 L4 旋钮（§6）', () => {
+  // 12px / 8px 间距令牌的实际名字从 tokens.css 现读：令牌名被改名时，
+  // 锁「值」的断言不该跟着碎（令牌值本身由上方「间距标尺（§2）」用例守住）。
+  const nameByValue = (value: string): string => {
+    const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const m = new RegExp(`(--[a-zA-Z][\\w-]*)\\s*:\\s*${escaped}\\s*;`).exec(maskComments(TOKENS))
+    expect(m, `tokens.css 里找不到值为 ${value} 的令牌`).toBeTruthy()
+    return m![1]
+  }
+  const SP12 = nameByValue('calc(12px * var(--vcl-scale) * var(--vcl-density))')
+  const SP8 = nameByValue('calc(8px * var(--vcl-scale) * var(--vcl-density))')
+  const v = (name: string) => `var(${name})`
+
+  const FB = join(COMPONENTS, 'feedback')
+  const read = (name: string) => readFileSync(join(FB, name), 'utf8')
+  const toastCss = read('toast.css')
+  const toastScopedCss = read('toast-scoped.css')
+  const ncCss = read('notification-center-scoped.css')
+  const popoverCss = read('popover.css')
+  const popoverScopedCss = read('popover-scoped.css')
+  const drawerCss = read('drawer-scoped.css')
+  const loadingCss = read('loading-scoped.css')
+  const resultVue = read('Result.vue')
+  const errorBoundaryVue = read('ErrorBoundary.vue')
+  const readOnlyVue = read('ReadOnlyOverlay.vue')
+  const offlineVue = read('OfflineIndicator.vue')
+
+  function knobIn(css: string, selector: string, prop: string): string {
+    const masked = maskComments(css)
+    const esc = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const rule = new RegExp(`(?:^|\\n)[ \\t]*${esc}[ \\t]*\\{([^{}]*)\\}`, 'm').exec(masked)
+    expect(rule, `找不到规则 ${selector}`).toBeTruthy()
+    const decl = new RegExp(`(?:^|;)\\s*${prop}\\s*:\\s*([^;]+)`).exec(rule![1])
+    expect(decl, `${selector} 未声明旋钮 ${prop}`).toBeTruthy()
+    return decl![1].trim().replace(/\s+/g, ' ')
+  }
+
+  it('Toast 弹幕旋钮 = 改造前的间距/偏移/宽度/内距/圆角/阴影', () => {
+    expect(knobIn(toastCss, '.toast-container', '--vcl-toast-gap')).toBe(v(SP8))
+    // 偏移必须保持「只乘 scale、不乘 density」：原式 calc(16px * var(--vcl-scale))
+    // 视口偏移不是内距，不设 pad-y 旋钮（契约 §6 词表无对应度量）；top/bottom 保持原式
+    expect(maskComments(toastCss)).not.toContain('--vcl-toast-pad-y')
+    expect(ruleBodies(toastCss).find((b) => b.selector === '.toast-container')!.body).toContain(
+      'top: calc(16px * var(--vcl-scale) + env(safe-area-inset-top))',
+    )
+    expect(knobIn(toastCss, '.toast-container', '--vcl-toast-max-width')).toBe('calc(480px * var(--vcl-scale))')
+    expect(knobIn(toastCss, '.toast-container', '--vcl-toast-pad')).toBe(`${v(SP12)} var(--vcl-space-14px)`)
+    expect(knobIn(toastCss, '.toast-container', '--vcl-toast-radius')).toBe('var(--vcl-radius-md)')
+    expect(knobIn(toastCss, '.toast-container', '--vcl-toast-shadow')).toBe('var(--vcl-shadow-lg)')
+  })
+
+  it('Toast 半透明白收编：三档 rgba 原值不变', () => {
+    expect(knobIn(toastCss, '.toast-container', '--vcl-toast-hairline')).toBe('rgba(255, 255, 255, 0.15)')
+    expect(knobIn(toastCss, '.toast-container', '--vcl-toast-hairline-strong')).toBe('rgba(255, 255, 255, 0.3)')
+    expect(knobIn(toastCss, '.toast-container', '--vcl-toast-border-hairline')).toBe('rgba(255, 255, 255, 0.5)')
+  })
+
+  it('Toast 内联条旋钮 = 改造前的内距/圆角/间距，悬停底 rgba 原值不变', () => {
+    expect(knobIn(toastScopedCss, '.toast-inline', '--vcl-toast-inline-pad')).toBe(`${v(SP12)} var(--vcl-space-16px)`)
+    expect(knobIn(toastScopedCss, '.toast-inline', '--vcl-toast-inline-radius')).toBe('var(--vcl-radius-md)')
+    expect(knobIn(toastScopedCss, '.toast-inline', '--vcl-toast-inline-gap')).toBe(v(SP12))
+    expect(knobIn(toastScopedCss, '.toast-inline', '--vcl-toast-inline-hover')).toBe('rgba(0, 0, 0, 0.06)')
+  })
+
+  it('NotificationCenter 触发器/面板旋钮 = 改造前的 32px / 340px / 圆角 lg / 行内距 7px', () => {
+    expect(knobIn(ncCss, '.nc-root', '--vcl-notification-trigger-width')).toBe('calc(32px * var(--vcl-scale))')
+    expect(knobIn(ncCss, '.nc-panel', '--vcl-notification-radius')).toBe('var(--vcl-radius-lg)')
+    expect(knobIn(ncCss, '.nc-panel', '--vcl-notification-width')).toBe('calc(340px * var(--vcl-scale))')
+    expect(knobIn(ncCss, '.nc-panel', '--vcl-notification-pad')).toBe(`calc(7px * var(--vcl-scale)) ${v(SP12)}`)
+    expect(knobIn(ncCss, '.nc-panel', '--vcl-notification-indicator-size')).toBe('calc(20px * var(--vcl-scale))')
+  })
+
+  it('NotificationCenter 文字按钮按下态：底色用 border 档，文字回 text 档（AA ≥ 4.5）', () => {
+    // 12px 标签文字：主色系压 border 档只有 4.01~4.09:1，低于 AA；回 text 档是 12.65:1（亮）
+    const active = ruleBodies(ncCss).find((b) => b.selector === '.nc-text-btn:not(:disabled):active')
+    expect(active, '找不到 .nc-text-btn 按下态').toBeTruthy()
+    expect(active!.body, '按下底色应为 border 档（与 hover 的 bg-alt 区分）').toContain(
+      'background: var(--vcl-color-border)',
+    )
+    expect(active!.body, '按下文字必须用 --vcl-color-text，不能用主色系（对比度不足）').toContain(
+      'color: var(--vcl-color-text)',
+    )
+    expect(active!.body, '按下文字不得用 --vcl-color-primary-active（4.01:1 < 4.5）').not.toContain(
+      '--vcl-color-primary-active',
+    )
+  })
+
+  it('NotificationCenter 列表行按下态：border 档底 + 副文案/时间提到 text-secondary（AA ≥ 4.5）', () => {
+    const active = ruleBodies(ncCss).find((b) => b.selector === '.nc-item:not(:disabled):active')
+    expect(active, '找不到 .nc-item 按下态').toBeTruthy()
+    expect(active!.body).toContain('background: var(--vcl-color-border)')
+    // text-muted 压 border 档只有 4.05:1（亮）/ 4.15:1（暗），必须提到 text-secondary
+    const muted = ruleBodies(ncCss).find(
+      (b) =>
+        b.selector.replace(/\s+/g, ' ') ===
+        '.nc-item:not(:disabled):active .nc-item-desc, .nc-item:not(:disabled):active .nc-item-time',
+    )
+    expect(muted, '按下态缺少副文案/时间的提亮规则').toBeTruthy()
+    expect(muted!.body).toContain('color: var(--vcl-color-text-secondary)')
+  })
+
+  it('Popover 卡片/tooltip 旋钮 = 改造前的宽度/阴影/内距；圆角只在 .pop-skin 上声明一次', () => {
+    expect(knobIn(popoverCss, '.popover-card', '--vcl-popover-max-width')).toBe('calc(380px * var(--vcl-scale))')
+    expect(knobIn(popoverCss, '.popover-card', '--vcl-popover-shadow')).toBe('var(--vcl-shadow-lg)')
+    expect(knobIn(popoverCss, '.popover-card', '--vcl-popover-pad')).toBe(`${v(SP12)} var(--vcl-space-14px)`)
+    // 卡片恒带 .pop-skin（Popover.vue:255），同特异性且源码在后 → 圆角旋钮只在 .pop-skin 生效
+    expect(knobIn(popoverCss, '.pop-skin', '--vcl-popover-radius')).toBe('var(--vcl-radius-lg)')
+    expect(knobIn(popoverCss, '.tooltip-pop', '--vcl-popover-tooltip-pad')).toBe(
+      'var(--vcl-space-4px) var(--vcl-space-10px)',
+    )
+    expect(knobIn(popoverCss, '.tooltip-pop', '--vcl-popover-tooltip-surface')).toBe('var(--vcl-color-sidebar)')
+  })
+
+  it('Popover 触发器旋钮 = 内距/圆角/图标色；圆角与域内关闭钮同档 radius-sm', () => {
+    expect(knobIn(popoverScopedCss, '.popover-host', '--vcl-popover-btn-pad')).toBe('var(--vcl-space-4px)')
+    expect(knobIn(popoverScopedCss, '.popover-host', '--vcl-popover-btn-radius')).toBe('var(--vcl-radius-sm)')
+    expect(knobIn(popoverScopedCss, '.popover-host', '--vcl-popover-btn-color')).toBe('var(--vcl-color-text-muted)')
+    const body = ruleBodies(popoverScopedCss).find((b) => b.selector === '.popover-btn')
+    expect(body, '找不到 .popover-btn 规则').toBeTruthy()
+    expect(body!.body).toContain('border-radius: var(--vcl-popover-btn-radius)')
+    // 关闭/图标钮族必须都有 hover：本组件此前是唯一没有的（§7 hover 必须包在 @media (hover: hover)）
+    const hover = ruleBodies(popoverScopedCss).find((b) => b.selector === '.popover-btn:not(:disabled):hover')
+    expect(hover, 'Popover 触发器缺少悬停态').toBeTruthy()
+    expect(hover!.body).toContain('background: var(--vcl-color-bg-alt)')
+    expect(maskComments(popoverScopedCss)).toMatch(/@media \(hover: hover\)/)
+  })
+
+  it('Drawer 遮罩 rgba 收编 + 面板内距/阴影旋钮 = 改造前的原值（头/底内距保留字面量）', () => {
+    expect(knobIn(drawerCss, '.drawer-overlay', '--vcl-drawer-scrim')).toBe('rgba(0, 0, 0, 0.4)')
+    expect(knobIn(drawerCss, '.drawer-overlay', '--vcl-drawer-shadow')).toBe('var(--vcl-shadow-lg)')
+    expect(knobIn(drawerCss, '.drawer-overlay', '--vcl-drawer-pad')).toBe('var(--vcl-space-20px)')
+    // 24px 无 L3 字号档，由 L4 旋钮承载原 calc 值（字号不再裸写在规则里）
+    expect(knobIn(drawerCss, '.drawer-overlay', '--vcl-drawer-title-font-size')).toBe('calc(24px * var(--vcl-scale))')
+    const title = ruleBodies(drawerCss).find((b) => b.selector === '.drawer-title')
+    expect(title, '找不到 .drawer-title 规则').toBeTruthy()
+    expect(title!.body).toContain('font-size: var(--vcl-drawer-title-font-size)')
+  })
+
+  it('Loading 遮罩 rgba 收编 + 面板内距/圆角/间距旋钮 = 改造前的原值', () => {
+    expect(knobIn(loadingCss, '.loading-fullscreen', '--vcl-loading-scrim')).toBe('rgba(0, 0, 0, 0.45)')
+    expect(knobIn(loadingCss, '.loading-fullscreen', '--vcl-loading-pad')).toBe(
+      'var(--vcl-space-32px) var(--vcl-space-40px)',
+    )
+    expect(knobIn(loadingCss, '.loading-fullscreen', '--vcl-loading-radius')).toBe('var(--vcl-radius-lg)')
+    expect(knobIn(loadingCss, '.loading-fullscreen', '--vcl-loading-surface')).toBe('var(--vcl-color-surface)')
+    expect(knobIn(loadingCss, '.loading-fullscreen', '--vcl-loading-shadow')).toBe('var(--vcl-shadow-lg)')
+    expect(knobIn(loadingCss, '.loading-spinner', '--vcl-loading-spinner-gap')).toBe(v(SP8))
+  })
+
+  it('Result 旋钮 = 改造前的 64px 图标 / 480px 描述宽 / 64×20 内距', () => {
+    expect(knobIn(resultVue, '.result', '--vcl-result-pad')).toBe('var(--vcl-space-64px) var(--vcl-space-20px)')
+    expect(knobIn(resultVue, '.result', '--vcl-result-gap')).toBe(v(SP12))
+    expect(knobIn(resultVue, '.result', '--vcl-result-indicator-size')).toBe('calc(64px * var(--vcl-scale))')
+    expect(knobIn(resultVue, '.result', '--vcl-result-max-width')).toBe('calc(480px * var(--vcl-scale))')
+    // 36px 无 L3 字号档，由 L4 旋钮承载原 calc 值
+    expect(knobIn(resultVue, '.result', '--vcl-result-title-font-size')).toBe('calc(36px * var(--vcl-scale))')
+    const title = ruleBodies(resultVue).find((b) => b.selector === '.result-title')
+    expect(title, '找不到 .result-title 规则').toBeTruthy()
+    expect(title!.body).toContain('font-size: var(--vcl-result-title-font-size)')
+  })
+
+  it('ErrorBoundary 旋钮 = 改造前的 64px 内距 / 48px 图标 / 400px 描述宽 / 按钮内距', () => {
+    expect(knobIn(errorBoundaryVue, '.error-boundary-fallback', '--vcl-error-boundary-pad')).toBe(
+      'var(--vcl-space-64px)',
+    )
+    expect(knobIn(errorBoundaryVue, '.error-boundary-fallback', '--vcl-error-boundary-indicator-size')).toBe(
+      'calc(48px * var(--vcl-scale))',
+    )
+    expect(knobIn(errorBoundaryVue, '.error-boundary-fallback', '--vcl-error-boundary-max-width')).toBe(
+      'calc(400px * var(--vcl-scale))',
+    )
+    // pad-y 只装纵向；横向拆到 pad-x（契约 §6 词表：pad-y = 纵向内距）
+    expect(knobIn(errorBoundaryVue, '.error-boundary-fallback', '--vcl-error-boundary-pad-y')).toBe(v(SP8))
+    expect(knobIn(errorBoundaryVue, '.error-boundary-fallback', '--vcl-error-boundary-pad-x')).toBe(
+      'var(--vcl-space-24px)',
+    )
+    expect(knobIn(errorBoundaryVue, '.error-boundary-fallback', '--vcl-error-boundary-radius')).toBe(
+      'var(--vcl-radius-md)',
+    )
+  })
+
+  it('ReadOnlyOverlay / OfflineIndicator 各用自己的 overlay 子键（不共用短键）', () => {
+    expect(knobIn(readOnlyVue, '.readonly-overlay', '--vcl-overlay-readonly-scrim')).toBe('rgba(0, 0, 0, 0.7)')
+    expect(knobIn(readOnlyVue, '.readonly-overlay', '--vcl-overlay-readonly-pad')).toBe('var(--vcl-space-20px)')
+    expect(knobIn(readOnlyVue, '.readonly-overlay', '--vcl-overlay-readonly-gap')).toBe(v(SP12))
+    expect(knobIn(readOnlyVue, '.readonly-overlay', '--vcl-overlay-readonly-font-size')).toBe(
+      'calc(36px * var(--vcl-scale))',
+    )
+    expect(knobIn(offlineVue, '.offline-bar', '--vcl-overlay-offline-surface')).toBe('var(--vcl-color-warning-solid)')
+    expect(knobIn(offlineVue, '.offline-bar', '--vcl-overlay-offline-gap')).toBe(v(SP8))
+    // 与 Toast 关闭钮同值：默认 0.15、悬停 0.3（原先离线是 0.2 恒定且无悬停）
+    expect(knobIn(offlineVue, '.offline-bar', '--vcl-overlay-offline-hairline')).toBe('rgba(255, 255, 255, 0.15)')
+    expect(knobIn(offlineVue, '.offline-bar', '--vcl-overlay-offline-hairline-strong')).toBe('rgba(255, 255, 255, 0.3)')
+    expect(knobIn(offlineVue, '.offline-bar', '--vcl-overlay-offline-pad')).toBe(
+      'calc(10px * var(--vcl-scale) + env(safe-area-inset-top)) var(--vcl-space-16px)',
+    )
+  })
+
+  it('关闭钮统一：Toast / Popover / 离线横幅都有 24px 触控热区，且圆角一致', () => {
+    for (const [name, css, selector] of [
+      ['Toast 关闭钮', toastCss, '.toast-close'],
+      ['Popover 触发器', popoverScopedCss, '.popover-btn'],
+      ['离线横幅关闭钮', offlineVue, '.offline-dismiss'],
+    ] as const) {
+      const rule = ruleBodies(css).find((b) => b.selector === selector)
+      expect(rule, `找不到 ${selector}`).toBeTruthy()
+      expect(rule!.body, `${name} 缺触控热区下限`).toContain('min-width: var(--vcl-touch-target)')
+      expect(rule!.body, `${name} 缺触控热区下限`).toContain('min-height: var(--vcl-touch-target)')
+    }
+    // 实色语义底上的两个关闭钮统一 radius-sm（原先 circle）
+    for (const [css, selector] of [
+      [toastCss, '.toast-close'],
+      [offlineVue, '.offline-dismiss'],
+    ] as const) {
+      const rule = ruleBodies(css).find((b) => b.selector === selector)
+      expect(rule!.body).toContain('border-radius: var(--vcl-radius-sm)')
+    }
+  })
+
+  it('ErrorBoundary 重试按钮与 Button primary 同一套 solid 三档（白字 AA）', () => {
+    const base = ruleBodies(errorBoundaryVue).find((b) => b.selector === '.eb-btn')
+    expect(base, '找不到 .eb-btn').toBeTruthy()
+    expect(base!.body).toContain('background: var(--vcl-color-primary-solid)')
+    expect(base!.body).not.toContain('background: var(--vcl-color-primary)')
+    const hover = ruleBodies(errorBoundaryVue).find((b) => b.selector === '.eb-btn:not(:disabled):hover')
+    expect(hover, 'hover 不能用 opacity 冒充，须走 -solid-hover').toBeTruthy()
+    expect(hover!.body).toContain('background: var(--vcl-color-primary-solid-hover)')
+    const active = ruleBodies(errorBoundaryVue).find((b) => b.selector === '.eb-btn:not(:disabled):active')
+    expect(active!.body).toContain('background: var(--vcl-color-primary-solid-active)')
   })
 })
