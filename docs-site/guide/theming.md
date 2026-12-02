@@ -196,6 +196,60 @@ L3 是「组件直接消费」的一层：组件只引令牌，不写裸值。�
 | 路线 | StoreForm（`.store-form`） | `--vcl-storeform-pad/row-gap/input-radius/btn-pad-x` |
 | 路线 | StorePanel（`.store-panel`） | `--vcl-storepanel-actions-pad/add-pad-x` |
 | 路线 | ImportProgress（`.import-progress`） | `--vcl-import-progress-pad/radius/bar-h/bar-radius` |
+| 数据 | Avatar（`.avatar`） | `--vcl-avatar-width/height/radius` |
+| 数据 | Divider（`.divider-h` `.divider-v`） | `--vcl-divider-border-w/text-pad-x/text-font-size/min-height/width` |
+| 数据 | Empty（`.empty`） | `--vcl-empty-pad/gap/min-height` |
+| 数据 | Image（`.v-image`） | `--vcl-image-gap/font-size/max-width` |
+| 数据 | Card（`.grid-card` `.stat-card`） | `--vcl-card-radius/pad-x/pad-y` / `--vcl-statcard-gap/pad/radius` |
+| 数据 | Carousel（`.carousel`） | `--vcl-carousel-radius/arrow-width/arrow-height/indicator-size` |
+| 数据 | Collapse（`.collapse`） | `--vcl-collapse-radius/pad-x/pad-y` |
+| 数据 | ImagePreview（`.ip-backdrop`） | `--vcl-ipreview-width/height/radius/header-height/toolbar-height/scrim/surface/hairline` |
+| 数据 | ProgressBar（`.progress-wrap` `.progress-slider`） | `--vcl-progress-gap/radius/text-min-width` / `--vcl-progress-indicator-size/track-height/slider-gap` |
+| 数据 | Skeleton（`.skel`） | `--vcl-skel-gap/body-gap/line-height/title-height/avatar-width/avatar-height` |
+| 数据 | ToggleList（`.toggle-list`） | `--vcl-toggle-list-radius/pad-x/pad-y/gap` |
+| 数据 | Tree（`.tree`） | `--vcl-tree-node-pad-x/pad-y/gap/min-height/radius` |
+| 数据 | DataTable（`.table-wrap`） | `--vcl-dt-surface/radius/shadow/header-pad-y/cell-pad-y/cell-pad-x` |
+| 数据 | DataTable 筛选浮层（`.dt-filter-dropdown`） | `--vcl-dt-filter-surface/radius/shadow` |
+| 数据 | DataTable 右键菜单（`.dt-context-menu`） | `--vcl-dt-context-min-w/radius/item-pad-y/item-pad-x` |
+| 数据 | DataTableColumnSettings（`.dt-col-settings`） | `--vcl-dt-colsettings-width/pad/gap/radius` |
+| 数据 | DataTable 备注/批量弹层（`.note-editor`） | `--vcl-dt-note-editor-width/pad/radius/gap` |
+| 数据 | DataTable 选项下拉（`.opt-drop-panel`） | `--vcl-dt-optdrop-radius/item-pad-y/item-pad-x` |
+| 数据 | DataTableToolbar（`.table-top-bar`） | `--vcl-dt-toolbar-min-h/pad-y/pad-x/gap/btn-h` |
+| 数据 | DataTablePagination（`.table-pagination`） | `--vcl-dt-pagination-pad-y/pad-x/gap/radius/btn-h` |
+| form-builder | FieldError（`.fb-field-error`） | `--vcl-fielderror-gap/pad/font-size/indicator-size` |
+| form-builder | FormBuilder（`.fb-builder`） | `--vcl-form-builder-max-width/header-gap/gap/step-width/actions-gap/actions-pad-y` |
+| form-builder | FormCollect（`.ldc`） | `--vcl-ldc-pad/radius/border-w/border-color` |
+| form-builder | FormShareView（`.fsv`） | `--vcl-form-share-max-width/pad-y/pad-x/state-pad-y/radius` |
+| form-builder | FormRenderer（`.fb-renderer`） | `--vcl-form-renderer-radius/gap/pad-y/pad-x/border-w` |
+| form-builder | FormTargetCollect（`.ftc-wrap`） | `--vcl-ftc-pad/max-width/gap/radius/border-color` |
+| form-builder | LowCodeNav（`.lcn`） | `--vcl-lcn-gap/min-height/nav-width/item-gap/item-pad-x/item-radius` |
+| form-builder | FormDesigner（`.ld` `.ld-body` `.ld-toolbar` `.ld-btn` `.ld-tb-btn`） | `--vcl-designer-radius/border-w` / `--vcl-designer-body-height/min-h` / `--vcl-designer-toolbar-pad/min-h/gap` / `--vcl-designer-btn-pad/radius/gap/font-size` |
+| form-builder | OutlineTree（`.ldo-panel`） | `--vcl-outline-width/radius/row-pad-y/row-pad-x/gap` |
+| form-builder | DesignerPanel（`.ldp-panel`） | `--vcl-palette-pad/border-w/item-pad/item-radius/icon-size` |
+| form-builder | PropsPanel（`.ldp-props` `.ldp-prop-page`） | `--vcl-props-width/header-pad/header-gap/row-pad/row-gap/control-radius` / `--vcl-props-card-pad/card-radius/rule-pad/rule-gap` |
+| form-builder | DesignerCanvas（`.ldc-canvas` `.ldc-container`） | `--vcl-canvas-pad/min-w/fields-max` / `--vcl-container-radius/head-pad/gap` |
+| form-builder | DesignerChildCard（`.ldc-card`） | `--vcl-dcard-body-pad/body-min-h/actions-size/head-gap` |
+| form-builder | FormDataSummary（`.ld-data-summary`） | `--vcl-data-min-height/table-max-height/cell-max-width/page-btn-size` |
+| form-builder | DesignerSettings（`.ld-set-group`） | `--vcl-set-group-head-pad/head-gap/settings-pad/settings-gap/row-min-w/textarea-pad` |
+| form-builder | DesignerShortcuts（`.ld-shortcuts`） | `--vcl-sc-width/pad-y/radius/row-pad/row-gap` |
+| form-builder | SavedFormsDrawer（`.ld-forms`） | `--vcl-forms-table-radius/actions-gap/act-pad/act-font-size/act-radius` |
+| form-builder | FormReview（`.frv`） | `--vcl-review-min-height/state-pad-y/font-size` |
+| form-builder | 设计器步骤编辑器（`.ld-settings-steps`） | `--vcl-steps-editor-pad/radius/item-pad/radius-sm` |
+| form-builder | RendererAddress（`.fb-address`） | `--vcl-address-gap/pad/radius/font-size` |
+| form-builder | RendererDisplayChart（`.fb-display-chart`） | `--vcl-dispchart-width/max-width/min-height` |
+| form-builder | RendererDisplayChartTable（`.fb-display-chart-table`） | `--vcl-charttable-height/width/min-height` |
+| form-builder | RendererDisplayLoading（`.fb-display-loading`） | `--vcl-disploading-width/max-width/min-height` |
+| form-builder | RendererDisplayMap（`.fb-display-map`） | `--vcl-dispmap-width/max-width/min-height` |
+| form-builder | RendererDisplayResult（`.fb-display-result`） | `--vcl-dispresult-width/max-width/min-height` |
+| form-builder | RendererDisplayTable（`.fb-display-table`） | `--vcl-disptable-width/max-width/min-height` |
+| form-builder | RendererIdcard（`.fb-idcard`） | `--vcl-idcard-gap/type-width/pad/radius/font-size` |
+| form-builder | RendererMatrix（`.fb-matrix`） | `--vcl-matrix-radius/pad/font-size/indicator-size` |
+| form-builder | RendererSerial（`.fb-serial`） | `--vcl-serial-gap/pad/radius/font-size` |
+| form-builder | RendererSignature（`.fb-signature-wrap`） | `--vcl-signature-radius/min-height/clear-pad/clear-font-size` |
+| form-builder | RendererToggleList（`.fb-toggle-list`） | `--vcl-togglelist-width/max-width/min-height` |
+| form-builder | RendererRichtext（`.fb-richtext`） | `--vcl-richtext-radius/min-height/pad/font-size/max-width` |
+| form-builder | RendererSubform（`.fb-subform`） | `--vcl-subform-radius/width/head-pad/row-pad/row-gap` |
+| form-builder | RichtextToolbar（`.fb-rt-toolbar`） | `--vcl-rt-toolbar-pad/btn-width/btn-height/btn-radius/btn-font-size` |
 
 > 面板类组件（Select / IconPicker / Upload 面板）会 Teleport 到 `body`，吃不到触发器上的旋钮，
 > 所以在面板自己的根规则里单独声明一组 —— 覆盖时挂在面板选择器上，不要挂在触发器上。
