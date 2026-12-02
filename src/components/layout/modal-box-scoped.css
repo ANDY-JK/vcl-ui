@@ -4,13 +4,17 @@
 
 /* detail */
 .detail-wrap {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-modalbox-detail-pad-y 明细行纵向内距（默认 10px） */
+  --vcl-modalbox-detail-pad-y: var(--vcl-space-10px);
+
   display: flex;
   flex-direction: column;
 }
 .detail-row {
   display: flex;
   justify-content: space-between;
-  padding: var(--vcl-space-10px) 0;
+  padding: var(--vcl-modalbox-detail-pad-y) 0;
   border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
   font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
@@ -24,19 +28,27 @@
 
 /* select */
 .select-wrap {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-modalbox-select-gap    选项列表间距（默认 4px）
+     --vcl-modalbox-select-radius 选项圆角（默认 8px）
+     --vcl-modalbox-select-pad-y  选项纵向内距（默认 12px） */
+  --vcl-modalbox-select-gap: var(--vcl-space-4px);
+  --vcl-modalbox-select-radius: var(--vcl-radius-md);
+  --vcl-modalbox-select-pad-y: var(--vcl-space-12px);
+
   display: flex;
   flex-direction: column;
-  gap: var(--vcl-space-4px);
+  gap: var(--vcl-modalbox-select-gap);
 }
 .select-item {
   display: flex;
   align-items: center;
   gap: var(--vcl-space-12px);
   width: 100%;
-  padding: var(--vcl-space-12px) var(--vcl-space-8px);
+  padding: var(--vcl-modalbox-select-pad-y) var(--vcl-space-8px);
   border: none;
   background: transparent;
-  border-radius: var(--vcl-radius-md);
+  border-radius: var(--vcl-modalbox-select-radius);
   cursor: pointer;
   text-align: left;
 }

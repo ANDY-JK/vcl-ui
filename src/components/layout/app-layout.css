@@ -7,6 +7,18 @@
    @container layout 永远不匹配——移动端抽屉规则整段失效（汉堡按钮点了没反应、侧栏仍占位）。
    挂到根节点后查询宽度 = 视口宽，与 JS 侧 `innerWidth < BP_MD` 的移动端判定同源。 */
 .vcl-app-layout {
+  /* 可配置旋钮（L4，契约 §6）：宿主外壳的主要尺寸，侧栏宽度走既有 --vcl-sidebar-width 令牌
+     --vcl-app-content-pad     内容区外内距（默认 8px）
+     --vcl-app-topbar-pad-y    顶栏纵向内距（默认 12px）
+     --vcl-app-topbar-pad-x    顶栏横向内距（默认 16px）
+     --vcl-app-bar-radius      顶/底栏圆角（默认 8px）
+     --vcl-app-bottombar-pad-y 底栏纵向内距（默认 8px） */
+  --vcl-app-content-pad: var(--vcl-space-8px);
+  --vcl-app-topbar-pad-y: var(--vcl-space-12px);
+  --vcl-app-topbar-pad-x: var(--vcl-space-16px);
+  --vcl-app-bar-radius: var(--vcl-radius-md);
+  --vcl-app-bottombar-pad-y: var(--vcl-space-8px);
+
   display: flex;
   height: 100vh;
   height: 100dvh;
@@ -157,7 +169,7 @@
   min-width: 0;
   overflow: hidden;
   background: var(--vcl-color-bg);
-  padding: var(--vcl-space-8px);
+  padding: var(--vcl-app-content-pad);
 }
 
 /* ---- 顶栏 ---- */
@@ -167,12 +179,12 @@
   display: flex;
   align-items: center;
   gap: var(--vcl-space-8px);
-  padding: var(--vcl-space-12px) var(--vcl-space-16px);
+  padding: var(--vcl-app-topbar-pad-y) var(--vcl-app-topbar-pad-x);
   background:
     linear-gradient(180deg, rgba(var(--vcl-color-primary-rgb), 0.03) 0%, transparent 2px),
     linear-gradient(90deg, rgba(var(--vcl-color-primary-rgb), 0.015) 1px, transparent 1px) 0 0 / 3px 100%,
     var(--vcl-color-sidebar);
-  border-radius: var(--vcl-radius-md) var(--vcl-radius-md) 0 0;
+  border-radius: var(--vcl-app-bar-radius) var(--vcl-app-bar-radius) 0 0;
   border-bottom: var(--vcl-border-w) solid rgba(var(--vcl-color-primary-rgb), 0.15);
   overflow: hidden;
 }
@@ -626,10 +638,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--vcl-space-8px) var(--vcl-space-16px);
+  padding: var(--vcl-app-bottombar-pad-y) var(--vcl-app-topbar-pad-x);
   background:
     linear-gradient(0deg, rgba(var(--vcl-color-primary-rgb), 0.02) 0%, transparent 2px), var(--vcl-color-sidebar);
-  border-radius: 0 0 var(--vcl-radius-md) var(--vcl-radius-md);
+  border-radius: 0 0 var(--vcl-app-bar-radius) var(--vcl-app-bar-radius);
   border-top: var(--vcl-border-w) solid rgba(var(--vcl-color-primary-rgb), 0.12);
 }
 .vcl-nav-btn {

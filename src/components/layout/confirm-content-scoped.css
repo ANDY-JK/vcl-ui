@@ -1,11 +1,21 @@
 /* 消息体 */
 .confirm-body {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-confirm-gap       图标与文字间距（默认 12px）
+     --vcl-confirm-pad       消息体内距（默认 16px）
+     --vcl-confirm-radius    消息体圆角（默认 8px）
+     --vcl-confirm-btn-pad-x 按钮横向内距（默认 22px） */
+  --vcl-confirm-gap: var(--vcl-space-12px);
+  --vcl-confirm-pad: var(--vcl-space-16px);
+  --vcl-confirm-radius: var(--vcl-radius-md);
+  --vcl-confirm-btn-pad-x: calc(22px * var(--vcl-scale));
+
   display: flex;
   align-items: flex-start;
-  gap: var(--vcl-space-12px);
+  gap: var(--vcl-confirm-gap);
   margin: var(--vcl-space-4px) 0 0;
-  padding: var(--vcl-space-16px) var(--vcl-space-16px);
-  border-radius: var(--vcl-radius-md);
+  padding: var(--vcl-confirm-pad) var(--vcl-confirm-pad);
+  border-radius: var(--vcl-confirm-radius);
   border-inline-start: 4px solid;
 }
 .confirm-msg {
@@ -30,8 +40,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--vcl-space-8px);
-  padding: var(--vcl-space-8px) calc(22px * var(--vcl-scale));
-  border-radius: var(--vcl-radius-md);
+  padding: var(--vcl-space-8px) var(--vcl-confirm-btn-pad-x);
+  border-radius: var(--vcl-confirm-radius);
   border: var(--vcl-border-w) solid var(--vcl-color-border);
   font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);

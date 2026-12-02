@@ -1,5 +1,15 @@
 /* 外层容器：搜索框固定高度 + 导航区吃掉剩余空间并内部滚动 */
 .accordion-nav-wrap {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-accordion-nav-pad-y   导航区上下内距（默认 8/20px）
+     --vcl-accordion-search-radius 搜索框圆角（默认 8px）
+     --vcl-accordion-leaf-radius   根级叶子项圆角（默认 8px）
+     --vcl-accordion-clear-radius  清空钮圆角（默认 4px） */
+  --vcl-accordion-nav-pad-y: var(--vcl-space-8px);
+  --vcl-accordion-search-radius: var(--vcl-radius-md);
+  --vcl-accordion-leaf-radius: var(--vcl-radius-md);
+  --vcl-accordion-clear-radius: var(--vcl-radius-sm);
+
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -10,7 +20,7 @@
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: var(--vcl-space-8px) 0 var(--vcl-space-20px);
+  padding: var(--vcl-accordion-nav-pad-y) 0 var(--vcl-space-20px);
   scrollbar-width: none;
 }
 .accordion-nav::-webkit-scrollbar {
@@ -35,7 +45,7 @@
   gap: var(--vcl-space-8px);
   margin: var(--vcl-space-12px) var(--vcl-space-12px) var(--vcl-space-8px);
   padding: var(--vcl-space-8px) var(--vcl-space-12px);
-  border-radius: var(--vcl-radius-md);
+  border-radius: var(--vcl-accordion-search-radius);
   background: var(--vcl-color-sidebar-hover);
   color: var(--vcl-color-sidebar-text);
 }
@@ -69,7 +79,7 @@
   min-width: var(--vcl-touch-target);
   min-height: var(--vcl-touch-target);
   border: none;
-  border-radius: var(--vcl-radius-sm);
+  border-radius: var(--vcl-accordion-clear-radius);
   background: transparent;
   color: var(--vcl-color-sidebar-text);
   opacity: 0.6;
@@ -80,6 +90,10 @@
     opacity: 1;
     background: var(--vcl-color-sidebar-active);
   }
+}
+.nav-search-clear:active {
+  opacity: 1;
+  background: var(--vcl-color-sidebar-active);
 }
 
 /* 根级叶子节点（无 children 的顶级导航项） */
@@ -93,7 +107,7 @@
   /* 触控热区：与 .nav-level 同口径 —— 桌面 32px、窄屏/触屏 44px */
   min-height: var(--vcl-touch-target);
   border: none;
-  border-radius: var(--vcl-radius-md);
+  border-radius: var(--vcl-accordion-leaf-radius);
   background: transparent;
   color: var(--vcl-color-sidebar-text);
   font-size: var(--vcl-font-15);
@@ -124,6 +138,9 @@
     color: var(--vcl-color-text-inverse);
     opacity: 1;
   }
+}
+.nav-leaf-root:active:not(.active) {
+  background: var(--vcl-color-sidebar-active);
 }
 @media (hover: hover) {
   .nav-leaf-root:hover > :deep(svg) {

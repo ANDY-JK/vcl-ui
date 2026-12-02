@@ -2,10 +2,22 @@
    共享基础：所有层级导航项通用
    ================================================================ */
 .nav-level {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-navitem-radius  项圆角（默认 8px）
+     --vcl-navitem-pad-x   横向内距（默认 12px）
+     --vcl-navitem-pad-y   纵向内距（默认 8px）
+     --vcl-navitem-gap     图标/文字/箭头间距（默认 8px）
+     --vcl-nav-l1-color    L1 分组标题文字色（私有颜色令牌，固定浅灰，不随主题） */
+  --vcl-navitem-radius: var(--vcl-radius-md);
+  --vcl-navitem-pad-x: var(--vcl-space-12px);
+  --vcl-navitem-pad-y: var(--vcl-space-8px);
+  --vcl-navitem-gap: var(--vcl-space-8px);
+  --vcl-nav-l1-color: #dde0e8;
+
   display: flex;
   align-items: center;
   border: none;
-  border-radius: var(--vcl-radius-md);
+  border-radius: var(--vcl-navitem-radius);
   background: transparent;
   color: var(--vcl-color-sidebar-text);
   cursor: pointer;
@@ -21,14 +33,14 @@
   margin-inline-start: var(--nav-ml);
   margin-inline-end: var(--nav-mr);
   /* 上下 padding 提供呼吸感 */
-  padding: var(--vcl-space-8px) var(--vcl-space-12px);
+  padding: var(--vcl-navitem-pad-y) var(--vcl-navitem-pad-x);
   /* 触控热区（WCAG 2.5.8 / Apple HIG）：导航项是侧栏里最高频的点击目标，
      桌面 32px（现状 L1 39 / L2 34，均 ≥32 不变），窄屏/触屏 44px。 */
   min-height: var(--vcl-touch-target);
   /* 公式驱动：字号/透明度由 JS 计算 */
   font-size: var(--nav-font-size);
   opacity: var(--nav-opacity);
-  gap: var(--vcl-space-8px);
+  gap: var(--vcl-navitem-gap);
 }
 
 /* 图标 */
@@ -64,7 +76,7 @@
   margin-bottom: 2px;
   border-radius: var(--vcl-radius-sm);
   font-weight: 700;
-  color: #dde0e8;
+  color: var(--vcl-nav-l1-color);
 }
 @media (hover: hover) {
   .nav-l1:hover {
@@ -100,6 +112,10 @@
     color: var(--vcl-color-text-inverse);
     opacity: 1;
   }
+}
+/* 按下：比悬停（sidebar-hover）再压一档（契约 §7） */
+.nav-level:active:not(.active) {
+  background: var(--vcl-color-sidebar-active);
 }
 @media (hover: hover) {
   .nav-level:hover > :deep(svg) {
