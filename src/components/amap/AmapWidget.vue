@@ -249,7 +249,7 @@ defineExpose({
   <div
     class="amap-widget"
     :class="customClass"
-    style="width: 100%; height: 100%; min-height: calc(300px * var(--vcl-scale)); position: relative"
+    style="width: 100%; height: 100%; position: relative"
     role="region"
     :aria-label="t('amap.mapWithMarkers', { n: markers.length })"
   >
@@ -259,7 +259,14 @@ defineExpose({
 
 <style scoped>
 .amap-widget {
-  border-radius: var(--vcl-radius-md);
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-amap-radius 地图容器圆角（默认 8px）
+     --vcl-amap-min-h  地图最小高度（默认 300px；原写死在模板内联样式，收进来便于统一覆盖） */
+  --vcl-amap-radius: var(--vcl-radius-md);
+  --vcl-amap-min-h: calc(300px * var(--vcl-scale));
+
+  border-radius: var(--vcl-amap-radius);
+  min-height: var(--vcl-amap-min-h);
   overflow: hidden;
 }
 /* 地图容器是两层 height:100%；宿主没给确定高度时 100% 退化为 auto → 地图 0 高，
