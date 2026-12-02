@@ -4,6 +4,16 @@
  * ────────────────────────────────────────────────────────────────────────── */
 
 .nc-root {
+  /* 可配置旋钮（--vcl-notification-* 族）：
+     --vcl-notification-trigger-width  铃铛触发器的宽高
+     --vcl-notification-trigger-radius 触发器圆角
+     --vcl-notification-trigger-color  触发器图标色（默认态）
+     面板的 5 个旋钮声明在 .nc-panel 上：面板 Teleport 到 body，祖先的自定义属性传不过去，
+     必须就近声明（这是同一前缀下唯一的分根，不另立前缀）。 */
+  --vcl-notification-trigger-width: calc(32px * var(--vcl-scale));
+  --vcl-notification-trigger-radius: var(--vcl-radius-md);
+  --vcl-notification-trigger-color: var(--vcl-color-text-secondary);
+
   display: inline-flex;
   position: relative;
 }
@@ -14,27 +24,33 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: calc(32px * var(--vcl-scale));
-  height: calc(32px * var(--vcl-scale));
+  width: var(--vcl-notification-trigger-width);
+  height: var(--vcl-notification-trigger-width);
   /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px，窄屏/触屏 44px */
   min-width: var(--vcl-touch-target);
   min-height: var(--vcl-touch-target);
   padding: 0;
   border: none;
-  border-radius: var(--vcl-radius-md);
+  border-radius: var(--vcl-notification-trigger-radius);
   background: transparent;
-  color: var(--vcl-color-text-secondary);
+  color: var(--vcl-notification-trigger-color);
   cursor: pointer;
   transition:
     background var(--vcl-transition-fast),
-    color var(--vcl-transition-fast);
+    color var(--vcl-transition-fast),
+    transform var(--vcl-transition-fast);
 }
 
 @media (hover: hover) {
-  .nc-trigger:hover {
+  .nc-trigger:not(:disabled):hover {
     background: var(--vcl-color-bg-alt);
     color: var(--vcl-color-text);
   }
+}
+
+.nc-trigger:active {
+  /* 悬停已用 bg-alt，按下再加一档缩放做独立反馈（不动布局，只 transform） */
+  transform: scale(0.94);
 }
 
 .nc-trigger.is-open {
@@ -55,6 +71,8 @@
   min-width: calc(14px * var(--vcl-scale));
   height: calc(14px * var(--vcl-scale));
   padding: 0 calc(3px * var(--vcl-scale));
+  /* 7px = 角标半高（14px 盒）；不能换 pill 令牌：角标宽度随「99+」撑开，
+     pill 会把两端全圆成胶囊，与改造前的固定 7px 圆角不同（记 exceptions） */
   border-radius: calc(7px * var(--vcl-scale));
   background: var(--vcl-color-danger);
   color: var(--vcl-color-text-inverse);
@@ -78,16 +96,29 @@
 
 /* 面板 */
 .nc-panel {
+  /* 可配置旋钮（--vcl-notification-* 族，浮层面板自己的根规则）：
+     --vcl-notification-radius    面板圆角
+     --vcl-notification-shadow    面板阴影
+     --vcl-notification-width     面板宽度
+     --vcl-notification-pad   通知行内边距
+     --vcl-notification-indicator-size 行内语义图标方框尺寸
+     面板由 Teleport 挂到 body，宿主覆盖须写在这层（或 body 后代）上才生效。 */
+  --vcl-notification-radius: var(--vcl-radius-lg);
+  --vcl-notification-shadow: var(--vcl-shadow-lg);
+  --vcl-notification-width: calc(340px * var(--vcl-scale));
+  --vcl-notification-pad: calc(7px * var(--vcl-scale)) var(--vcl-space-12px);
+  --vcl-notification-indicator-size: calc(20px * var(--vcl-scale));
+
   display: flex;
   flex-direction: column;
   /* 窄屏不越界：面板宽度封顶视口，min-width 同步收敛（否则窄屏被撑破视口） */
   min-width: min(calc(300px * var(--vcl-scale)), 100%);
-  width: calc(340px * var(--vcl-scale));
+  width: var(--vcl-notification-width);
   max-width: 100%;
   background: var(--vcl-color-surface);
   border: var(--vcl-border-w) solid var(--vcl-color-border-light);
-  border-radius: var(--vcl-radius-lg);
-  box-shadow: var(--vcl-shadow-lg);
+  border-radius: var(--vcl-notification-radius);
+  box-shadow: var(--vcl-notification-shadow);
   overflow: hidden;
   /* 面板是「面」，列表渐隐要渐到面上，不是页面底 */
   --vcl-scroll-edge-tone: var(--vcl-color-surface);
@@ -139,7 +170,15 @@
     background: var(--vcl-color-bg-alt);
   }
 }
-
+.nc-text-btn:not(:disabled):active {
+  /* 按下比悬停（bg-alt）再压一档：底色取 border 档（亮 #d5d8de / 暗 #2d3139），
+     与 bg-alt（#eaecf0 / #22252e）两套主题下都明显可分，满足 §7「不能拿 hover 顶」。
+     文字同时回 --vcl-color-text：12px 标签压在 border 档上，主色系（#3b56e0 / primary-active）
+     只有 4.01~4.09:1，低于 AA 4.5；--vcl-color-text 压同底为 12.65:1（亮）/ 10.7:1（暗），
+     不能用「可读性换区分度」。 */
+  background: var(--vcl-color-border);
+  color: var(--vcl-color-text);
+}
 .nc-text-btn:disabled {
   color: var(--vcl-color-text-muted);
   opacity: var(--vcl-disabled-opacity);
@@ -170,10 +209,15 @@
 }
 
 @media (hover: hover) {
-  .nc-icon-btn:hover {
+  .nc-icon-btn:not(:disabled):hover {
     background: var(--vcl-color-bg-alt);
     color: var(--vcl-color-text);
   }
+}
+.nc-icon-btn:not(:disabled):active {
+  /* 同上：border 档与 hover 的 bg-alt 在两套主题下都有明显差值 */
+  background: var(--vcl-color-border);
+  color: var(--vcl-color-text);
 }
 
 /* 列表外壳：只做「定位容器」——不裁高度、不吃 flex 伸缩。
@@ -201,7 +245,7 @@
   align-items: flex-start;
   gap: var(--vcl-space-8px);
   width: 100%;
-  padding: calc(7px * var(--vcl-scale)) var(--vcl-space-12px);
+  padding: var(--vcl-notification-pad);
   border: none;
   background: transparent;
   text-align: start;
@@ -212,9 +256,20 @@
 }
 
 @media (hover: hover) {
-  .nc-item:hover {
+  .nc-item:not(:disabled):hover {
     background: var(--vcl-color-bg-alt);
   }
+}
+.nc-item:not(:disabled):active {
+  /* 悬停已是 bg-alt，按下再压一档：border 档（亮 #d5d8de / 暗 #2d3139）与 bg-alt
+     两套主题下都明显可分（border-light 只差 1–2/255，暗色下还更浅，已弃用）。
+     副文案/时间原本是 text-muted，压 border 档只有 4.05:1（亮）/ 4.15:1（暗），低于 AA 4.5，
+     按下时一并提到 text-secondary（5.23:1 / 5.33:1）——区分度不能拿可读性换。 */
+  background: var(--vcl-color-border);
+}
+.nc-item:not(:disabled):active .nc-item-desc,
+.nc-item:not(:disabled):active .nc-item-time {
+  color: var(--vcl-color-text-secondary);
 }
 
 .nc-item:focus-visible {
@@ -231,8 +286,8 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: calc(20px * var(--vcl-scale));
-  height: calc(20px * var(--vcl-scale));
+  width: var(--vcl-notification-indicator-size);
+  height: var(--vcl-notification-indicator-size);
   border-radius: var(--vcl-radius-sm);
   background: var(--vcl-color-bg-alt);
   color: var(--vcl-color-text-secondary);

@@ -1,9 +1,20 @@
 .toast-inline {
+  /* 可配置旋钮（--vcl-toast-* 族；内联条是独立根，旋钮就近声明在本规则上）：
+     --vcl-toast-inline-pad          内联提示条内边距
+     --vcl-toast-inline-radius       内联提示条圆角
+     --vcl-toast-inline-gap          图标与正文之间间距
+     --vcl-toast-inline-hover        关闭钮悬停底色（6% 半透明黑，压在浅色语义底上；不是遮罩，
+                                      故不叫 scrim——scrim 专指铺满视口的遮罩） */
+  --vcl-toast-inline-pad: var(--vcl-space-12px) var(--vcl-space-16px);
+  --vcl-toast-inline-radius: var(--vcl-radius-md);
+  --vcl-toast-inline-gap: var(--vcl-space-12px);
+  --vcl-toast-inline-hover: rgba(0, 0, 0, 0.06);
+
   display: flex;
   align-items: flex-start;
-  gap: var(--vcl-space-12px);
-  padding: var(--vcl-space-12px) var(--vcl-space-16px);
-  border-radius: var(--vcl-radius-md);
+  gap: var(--vcl-toast-inline-gap);
+  padding: var(--vcl-toast-inline-pad);
+  border-radius: var(--vcl-toast-inline-radius);
   border: var(--vcl-border-w) solid;
   font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
@@ -38,7 +49,10 @@
   border-radius: var(--vcl-radius-sm);
 }
 @media (hover: hover) {
-  .toast-inline-close:hover {
-    background: rgba(0, 0, 0, 0.06);
+  .toast-inline-close:not(:disabled):hover {
+    background: var(--vcl-toast-inline-hover);
   }
+}
+.toast-inline-close:not(:disabled):active {
+  opacity: 0.82;
 }

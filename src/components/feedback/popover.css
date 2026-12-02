@@ -1,11 +1,22 @@
 /* ===== popover 卡片 ===== */
 .popover-card {
+  /* 可配置旋钮（--vcl-popover-* 族；卡片的 3 个在这里，圆角在 .pop-skin、tooltip 的 2 个在下方）：
+     --vcl-popover-max-width 卡片最大宽度
+     --vcl-popover-shadow    卡片阴影
+     --vcl-popover-pad       主体内边距
+     圆角不设在本规则：卡片恒带 .pop-skin（Popover.vue:255），同特异性且源码在后的
+     .pop-skin 会压过这里，声明在本层就是空操作 —— 旋钮统一声明在 .pop-skin 上。
+     最小宽度与标题内边距没有稳定覆盖需求，保留原字面量不设旋钮。 */
+  --vcl-popover-max-width: calc(380px * var(--vcl-scale));
+  --vcl-popover-shadow: var(--vcl-shadow-lg);
+  --vcl-popover-pad: var(--vcl-space-12px) var(--vcl-space-14px);
+
   min-width: calc(220px * var(--vcl-scale));
-  max-width: calc(380px * var(--vcl-scale));
+  max-width: var(--vcl-popover-max-width);
   background: var(--vcl-color-surface);
   border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-lg);
-  box-shadow: var(--vcl-shadow-lg);
+  box-shadow: var(--vcl-popover-shadow);
   overflow: hidden;
 }
 .popover-title {
@@ -16,7 +27,7 @@
   border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
 }
 .popover-body {
-  padding: var(--vcl-space-12px) var(--vcl-space-14px);
+  padding: var(--vcl-popover-pad);
   font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
   color: var(--vcl-color-text-secondary);
@@ -24,9 +35,17 @@
 
 /* ===== tooltip 气泡 ===== */
 .tooltip-pop {
+  /* 可配置旋钮（tooltip 是独立根；最大宽度保留字面量）：
+     --vcl-popover-tooltip-pad     tooltip 内边距
+     --vcl-popover-tooltip-surface tooltip 底色
+     tooltip 同样恒带 .pop-skin，圆角由 .pop-skin 的 --vcl-popover-radius 统一消费，
+     这里保留原 border-radius: radius-sm 字面量（改造前即被 .pop-skin 压过，行为不变）。 */
+  --vcl-popover-tooltip-pad: var(--vcl-space-4px) var(--vcl-space-10px);
+  --vcl-popover-tooltip-surface: var(--vcl-color-sidebar);
+
   max-width: calc(320px * var(--vcl-scale));
-  padding: var(--vcl-space-4px) var(--vcl-space-10px);
-  background: var(--vcl-color-sidebar);
+  padding: var(--vcl-popover-tooltip-pad);
+  background: var(--vcl-popover-tooltip-surface);
   color: var(--vcl-color-text-inverse);
   font-size: var(--vcl-font-15);
   border-radius: var(--vcl-radius-sm);
@@ -69,12 +88,16 @@
    键盘顶起时浮层被 max-height 限高，内容需可滚动触达底部（#309）。
    min-height:0 让 flex 子项可收缩到 max-height 以下，而不是被内容撑开。 */
 .pop-skin {
+  /* 可配置旋钮（浮层皮肤；卡片与 tooltip 共用，是唯一真正生效的圆角旋钮）：
+     --vcl-popover-radius 浮层圆角 */
+  --vcl-popover-radius: var(--vcl-radius-lg);
+
   min-height: 0;
   flex: 1 1 auto;
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
-  border-radius: var(--vcl-radius-lg);
+  border-radius: var(--vcl-popover-radius);
 }
 /* tooltip 是 pointer-events:none 的轻量气泡，不承载可滚动交互；保持内容自然撑开，
    避免出现不可滚动的裁切。真正的长内容应使用 popover。 */

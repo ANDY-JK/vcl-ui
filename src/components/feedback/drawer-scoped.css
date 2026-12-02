@@ -1,8 +1,20 @@
 .drawer-overlay {
+  /* 可配置旋钮（--vcl-drawer-* 族，组件根规则；面板是本元素子节点，自定义属性向下继承）：
+     --vcl-drawer-scrim   遮罩底色（半透明黑）
+     --vcl-drawer-shadow  抽屉面板阴影
+     --vcl-drawer-pad     主体内边距
+     --vcl-drawer-title-font-size 标题字号（24px：L3 字号标尺无此档，见 exceptions）
+     头/底两条内边距（16/20）用度量词表里没有的「区域内距」，按契约 §6 不新造度量词，
+     保留原字面量。 */
+  --vcl-drawer-scrim: rgba(0, 0, 0, 0.4);
+  --vcl-drawer-shadow: var(--vcl-shadow-lg);
+  --vcl-drawer-pad: var(--vcl-space-20px);
+  --vcl-drawer-title-font-size: calc(24px * var(--vcl-scale));
+
   position: fixed;
   inset: 0;
   z-index: var(--vcl-z-modal);
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--vcl-drawer-scrim);
   backdrop-filter: blur(2px);
 }
 .drawer-overlay.hidden {
@@ -18,7 +30,7 @@
   background: var(--vcl-glass-bg-strong); /* 毛面保留：抽屉面板玻璃化（配色回退后仅弹层存续） */
   backdrop-filter: blur(var(--vcl-glass-blur));
   -webkit-backdrop-filter: blur(var(--vcl-glass-blur));
-  box-shadow: var(--vcl-shadow-lg);
+  box-shadow: var(--vcl-drawer-shadow);
 }
 .drawer-right {
   top: 0;
@@ -35,7 +47,8 @@
   right: 0;
   top: 0;
   max-width: none; /* 上下方位须占满视口宽；面板 max-width:90vw 会退化贴左留右缝 */
-  max-height: 90vh;
+  max-height: 90vh; /* 老引擎回退 */
+  max-height: 90dvh; /* iOS 地址栏展开时 vh 取大视口，面板会被浏览器 UI 压住（契约 §8） */
   /* 顶部抽屉要避开刘海/状态栏（#309）：不加这段，标题和关闭按钮会被挖孔屏遮住 */
   padding-top: env(safe-area-inset-top);
 }
@@ -44,7 +57,8 @@
   right: 0;
   bottom: 0;
   max-width: none; /* 上下方位须占满视口宽；面板 max-width:90vw 会退化贴左留右缝 */
-  max-height: 90vh;
+  max-height: 90vh; /* 老引擎回退 */
+  max-height: 90dvh; /* 同 .drawer-top：dvh 跟随可视区实时变化（契约 §8） */
   /* 底部抽屉要避开 Home 指示条（#309）：不加这段，底部操作按钮正好压在指示条上 */
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -58,8 +72,9 @@
   flex-shrink: 0;
 }
 .drawer-title {
-  /* 与 ModalShell .modal-title 同档（24px 中间档）：弹窗族标题统一，Drawer 原先 36px 漏调 */
-  font-size: calc(24px * var(--vcl-scale));
+  /* 与 ModalShell .modal-title 同档（24px 中间档）：弹窗族标题统一，Drawer 原先 36px 漏调。
+     24px 无 L3 字号档（22 与 28 之间），就近取档会改变默认渲染，故由 L4 旋钮承载原 calc 值。 */
+  font-size: var(--vcl-drawer-title-font-size);
   font-weight: 600;
 }
 
@@ -85,9 +100,14 @@
   transform: translate(-50%, -50%);
 }
 @media (hover: hover) {
-  .drawer-close:hover {
+  .drawer-close:not(:disabled):hover {
     background: var(--vcl-color-bg-alt);
   }
+}
+.drawer-close:active {
+  /* 按下比悬停（bg-alt）再压一档：border 档在两套主题下都与 bg-alt 有明显差值 */
+  background: var(--vcl-color-border);
+  color: var(--vcl-color-text);
 }
 
 /* 主体滚动区外壳：把「渐隐到哪个面色」对齐抽屉自身的面（默认值取页面底色，抽屉不是那个色） */
@@ -101,7 +121,7 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: var(--vcl-space-20px);
+  padding: var(--vcl-drawer-pad);
 }
 
 .drawer-footer {

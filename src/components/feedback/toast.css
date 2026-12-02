@@ -1,18 +1,42 @@
 .toast-container {
+  /* 可配置旋钮（--vcl-toast-* 族，本文件根规则；弹幕条与内联条共用同一前缀）——
+     度量旋钮 5 个：
+       --vcl-toast-gap       弹幕条之间的竖向间距
+       --vcl-toast-max-width 单条弹幕的最大宽度
+       --vcl-toast-pad       单条弹幕内边距
+       --vcl-toast-radius    单条弹幕圆角
+       --vcl-toast-shadow    单条弹幕阴影
+     私有颜色令牌 3 个（rgba 字面量收编，不计入旋钮数）：
+       --vcl-toast-hairline        半透明白：操作钮悬停底 / 关闭钮默认底
+       --vcl-toast-hairline-strong 半透明白：关闭钮悬停底
+       --vcl-toast-border-hairline 半透明白：操作钮描边 */
+  --vcl-toast-gap: var(--vcl-space-8px);
+  --vcl-toast-max-width: calc(480px * var(--vcl-scale));
+  --vcl-toast-pad: var(--vcl-space-12px) var(--vcl-space-14px);
+  --vcl-toast-radius: var(--vcl-radius-md);
+  --vcl-toast-shadow: var(--vcl-shadow-lg);
+  --vcl-toast-hairline: rgba(255, 255, 255, 0.15);
+  --vcl-toast-hairline-strong: rgba(255, 255, 255, 0.3);
+  --vcl-toast-border-hairline: rgba(255, 255, 255, 0.5);
+
   position: fixed;
-  /* 顶部提示避开刘海/状态栏；无安全区（桌面）时 env() 取 0，观感不变（#309） */
+  /* 顶部提示避开刘海/状态栏；无安全区（桌面）时 env() 取 0，观感不变（#309）。
+     偏移不设旋钮（不是内距，§6 词表无对应度量），且不引 --vcl-space-16px：
+     该令牌乘 --vcl-density，紧凑档会静默缩 12.5%，而改造前是纯 scale。 */
   top: calc(16px * var(--vcl-scale) + env(safe-area-inset-top));
   left: 50%;
   transform: translateX(-50%);
   z-index: var(--vcl-z-top);
   display: flex;
   flex-direction: column;
-  gap: var(--vcl-space-8px);
+  gap: var(--vcl-toast-gap);
   pointer-events: none;
+  /* 宽度保留原式：左右各留 16px×2，纯 scale 计算（引密度令牌会让紧凑档横向留白静默变窄）。
+     与 top/bottom 的 16px 偏移同值但独立书写——两者都不乘密度。 */
   width: calc(100% - calc(32px * var(--vcl-scale)));
-  max-width: calc(480px * var(--vcl-scale));
+  max-width: var(--vcl-toast-max-width);
 }
-/* position 变体 — 覆盖居中默认值 */
+/* position 变体 — 覆盖居中默认值；横向贴边沿用原 --vcl-space-16px。 */
 .toast-top-right {
   left: auto;
   right: var(--vcl-space-16px);
@@ -41,12 +65,12 @@
 .toast-item {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-8px);
-  padding: var(--vcl-space-12px) var(--vcl-space-14px);
-  border-radius: var(--vcl-radius-md);
+  gap: var(--vcl-toast-gap);
+  padding: var(--vcl-toast-pad);
+  border-radius: var(--vcl-toast-radius);
   color: var(--vcl-color-text-inverse);
   font-size: var(--vcl-font-15);
-  box-shadow: var(--vcl-shadow-lg);
+  box-shadow: var(--vcl-toast-shadow);
   pointer-events: auto;
   line-height: var(--vcl-leading-snug);
 }
@@ -64,7 +88,7 @@
 .toast-undo {
   flex-shrink: 0;
   padding: calc(3px * var(--vcl-scale)) var(--vcl-space-10px);
-  border: var(--vcl-border-w) solid rgba(255, 255, 255, 0.5);
+  border: var(--vcl-border-w) solid var(--vcl-toast-border-hairline);
   border-radius: var(--vcl-radius-sm);
   background: transparent;
   color: var(--vcl-color-text-inverse);
@@ -75,25 +99,38 @@
   white-space: nowrap;
 }
 @media (hover: hover) {
-  .toast-undo:hover {
-    background: rgba(255, 255, 255, 0.15);
+  .toast-undo:not(:disabled):hover {
+    background: var(--vcl-toast-hairline);
   }
+}
+/* 按下态：悬停已换底色，按下用透明度压一档做独立反馈（不引入新色值、不动布局） */
+.toast-undo:not(:disabled):active {
+  opacity: 0.82;
 }
 
 .toast-close {
   display: flex;
   flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  /* 触控热区（WCAG 2.5.8）：桌面 24px 与现状（4+16+4）同值，粗指针下提到 44px */
+  min-width: var(--vcl-touch-target);
+  min-height: var(--vcl-touch-target);
   padding: var(--vcl-space-4px);
   border: none;
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: var(--vcl-radius-circle);
+  background: var(--vcl-toast-hairline);
+  /* 与其余关闭钮统一为 radius-sm（原先 circle，记 exceptions） */
+  border-radius: var(--vcl-radius-sm);
   color: var(--vcl-color-text-inverse);
   cursor: pointer;
 }
 @media (hover: hover) {
-  .toast-close:hover {
-    background: rgba(255, 255, 255, 0.3);
+  .toast-close:not(:disabled):hover {
+    background: var(--vcl-toast-hairline-strong);
   }
+}
+.toast-close:not(:disabled):active {
+  opacity: 0.82;
 }
 
 /* 过渡动画 */

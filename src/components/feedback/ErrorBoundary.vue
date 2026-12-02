@@ -115,16 +115,31 @@ onUnmounted(clearEscalation)
 
 <style scoped>
 .error-boundary-fallback {
+  /* 可配置旋钮（--vcl-error-boundary-* 族）：
+     --vcl-error-boundary-pad            兜底区四周内边距
+     --vcl-error-boundary-indicator-size 感叹号圆标尺寸（48px 无 L3 档位，保留原 calc 形态）
+     --vcl-error-boundary-max-width      错误描述最大宽度（400px 同上）
+     --vcl-error-boundary-pad-y          重试按钮纵向内距
+     --vcl-error-boundary-pad-x          重试按钮横向内距
+     --vcl-error-boundary-radius         重试按钮圆角
+     按钮旋钮在此声明、由 .eb-btn 消费（同文件、非 Teleport，继承成立）。 */
+  --vcl-error-boundary-pad: var(--vcl-space-64px);
+  --vcl-error-boundary-indicator-size: calc(48px * var(--vcl-scale));
+  --vcl-error-boundary-max-width: calc(400px * var(--vcl-scale));
+  --vcl-error-boundary-pad-y: var(--vcl-space-8px);
+  --vcl-error-boundary-pad-x: var(--vcl-space-24px);
+  --vcl-error-boundary-radius: var(--vcl-radius-md);
+
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: var(--vcl-space-64px);
+  padding: var(--vcl-error-boundary-pad);
   text-align: center;
 }
 .eb-icon {
-  width: calc(48px * var(--vcl-scale));
-  height: calc(48px * var(--vcl-scale));
+  width: var(--vcl-error-boundary-indicator-size);
+  height: var(--vcl-error-boundary-indicator-size);
   border-radius: var(--vcl-radius-circle);
   /* 实心底压白色图标：用 solid 令牌（暗色下 --vcl-color-warning 被提亮，白字对比度仅 1.67） */
   background: var(--vcl-color-warning-solid);
@@ -138,7 +153,8 @@ onUnmounted(clearEscalation)
 }
 .eb-title {
   font-size: var(--vcl-font-28);
-  line-height: 1.3;
+  /* 契约 §3.2：裸 1.3 就近归一；1.2/1.4 等距，大标题取紧档（1.3 -> 1.2，已记 exceptions） */
+  line-height: var(--vcl-leading-tight);
   font-weight: 600;
   color: var(--vcl-color-text);
   margin-bottom: var(--vcl-space-4px);
@@ -148,14 +164,16 @@ onUnmounted(clearEscalation)
   line-height: var(--vcl-text-subtitle-line);
   color: var(--vcl-color-text-muted);
   margin-bottom: var(--vcl-space-16px);
-  max-width: calc(400px * var(--vcl-scale));
+  max-width: var(--vcl-error-boundary-max-width);
   word-break: break-all;
 }
 .eb-btn {
-  padding: var(--vcl-space-8px) var(--vcl-space-24px);
-  border: var(--vcl-border-w) solid var(--vcl-color-primary);
-  border-radius: var(--vcl-radius-md);
-  background: var(--vcl-color-primary);
+  padding: var(--vcl-error-boundary-pad-y) var(--vcl-error-boundary-pad-x);
+  border: var(--vcl-border-w) solid var(--vcl-color-primary-solid);
+  border-radius: var(--vcl-error-boundary-radius);
+  /* 与 Button primary 同口径：实心底用 -solid 令牌。主色基色 #4f6ef7 压白字只有 4.28（< AA 4.5），
+     -solid #3b56e0 是 5.84；hover/active 分别走 -solid-hover(6.73) / -solid-active(7.53) */
+  background: var(--vcl-color-primary-solid);
   color: var(--vcl-color-text-inverse);
   font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
@@ -163,8 +181,18 @@ onUnmounted(clearEscalation)
   font-family: inherit;
 }
 @media (hover: hover) {
-  .eb-btn:hover {
-    opacity: 0.9;
+  .eb-btn:not(:disabled):hover {
+    background: var(--vcl-color-primary-solid-hover);
+    border-color: var(--vcl-color-primary-solid-hover);
   }
+}
+/* 按下态比悬停再深一档（与 Button primary 同一套三档），不用 opacity 冒充 hover */
+.eb-btn:not(:disabled):active {
+  background: var(--vcl-color-primary-solid-active);
+  border-color: var(--vcl-color-primary-solid-active);
+}
+.eb-btn:disabled {
+  opacity: var(--vcl-disabled-opacity);
+  cursor: not-allowed;
 }
 </style>

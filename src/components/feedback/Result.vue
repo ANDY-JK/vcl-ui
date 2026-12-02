@@ -68,11 +68,23 @@ const colorMap: Record<string, string> = {
 
 <style scoped>
 .result {
+  /* 可配置旋钮（--vcl-result-* 族）：
+     --vcl-result-pad            结果区上下/左右内边距
+     --vcl-result-gap            底部操作按钮之间的间距
+     --vcl-result-indicator-size 状态图标尺寸（64px 无 L3 档位，保留原 calc 形态）
+     --vcl-result-max-width      描述文案最大宽度（480px 同上）
+     --vcl-result-title-font-size 标题字号（36px：L3 字号标尺无此档，见 exceptions） */
+  --vcl-result-pad: var(--vcl-space-64px) var(--vcl-space-20px);
+  --vcl-result-gap: var(--vcl-space-12px);
+  --vcl-result-indicator-size: calc(64px * var(--vcl-scale));
+  --vcl-result-max-width: calc(480px * var(--vcl-scale));
+  --vcl-result-title-font-size: calc(36px * var(--vcl-scale));
+
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: var(--vcl-space-64px) var(--vcl-space-20px);
+  padding: var(--vcl-result-pad);
 }
 
 .result.fullWidth {
@@ -80,13 +92,14 @@ const colorMap: Record<string, string> = {
 }
 
 .result-icon {
-  width: calc(64px * var(--vcl-scale));
-  height: calc(64px * var(--vcl-scale));
+  width: var(--vcl-result-indicator-size);
+  height: var(--vcl-result-indicator-size);
   margin-bottom: var(--vcl-space-20px);
 }
 
 .result-title {
-  font-size: calc(36px * var(--vcl-scale));
+  /* 36px 无 L3 字号档，就近取 28 会明显变小，故由 L4 旋钮承载原 calc 值 */
+  font-size: var(--vcl-result-title-font-size);
   line-height: var(--vcl-leading-tight);
   font-weight: 600;
   margin-bottom: var(--vcl-space-8px);
@@ -96,13 +109,13 @@ const colorMap: Record<string, string> = {
 .result-desc {
   font-size: var(--vcl-font-15);
   color: var(--vcl-color-text-secondary);
-  max-width: calc(480px * var(--vcl-scale));
+  max-width: var(--vcl-result-max-width);
   line-height: var(--vcl-leading-relaxed);
 }
 
 .result-actions {
   display: flex;
-  gap: var(--vcl-space-12px);
+  gap: var(--vcl-result-gap);
   margin-top: var(--vcl-space-24px);
 }
 </style>
