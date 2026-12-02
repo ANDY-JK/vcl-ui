@@ -63,18 +63,28 @@ watch(
 
 <style scoped>
 .fb-serial {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-serial-gap       流水号与提示的间距（默认 8px）
+     --vcl-serial-pad       容器内距（默认 8px / 12px）
+     --vcl-serial-radius    容器圆角（默认 6px）
+     --vcl-serial-font-size 流水号字号（默认 14px） */
+  --vcl-serial-gap: var(--vcl-space-8px);
+  --vcl-serial-pad: var(--vcl-space-8px) var(--vcl-space-12px);
+  --vcl-serial-radius: var(--fb-radius, calc(6px * var(--vcl-scale)));
+  --vcl-serial-font-size: var(--vcl-font-14);
+
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-8px);
-  padding: var(--vcl-space-8px) var(--vcl-space-12px);
+  gap: var(--vcl-serial-gap);
+  padding: var(--vcl-serial-pad);
   border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-color: var(--fb-field-border, var(--vcl-color-border, #e2e8f0));
-  border-radius: var(--fb-radius, calc(6px * var(--vcl-scale)));
+  border-radius: var(--vcl-serial-radius);
   background: var(--vcl-color-bg-alt);
   width: var(--fb-control-width, 100%);
 }
 .fb-serial-value {
-  font-size: var(--vcl-font-14);
+  font-size: var(--vcl-serial-font-size);
   line-height: var(--vcl-text-control-line);
   font-weight: 700;
   color: var(--vcl-color-primary);

@@ -1,14 +1,28 @@
 /* LowCodeNav 外壳样式：只负责"骨架可读"，观感交给宿主覆盖（低代码场景宿主多半要自己定风格）。
    约定与同域其它 -scoped.css 一致：只用 --vcl-* 令牌 + 兜底字面量，不引新断点。 */
 .lcn {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-lcn-gap          侧栏与页面区之间的间距（默认 12px）
+     --vcl-lcn-min-height   外壳最小高度（默认 240px）
+     --vcl-lcn-nav-width    侧栏宽度（默认 200px）
+     --vcl-lcn-item-gap     导航项内图标/文字/徽标间距（默认 6px）
+     --vcl-lcn-item-pad-x   导航项横向内距（默认 8px）
+     --vcl-lcn-item-radius  导航项/提示块圆角（默认 6px） */
+  --vcl-lcn-gap: var(--vcl-space-12px);
+  --vcl-lcn-min-height: calc(240px * var(--vcl-scale));
+  --vcl-lcn-nav-width: calc(200px * var(--vcl-scale));
+  --vcl-lcn-item-gap: var(--vcl-space-6px);
+  --vcl-lcn-item-pad-x: var(--vcl-space-8px);
+  --vcl-lcn-item-radius: calc(6px * var(--vcl-scale));
+
   display: flex;
   align-items: stretch;
-  gap: var(--vcl-space-12px);
-  min-height: calc(240px * var(--vcl-scale));
+  gap: var(--vcl-lcn-gap);
+  min-height: var(--vcl-lcn-min-height);
 }
 .lcn-nav {
   flex: 0 0 auto;
-  width: calc(200px * var(--vcl-scale));
+  width: var(--vcl-lcn-nav-width);
   border-right: var(--vcl-border-w) solid var(--vcl-color-border-light);
   padding-right: var(--vcl-space-8px);
 }
@@ -34,11 +48,11 @@
 .lcn-item {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-6px);
+  gap: var(--vcl-lcn-item-gap);
   width: 100%;
-  padding: var(--vcl-space-6px) var(--vcl-space-8px);
+  padding: var(--vcl-space-6px) var(--vcl-lcn-item-pad-x);
   border: none;
-  border-radius: calc(6px * var(--vcl-scale));
+  border-radius: var(--vcl-lcn-item-radius);
   background: transparent;
   color: var(--vcl-color-text);
   font-size: var(--vcl-font-13);
@@ -50,6 +64,10 @@
   .lcn-item:hover {
     background: var(--vcl-color-bg-alt);
   }
+}
+/* 按下：比悬停（bg-alt）再压一档（契约 §7）；选中项保持自身底色 */
+.lcn-item:active:not(.active) {
+  background: var(--vcl-color-border);
 }
 .lcn-item.active {
   background: var(--vcl-color-primary-light);
@@ -97,7 +115,7 @@
   line-height: var(--vcl-text-body-line);
   padding: var(--vcl-space-8px);
   border: var(--vcl-border-w) dashed var(--vcl-color-border);
-  border-radius: calc(6px * var(--vcl-scale));
+  border-radius: var(--vcl-lcn-item-radius);
 }
 .lcn-error {
   display: flex;
@@ -105,7 +123,7 @@
   gap: var(--vcl-space-8px);
   padding: var(--vcl-space-6px) var(--vcl-space-8px);
   border: var(--vcl-border-w) solid var(--vcl-color-danger);
-  border-radius: calc(6px * var(--vcl-scale));
+  border-radius: var(--vcl-lcn-item-radius);
   color: var(--vcl-color-danger);
   font-size: var(--vcl-font-13);
   line-height: var(--vcl-text-body-line);
@@ -132,7 +150,7 @@
 }
 .lcn-issues {
   border: var(--vcl-border-w) solid var(--vcl-color-warning);
-  border-radius: calc(6px * var(--vcl-scale));
+  border-radius: var(--vcl-lcn-item-radius);
   padding: var(--vcl-space-4px) var(--vcl-space-6px);
   margin-bottom: var(--vcl-space-6px);
 }

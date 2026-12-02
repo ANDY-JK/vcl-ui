@@ -28,3 +28,20 @@ const size = (): 'sm' | 'md' | 'lg' => (props.field as { size?: 'sm' | 'md' | 'l
     <Loading :variant="variant()" :size="size()" :fullscreen="false" :overlay="false" />
   </div>
 </template>
+
+<style scoped>
+.fb-display-loading {
+  /* 可配置旋钮（L4，契约 §6）：
+     本容器原先没有样式（视觉尺寸由内部 Loading 决定），只声明中性的容器级旋钮：
+     --vcl-disploading-width      容器宽（默认 100%，与块级子项拉伸一致）
+     --vcl-disploading-max-width  容器最大宽（默认 100%）
+     --vcl-disploading-min-height 容器最小高（默认 0，不改变内容高度） */
+  --vcl-disploading-width: 100%;
+  --vcl-disploading-max-width: 100%;
+  --vcl-disploading-min-height: 0;
+
+  width: var(--vcl-disploading-width);
+  max-width: var(--vcl-disploading-max-width);
+  min-height: var(--vcl-disploading-min-height);
+}
+</style>

@@ -270,13 +270,25 @@ const canFillAgain = computed(() => formSchema.value?.submitMode === 'multiple')
 
 <style scoped>
 .fsv {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-form-share-max-width   填写页最大宽（默认 1080px）
+     --vcl-form-share-pad-y       页面纵向内距（默认 24px）
+     --vcl-form-share-pad-x       页面横向内距（默认 16px）
+     --vcl-form-share-state-pad-y 状态区纵向内距（默认 48px）
+     --vcl-form-share-radius      错误提示圆角（默认 4px） */
+  --vcl-form-share-max-width: calc(1080px * var(--vcl-scale));
+  --vcl-form-share-pad-y: var(--vcl-space-24px);
+  --vcl-form-share-pad-x: var(--vcl-space-16px);
+  --vcl-form-share-state-pad-y: var(--vcl-space-48px);
+  --vcl-form-share-radius: var(--vcl-radius-sm);
+
   /* 与 FormBuilder 的 1080 成品上限同口径（此前 720 双重收窄，宽屏只剩中间一条） */
-  max-width: calc(1080px * var(--vcl-scale));
+  max-width: var(--vcl-form-share-max-width);
   margin: 0 auto;
-  padding: var(--vcl-space-24px) var(--vcl-space-16px);
+  padding: var(--vcl-form-share-pad-y) var(--vcl-form-share-pad-x);
 }
 .fsv-state {
-  padding: var(--vcl-space-48px) 0;
+  padding: var(--vcl-form-share-state-pad-y) 0;
 }
 .fsv-title {
   margin: 0 0 var(--vcl-space-4px);
@@ -294,7 +306,7 @@ const canFillAgain = computed(() => formSchema.value?.submitMode === 'multiple')
 .fsv-error {
   margin: 0 0 var(--vcl-space-12px);
   padding: var(--vcl-space-8px) var(--vcl-space-12px);
-  border-radius: var(--vcl-radius-sm);
+  border-radius: var(--vcl-form-share-radius);
   background: var(--vcl-color-danger-light);
   color: var(--vcl-color-danger-on-surface);
   font-size: var(--vcl-font-13);

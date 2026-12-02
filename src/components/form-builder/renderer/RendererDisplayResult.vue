@@ -28,3 +28,20 @@ const status = (): 'success' | 'error' | 'info' | 'warning' | '404' | 'empty' =>
     <Result :status="status()" :title="field.label" :description="field.hint || ''" />
   </div>
 </template>
+
+<style scoped>
+.fb-display-result {
+  /* 可配置旋钮（L4，契约 §6）：
+     本容器原先没有样式（视觉尺寸由内部 Result 决定），只声明中性的容器级旋钮：
+     --vcl-dispresult-width      容器宽（默认 100%，与块级子项拉伸一致）
+     --vcl-dispresult-max-width  容器最大宽（默认 100%）
+     --vcl-dispresult-min-height 容器最小高（默认 0，不改变内容高度） */
+  --vcl-dispresult-width: 100%;
+  --vcl-dispresult-max-width: 100%;
+  --vcl-dispresult-min-height: 0;
+
+  width: var(--vcl-dispresult-width);
+  max-width: var(--vcl-dispresult-max-width);
+  min-height: var(--vcl-dispresult-min-height);
+}
+</style>

@@ -1,15 +1,29 @@
 /* FormBuilder 组件样式 — 拆分自 SFC（超 800 行约束整改），scoped 语义不变 */
 
 .fb-builder {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-form-builder-max-width        成品填写区上限（默认 1080px）
+     --vcl-form-builder-header-gap       头部与表单间距（默认 20px）
+     --vcl-form-builder-gap              字段列表竖向间距（默认 16px）
+     --vcl-form-builder-step-width       步骤指示器最小宽（默认 120px）
+     --vcl-form-builder-actions-gap      底部操作按钮间距（默认 12px）
+     --vcl-form-builder-actions-pad-y    底部操作区上内距（默认 12px） */
   /* 成品填写区上限：1080 让宽屏不再「中间细一条」（大厂填写端多为 640~720 窄列居中，
      这里按用户口径放宽做差异化；字段 span/栅格已有体系，宽列不塌） */
-  max-width: calc(1080px * var(--vcl-scale));
+  --vcl-form-builder-max-width: calc(1080px * var(--vcl-scale));
+  --vcl-form-builder-header-gap: var(--vcl-space-20px);
+  --vcl-form-builder-gap: var(--vcl-space-16px);
+  --vcl-form-builder-step-width: calc(120px * var(--vcl-scale));
+  --vcl-form-builder-actions-gap: var(--vcl-space-12px);
+  --vcl-form-builder-actions-pad-y: var(--vcl-space-12px);
+
+  max-width: var(--vcl-form-builder-max-width);
   margin: 0 auto;
 }
 
 /* 标题 */
 .fb-header {
-  margin-bottom: var(--vcl-space-20px);
+  margin-bottom: var(--vcl-form-builder-header-gap);
 }
 .fb-header-fade-enter-active {
   transition:
@@ -47,7 +61,7 @@
 .fb-form {
   display: flex;
   flex-direction: column;
-  gap: var(--vcl-space-16px);
+  gap: var(--vcl-form-builder-gap);
 }
 
 /* group 卡片间距 */
@@ -59,7 +73,7 @@
 .fb-fields {
   display: flex;
   flex-direction: column;
-  gap: var(--vcl-space-16px);
+  gap: var(--vcl-form-builder-gap);
 }
 
 /* grid 布局 */
@@ -135,7 +149,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--vcl-space-4px);
-  min-width: calc(120px * var(--vcl-scale));
+  min-width: var(--vcl-form-builder-step-width);
 }
 .fb-step-progress {
   height: calc(4px * var(--vcl-scale));
@@ -187,8 +201,8 @@
 /* 底部操作 */
 .fb-actions {
   display: flex;
-  gap: var(--vcl-space-12px);
+  gap: var(--vcl-form-builder-actions-gap);
   justify-content: flex-end;
-  padding-top: var(--vcl-space-12px);
+  padding-top: var(--vcl-form-builder-actions-pad-y);
   border-top: var(--vcl-border-w) solid var(--vcl-color-border);
 }

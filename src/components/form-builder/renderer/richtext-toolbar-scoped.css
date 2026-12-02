@@ -1,25 +1,37 @@
 .fb-rt-toolbar {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-rt-toolbar-pad   工具条内距（默认 4px / 6px）
+     --vcl-rt-btn-width     工具按钮最小宽（默认 24px）
+     --vcl-rt-btn-height    工具按钮高（默认 24px）
+     --vcl-rt-btn-radius    工具按钮圆角（默认 3px）
+     --vcl-rt-btn-font-size 工具按钮字号（默认 12px） */
+  --vcl-rt-toolbar-pad: var(--vcl-space-4px) var(--vcl-space-6px);
+  --vcl-rt-btn-width: calc(24px * var(--vcl-scale));
+  --vcl-rt-btn-height: calc(24px * var(--vcl-scale));
+  --vcl-rt-btn-radius: calc(3px * var(--vcl-scale));
+  --vcl-rt-btn-font-size: var(--vcl-font-12);
+
   position: relative;
   display: flex;
   gap: 2px;
-  padding: var(--vcl-space-4px) var(--vcl-space-6px);
+  padding: var(--vcl-rt-toolbar-pad);
   background: var(--vcl-color-bg-alt);
   border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
   flex-wrap: wrap;
   align-items: center;
 }
 .fb-rt-toolbar button {
-  min-width: calc(24px * var(--vcl-scale));
-  height: calc(24px * var(--vcl-scale));
+  min-width: var(--vcl-rt-btn-width);
+  height: var(--vcl-rt-btn-height);
   border: none;
-  border-radius: calc(3px * var(--vcl-scale));
+  border-radius: var(--vcl-rt-btn-radius);
   background: transparent;
   color: var(--vcl-color-text-muted);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--vcl-font-12);
+  font-size: var(--vcl-rt-btn-font-size);
   padding: 0 var(--vcl-space-4px);
 }
 @media (hover: hover) {
@@ -27,6 +39,11 @@
     background: var(--vcl-color-bg-soft);
     color: var(--vcl-color-text);
   }
+}
+/* 按下：比悬停（bg-soft）再压一档（契约 §7） */
+.fb-rt-toolbar button:active:not(:disabled) {
+  background: var(--vcl-color-border);
+  color: var(--vcl-color-text);
 }
 .fb-rt-toolbar button.is-active {
   background: var(--vcl-color-primary-soft);
@@ -90,6 +107,10 @@
     transform: scale(1.1);
   }
 }
+/* 按下：色块回缩一档（内联 background 由 :style 给出，不在此覆盖） */
+.fb-rt-swatch:active:not(:disabled) {
+  transform: scale(0.94);
+}
 .fb-rt-panel-field {
   display: flex;
   flex-direction: column;
@@ -148,6 +169,10 @@
     color: var(--vcl-color-primary);
   }
 }
+/* 按下：面板按钮压到分隔线色（契约 §7） */
+.fb-rt-panel-actions button:active:not(:disabled) {
+  background: var(--vcl-color-border);
+}
 .fb-rt-panel-actions button.is-primary {
   background: var(--vcl-color-primary);
   border-color: var(--vcl-color-primary);
@@ -157,6 +182,10 @@
   .fb-rt-panel-actions button.is-primary:hover {
     opacity: 0.9;
   }
+}
+.fb-rt-panel-actions button.is-primary:active:not(:disabled) {
+  background: var(--vcl-color-primary);
+  opacity: 0.82;
 }
 
 /* ===== 触控热区（2026-11-26 修）=====

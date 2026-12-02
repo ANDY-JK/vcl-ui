@@ -1,10 +1,20 @@
 /* FormCollect 组件样式 — 拆分自 SFC（超 800 行约束整改），scoped 语义不变 */
 
 .ldc {
-  border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-lg);
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-ldc-pad          外层内边距（默认 20px）
+     --vcl-ldc-radius       外层圆角（默认 12px）
+     --vcl-ldc-border-w     外层描边宽度（默认 1px）
+     --vcl-ldc-border-color 外层描边色（跟随主题） */
+  --vcl-ldc-pad: var(--vcl-space-20px);
+  --vcl-ldc-radius: var(--vcl-radius-lg);
+  --vcl-ldc-border-w: var(--vcl-border-w);
+  --vcl-ldc-border-color: var(--vcl-color-border);
+
+  border: var(--vcl-ldc-border-w) solid var(--vcl-ldc-border-color);
+  border-radius: var(--vcl-ldc-radius);
   background: var(--vcl-color-bg);
-  padding: var(--vcl-space-20px);
+  padding: var(--vcl-ldc-pad);
 }
 
 /* ── 头部 ── */
@@ -584,4 +594,23 @@
     background: var(--vcl-color-warning-bg) !important;
     color: var(--vcl-color-warning) !important;
   }
+}
+
+/* 按下态（契约 §7）：浅色 UI 比悬停再压一档 */
+.ldc-danger-btn:active:not(:disabled),
+.ldc-del-btn:active:not(:disabled),
+.ldc-review-btn:active:not(:disabled) {
+  background: var(--vcl-color-border) !important;
+}
+.ldc-import-btn:active,
+.ldc-search-clear:active,
+.ldc-detail-reuse:active,
+.ldc-share-copy:active {
+  background: var(--vcl-color-border);
+}
+.ldc-detail-reuse:active {
+  color: var(--vcl-color-primary);
+}
+.ldc-page-btn:active:not(:disabled):not(.active) {
+  background: var(--vcl-color-border);
 }

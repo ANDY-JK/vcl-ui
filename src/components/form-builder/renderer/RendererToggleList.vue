@@ -122,3 +122,20 @@ function onToggle(): void {
     />
   </div>
 </template>
+
+<style scoped>
+.fb-toggle-list {
+  /* 可配置旋钮（L4，契约 §6）：
+     本容器原先没有样式（视觉尺寸由内部 ToggleList 决定），只声明中性的容器级旋钮：
+     --vcl-togglelist-width      容器宽（默认 100%，与原块级/flex 子项拉伸一致）
+     --vcl-togglelist-max-width  容器最大宽（默认 100%）
+     --vcl-togglelist-min-height 容器最小高（默认 0，不改变内容高度） */
+  --vcl-togglelist-width: 100%;
+  --vcl-togglelist-max-width: 100%;
+  --vcl-togglelist-min-height: 0;
+
+  width: var(--vcl-togglelist-width);
+  max-width: var(--vcl-togglelist-max-width);
+  min-height: var(--vcl-togglelist-min-height);
+}
+</style>

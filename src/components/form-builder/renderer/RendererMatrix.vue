@@ -81,9 +81,19 @@ function selectCell(row: string, col: string): void {
 
 <style scoped>
 .fb-matrix {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-matrix-radius          矩阵外框圆角（默认 6px）
+     --vcl-matrix-pad             单元格内距（默认 6px / 8px）
+     --vcl-matrix-font-size       单元格字号（默认 11px）
+     --vcl-matrix-indicator-size  单选框尺寸（默认 16px） */
+  --vcl-matrix-radius: var(--fb-radius, calc(6px * var(--vcl-scale)));
+  --vcl-matrix-pad: var(--vcl-space-6px) var(--vcl-space-8px);
+  --vcl-matrix-font-size: var(--vcl-font-11);
+  --vcl-matrix-indicator-size: calc(16px * var(--vcl-scale));
+
   border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-color: var(--fb-field-border, var(--vcl-color-border, #e2e8f0));
-  border-radius: var(--fb-radius, calc(6px * var(--vcl-scale)));
+  border-radius: var(--vcl-matrix-radius);
   overflow: hidden;
   width: var(--fb-control-width, 100%);
 }
@@ -100,11 +110,11 @@ function selectCell(row: string, col: string): void {
 }
 .fb-matrix-cell {
   flex: 1;
-  padding: var(--vcl-space-6px) var(--vcl-space-8px);
+  padding: var(--vcl-matrix-pad);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--vcl-font-11);
+  font-size: var(--vcl-matrix-font-size);
   line-height: var(--vcl-text-caption-line);
   font-weight: 600;
   color: var(--vcl-color-text-muted);
@@ -115,8 +125,8 @@ function selectCell(row: string, col: string): void {
   color: var(--vcl-color-text);
 }
 .fb-matrix-cell input[type='radio'] {
-  width: calc(16px * var(--vcl-scale));
-  height: calc(16px * var(--vcl-scale));
+  width: var(--vcl-matrix-indicator-size);
+  height: var(--vcl-matrix-indicator-size);
   cursor: pointer;
 }
 

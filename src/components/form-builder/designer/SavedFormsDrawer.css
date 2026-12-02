@@ -1,12 +1,26 @@
 /* SavedFormsDrawer 组件样式 — 拆分自 SFC（超 800 行约束整改），scoped 语义不变 */
 
+/* 可配置旋钮（L4，契约 §6）：
+   --vcl-forms-table-radius  列表表格容器圆角（默认 6px）
+   --vcl-forms-actions-gap   操作列按钮间距（默认 4px）
+   --vcl-forms-act-pad       操作按钮内距（默认 3px 10px）
+   --vcl-forms-act-font-size 操作按钮字号（默认 12px）
+   --vcl-forms-act-radius    操作按钮圆角（默认 4px） */
+.ld-forms {
+  --vcl-forms-table-radius: calc(6px * var(--vcl-scale));
+  --vcl-forms-actions-gap: var(--vcl-space-4px);
+  --vcl-forms-act-pad: calc(3px * var(--vcl-scale)) var(--vcl-space-10px);
+  --vcl-forms-act-font-size: var(--vcl-font-12);
+  --vcl-forms-act-radius: var(--vcl-radius-xs);
+}
+
 /* 智能表格容器 */
 .ld-forms-table {
   width: 100%;
 }
 .ld-forms-table :deep(.dt-wrap) {
   border: none;
-  border-radius: calc(6px * var(--vcl-scale));
+  border-radius: var(--vcl-forms-table-radius);
 }
 
 /* 列表加载 / 空 / 错误态 */
@@ -32,19 +46,24 @@
     text-decoration: underline;
   }
 }
+/* 按下：补独立视觉，不拿悬停顶（契约 §7） */
+.ld-form-link:active {
+  color: var(--vcl-color-primary-on-surface);
+  text-decoration: underline;
+}
 
 /* 操作列按钮（分享/查看/审核） */
 .ld-table-actions {
   display: inline-flex;
-  gap: var(--vcl-space-4px);
+  gap: var(--vcl-forms-actions-gap);
 }
 .ld-table-act {
-  padding: calc(3px * var(--vcl-scale)) var(--vcl-space-10px);
+  padding: var(--vcl-forms-act-pad);
   border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-xs);
+  border-radius: var(--vcl-forms-act-radius);
   background: var(--vcl-color-bg);
   color: var(--vcl-color-text-secondary);
-  font-size: var(--vcl-font-12);
+  font-size: var(--vcl-forms-act-font-size);
   line-height: var(--vcl-text-label-line);
   cursor: pointer;
   white-space: nowrap;
@@ -59,6 +78,10 @@
     border-color: var(--vcl-color-primary);
     color: var(--vcl-color-primary);
   }
+}
+/* 按下：比悬停再压一档（契约 §7） */
+.ld-table-act:active {
+  background: var(--vcl-color-border);
 }
 .ld-table-act[data-act='share'] {
   color: var(--vcl-color-primary);
@@ -150,6 +173,10 @@
     border-color: var(--vcl-color-primary);
     box-shadow: 0 2px 8px rgba(59, 130, 246, 0.12);
   }
+}
+/* 按下：比悬停再压一档（契约 §7） */
+.ld-share-copy:active {
+  background: var(--vcl-color-border);
 }
 .ld-share-copy-label {
   font-size: var(--vcl-font-12);

@@ -1,6 +1,18 @@
 .fb-richtext {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-richtext-radius      外框圆角（默认 6px）
+     --vcl-richtext-min-height  编辑区 / 预览区最小高（默认 50px）
+     --vcl-richtext-pad         编辑区内距（默认 8px / 12px）
+     --vcl-richtext-font-size   编辑区 / 预览区字号（默认 13px）
+     --vcl-richtext-max-width   全屏正文限宽（默认 860px） */
+  --vcl-richtext-radius: var(--fb-radius, calc(6px * var(--vcl-scale)));
+  --vcl-richtext-min-height: calc(50px * var(--vcl-scale));
+  --vcl-richtext-pad: var(--vcl-space-8px) var(--vcl-space-12px);
+  --vcl-richtext-font-size: var(--vcl-font-13);
+  --vcl-richtext-max-width: var(--fb-rt-fullscreen-width, calc(860px * var(--vcl-scale)));
+
   border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--fb-radius, calc(6px * var(--vcl-scale)));
+  border-radius: var(--vcl-richtext-radius);
   border-color: var(--fb-field-border, var(--vcl-color-border, #e2e8f0));
   overflow: hidden;
   width: var(--fb-control-width, 100%);
@@ -11,9 +23,9 @@
 
 /* ── 编辑区 / 预览区 ── */
 .fb-richtext-body {
-  padding: var(--vcl-space-8px) var(--vcl-space-12px);
-  min-height: calc(50px * var(--vcl-scale));
-  font-size: var(--vcl-font-13);
+  padding: var(--vcl-richtext-pad);
+  min-height: var(--vcl-richtext-min-height);
+  font-size: var(--vcl-richtext-font-size);
   color: var(--vcl-color-text);
   outline: none;
 }
@@ -23,8 +35,8 @@
 }
 .fb-richtext-preview {
   padding: var(--vcl-space-12px) var(--vcl-space-16px);
-  min-height: calc(50px * var(--vcl-scale));
-  font-size: var(--vcl-font-13);
+  min-height: var(--vcl-richtext-min-height);
+  font-size: var(--vcl-richtext-font-size);
   line-height: var(--vcl-leading-loose);
   color: var(--vcl-color-text);
   background: var(--vcl-color-surface);
@@ -167,7 +179,7 @@
   min-height: 0;
   overflow: auto;
   width: 100%;
-  max-width: var(--fb-rt-fullscreen-width, calc(860px * var(--vcl-scale)));
+  max-width: var(--vcl-richtext-max-width);
   margin: 0 auto;
   padding: var(--vcl-space-24px) var(--vcl-space-32px);
   font-size: var(--vcl-font-15);

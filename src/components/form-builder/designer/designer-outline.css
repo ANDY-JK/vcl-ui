@@ -1,6 +1,18 @@
 /* ── 大纲树面板 ── */
 .ldo-panel {
-  width: calc(190px * var(--vcl-scale));
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-outline-width      面板宽度（默认 190px）
+     --vcl-outline-radius     搜索框与树节点圆角（默认 4px）
+     --vcl-outline-row-pad-y  树节点纵向内距（默认 4px）
+     --vcl-outline-row-pad-x  树节点横向内距（默认 8px）
+     --vcl-outline-gap        节点内图标/文字间距（默认 4px） */
+  --vcl-outline-width: calc(190px * var(--vcl-scale));
+  --vcl-outline-radius: var(--vcl-radius-sm);
+  --vcl-outline-row-pad-y: var(--vcl-space-4px);
+  --vcl-outline-row-pad-x: var(--vcl-space-8px);
+  --vcl-outline-gap: var(--vcl-space-4px);
+
+  width: var(--vcl-outline-width);
   flex-shrink: 0;
   /* 滚动下沉到 .ldo-tree：表头与搜索框滚动时保持不动（密排下少滚动一次就多一分可用高度）。
      面板自身改为纵向 flex 容器并裁掉溢出，滚动交给子树视口。 */
@@ -34,7 +46,7 @@
   padding: var(--vcl-space-4px) var(--vcl-space-8px);
   margin: var(--vcl-space-6px) var(--vcl-space-8px) var(--vcl-space-4px);
   border: var(--vcl-border-w) solid var(--vcl-color-border-light);
-  border-radius: var(--vcl-radius-sm);
+  border-radius: var(--vcl-outline-radius);
   background: var(--vcl-color-bg);
   /* 搜索框是输入目标：窄屏/触屏下整框高度撑到 44px（桌面只兜底不放大） */
   min-height: var(--vcl-touch-target);
@@ -73,10 +85,10 @@
 .ldo-node {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-4px);
-  padding: var(--vcl-space-4px) var(--vcl-space-8px);
+  gap: var(--vcl-outline-gap);
+  padding: var(--vcl-outline-row-pad-y) var(--vcl-outline-row-pad-x);
   padding-left: calc(var(--ldo-indent, 8px) * var(--vcl-scale));
-  border-radius: var(--vcl-radius-sm);
+  border-radius: var(--vcl-outline-radius);
   font-size: var(--vcl-font-12);
   line-height: var(--vcl-text-label-line);
   color: var(--vcl-color-text-secondary);
@@ -159,4 +171,8 @@
     background: var(--vcl-color-danger-bg);
     color: var(--vcl-color-danger-on-surface);
   }
+}
+/* 按下：比悬停再压一档（契约 §7） */
+.ldo-del-btn:active {
+  background: var(--vcl-color-border);
 }

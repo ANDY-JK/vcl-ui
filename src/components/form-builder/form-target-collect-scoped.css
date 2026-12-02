@@ -1,17 +1,29 @@
 .ftc-wrap {
-  padding: var(--vcl-space-16px);
-  max-width: calc(1200px * var(--vcl-scale));
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-ftc-pad          外层内边距（默认 16px）
+     --vcl-ftc-max-width    内容最大宽（默认 1200px）
+     --vcl-ftc-gap          工具栏元素间距（默认 12px）
+     --vcl-ftc-radius       工具栏/表格圆角（默认 8px）
+     --vcl-ftc-border-color 工具栏/表格描边色（跟随主题） */
+  --vcl-ftc-pad: var(--vcl-space-16px);
+  --vcl-ftc-max-width: calc(1200px * var(--vcl-scale));
+  --vcl-ftc-gap: var(--vcl-space-12px);
+  --vcl-ftc-radius: var(--vcl-radius-md);
+  --vcl-ftc-border-color: var(--vcl-color-border);
+
+  padding: var(--vcl-ftc-pad);
+  max-width: var(--vcl-ftc-max-width);
   margin: 0 auto;
 }
 .ftc-toolbar {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-12px);
+  gap: var(--vcl-ftc-gap);
   flex-wrap: wrap;
   padding: var(--vcl-space-12px) var(--vcl-space-16px);
   background: var(--vcl-color-surface);
-  border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-md);
+  border: var(--vcl-border-w) solid var(--vcl-ftc-border-color);
+  border-radius: var(--vcl-ftc-radius);
   margin-bottom: var(--vcl-space-16px);
 }
 .ftc-title {
@@ -47,8 +59,8 @@
 }
 .ftc-table-wrap {
   overflow-x: auto;
-  border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-md);
+  border: var(--vcl-border-w) solid var(--vcl-ftc-border-color);
+  border-radius: var(--vcl-ftc-radius);
 }
 .ftc-table {
   width: 100%;

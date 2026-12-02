@@ -52,18 +52,30 @@ const idcardTypeIndex = ref(0)
 
 <style scoped>
 .fb-idcard {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-idcard-gap          类型下拉与号码输入的间距（默认 6px）
+     --vcl-idcard-type-width   类型下拉宽度（默认 110px）
+     --vcl-idcard-pad          控件内距（默认 7px / 10px）
+     --vcl-idcard-radius       控件圆角（默认 6px）
+     --vcl-idcard-font-size    控件字号（默认 13px） */
+  --vcl-idcard-gap: var(--vcl-space-6px);
+  --vcl-idcard-type-width: calc(110px * var(--vcl-scale));
+  --vcl-idcard-pad: calc(7px * var(--vcl-scale)) var(--vcl-space-10px);
+  --vcl-idcard-radius: var(--fb-radius, calc(6px * var(--vcl-scale)));
+  --vcl-idcard-font-size: var(--vcl-font-13);
+
   display: flex;
-  gap: var(--vcl-space-6px);
+  gap: var(--vcl-idcard-gap);
   width: var(--fb-control-width, 100%);
 }
 .fb-idcard-type {
-  width: calc(110px * var(--vcl-scale));
+  width: var(--vcl-idcard-type-width);
   flex-shrink: 0;
   border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-color: var(--fb-field-border, var(--vcl-color-border, #e2e8f0));
-  border-radius: var(--fb-radius, calc(6px * var(--vcl-scale)));
-  padding: calc(7px * var(--vcl-scale)) var(--vcl-space-10px);
-  font-size: var(--vcl-font-13);
+  border-radius: var(--vcl-idcard-radius);
+  padding: var(--vcl-idcard-pad);
+  font-size: var(--vcl-idcard-font-size);
   line-height: var(--vcl-text-body-line);
   background: var(--vcl-color-bg);
   color: var(--vcl-color-text);
@@ -73,9 +85,9 @@ const idcardTypeIndex = ref(0)
   flex: 1;
   border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-color: var(--fb-field-border, var(--vcl-color-border, #e2e8f0));
-  border-radius: var(--fb-radius, calc(6px * var(--vcl-scale)));
-  padding: calc(7px * var(--vcl-scale)) var(--vcl-space-10px);
-  font-size: var(--vcl-font-13);
+  border-radius: var(--vcl-idcard-radius);
+  padding: var(--vcl-idcard-pad);
+  font-size: var(--vcl-idcard-font-size);
   line-height: var(--vcl-text-body-line);
   background: var(--vcl-color-bg);
   color: var(--vcl-color-text);

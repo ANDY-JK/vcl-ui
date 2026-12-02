@@ -2,14 +2,22 @@
    中栏：画布 — 干净表单预览
    ================================ */
 .ldc-canvas {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-canvas-pad        画布内距（默认 24px 上 / 20px 横）
+     --vcl-canvas-min-w      画布可读下限宽（默认 260px）
+     --vcl-canvas-fields-max 字段列表最大宽（默认 620px） */
+  --vcl-canvas-pad: var(--vcl-space-24px) var(--vcl-space-20px);
+  --vcl-canvas-min-w: calc(260px * var(--vcl-scale));
+  --vcl-canvas-fields-max: calc(620px * var(--vcl-scale));
+
   flex: 1;
   /* 画布可读下限：更窄时提示文字逐字竖排、字段无编辑意义；
      超出部分由 .ld-body 的 overflow-x 兜底（min-width:0 是空态竖排的根因） */
-  min-width: calc(260px * var(--vcl-scale));
+  min-width: var(--vcl-canvas-min-w);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: var(--vcl-space-24px) var(--vcl-space-20px);
+  padding: var(--vcl-canvas-pad);
   background: var(--vcl-color-surface);
   position: relative;
   outline: none;
@@ -77,7 +85,7 @@
   display: flex;
   flex-direction: column;
   gap: 0;
-  max-width: calc(620px * var(--vcl-scale));
+  max-width: var(--vcl-canvas-fields-max);
   margin: 0 auto;
   border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-md);
@@ -96,6 +104,16 @@
 
 /** 行主体 */
 .ldc-card {
+  /* 可配置旋钮（L4，契约 §6，DesignerChildCard 根类）：
+     --vcl-dcard-body-pad    卡片体内距（默认 8px 上 / 12px 横 / 10px 下）
+     --vcl-dcard-body-min-h  卡片体最小高（默认 40px）
+     --vcl-dcard-actions-size 行操作按钮边长（默认 30px）
+     --vcl-dcard-head-gap    行头工具条子项间距（默认 7px） */
+  --vcl-dcard-body-pad: var(--vcl-space-8px) var(--vcl-space-12px) var(--vcl-space-10px);
+  --vcl-dcard-body-min-h: calc(40px * var(--vcl-scale));
+  --vcl-dcard-actions-size: calc(30px * var(--vcl-scale));
+  --vcl-dcard-head-gap: calc(7px * var(--vcl-scale));
+
   position: relative;
   cursor: pointer;
   transition: background 0.12s ease;
@@ -104,6 +122,10 @@
   .ldc-card:hover {
     background: var(--vcl-color-bg-hover);
   }
+}
+/* 按下：底色压一档（契约 §7） */
+.ldc-card:active:not(.selected):not(.dragging) {
+  background: var(--vcl-color-border);
 }
 .ldc-card.selected {
   background: var(--vcl-color-primary-50);
@@ -150,7 +172,7 @@
   z-index: 5;
   display: flex;
   align-items: center;
-  gap: calc(7px * var(--vcl-scale));
+  gap: var(--vcl-dcard-head-gap);
   padding: 2px var(--vcl-space-6px);
   min-height: calc(22px * var(--vcl-scale));
   border-radius: 0 calc(6px * var(--vcl-scale)) 0 calc(6px * var(--vcl-scale));
@@ -189,6 +211,7 @@
 }
 .ldc-drag-handle:active {
   cursor: grabbing;
+  background: var(--vcl-color-border);
 }
 
 .ldc-card-type-badge {
@@ -225,8 +248,8 @@
   }
 }
 .ldc-card-actions button {
-  width: calc(30px * var(--vcl-scale));
-  height: calc(30px * var(--vcl-scale));
+  width: var(--vcl-dcard-actions-size);
+  height: var(--vcl-dcard-actions-size);
   /* 触控热区下限 44px（窄屏/触屏自动生效，桌面视觉尺寸不变）——
      min-width/min-height 的优先级高于 width/height，桌面只兜底不放大。 */
   min-width: var(--vcl-touch-target);
@@ -247,6 +270,10 @@
     color: var(--vcl-color-text);
   }
 }
+/* 按下：比悬停（bg-soft）再压一档（契约 §7） */
+.ldc-card-actions button:active:not(:disabled) {
+  background: var(--vcl-color-border);
+}
 .ldc-card-actions button:disabled {
   opacity: 0.25;
   cursor: default;
@@ -260,8 +287,8 @@
 
 /* 行内容 — 真实组件 */
 .ldc-card-body {
-  padding: var(--vcl-space-8px) var(--vcl-space-12px) var(--vcl-space-10px);
-  min-height: calc(40px * var(--vcl-scale));
+  padding: var(--vcl-dcard-body-pad);
+  min-height: var(--vcl-dcard-body-min-h);
   /* 画布预览中的表单组件设置 pointer-events: none，
      让点击穿透到 ld-card 父元素触发 select 事件，
      避免 Input/Select 等组件拦截点击导致无法选中字段 */

@@ -2,12 +2,24 @@
    左栏：组件选择器 — IDE 风格
    ================================ */
 .ldp-panel {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-palette-pad         面板内距（默认 10px 上 / 8px 横）
+     --vcl-palette-border-w    右分隔线宽（默认 1px）
+     --vcl-palette-item-pad    组件项内距（默认 7px 上 / 10px 横）
+     --vcl-palette-item-radius 组件项圆角（默认 4px）
+     --vcl-palette-icon-size   组件图标底色块边长（默认 24px） */
+  --vcl-palette-pad: var(--vcl-space-10px) var(--vcl-space-8px);
+  --vcl-palette-border-w: var(--vcl-border-w);
+  --vcl-palette-item-pad: calc(7px * var(--vcl-scale)) var(--vcl-space-10px);
+  --vcl-palette-item-radius: var(--vcl-radius-sm);
+  --vcl-palette-icon-size: calc(24px * var(--vcl-scale));
+
   width: calc(220px * var(--vcl-scale));
   flex-shrink: 0;
   overflow-y: auto;
-  padding: var(--vcl-space-10px) var(--vcl-space-8px);
+  padding: var(--vcl-palette-pad);
   background: var(--vcl-color-bg-alt);
-  border-inline-end: var(--vcl-border-w) solid var(--vcl-color-border-light);
+  border-inline-end: var(--vcl-palette-border-w) solid var(--vcl-color-border-light);
 }
 
 /** 面板头部 */
@@ -68,6 +80,10 @@
     color: var(--vcl-color-danger-on-surface);
   }
 }
+/* 按下：底色压一档（契约 §7） */
+.ldp-search-clear:active {
+  background: var(--vcl-color-border);
+}
 .ldp-search-empty {
   padding: var(--vcl-space-20px) var(--vcl-space-10px);
   text-align: center;
@@ -98,10 +114,10 @@
   gap: calc(7px * var(--vcl-scale));
   width: 100%;
   border: var(--vcl-border-w) solid transparent;
-  border-radius: var(--vcl-radius-sm);
+  border-radius: var(--vcl-palette-item-radius);
   background: var(--vcl-color-surface);
   color: var(--vcl-color-text-secondary);
-  padding: calc(7px * var(--vcl-scale)) var(--vcl-space-10px);
+  padding: var(--vcl-palette-item-pad);
   margin-bottom: 2px;
   font-size: var(--vcl-font-12);
   line-height: var(--vcl-text-label-line);
@@ -129,8 +145,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: calc(24px * var(--vcl-scale));
-  height: calc(24px * var(--vcl-scale));
+  width: var(--vcl-palette-icon-size);
+  height: var(--vcl-palette-icon-size);
   border-radius: calc(5px * var(--vcl-scale));
   background: var(--vcl-color-bg-soft);
   color: var(--vcl-color-text-muted);

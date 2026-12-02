@@ -94,6 +94,16 @@ const tableRows = computed(() =>
    原 height="300px" 属性落到 .ct-root 上（div 不认 height 属性）从不生效，
    改由外层容器按缩放曲线给定高度。.ct-root 的 min-height 仍作下限。 */
 .fb-display-chart-table {
-  height: calc(300px * var(--vcl-scale));
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-charttable-height     组合容器高度（默认 300px 跟随缩放）
+     --vcl-charttable-width      容器宽（默认 100%，与块级子项拉伸一致）
+     --vcl-charttable-min-height 容器最小高（默认 0，不改变既有确定高度） */
+  --vcl-charttable-height: calc(300px * var(--vcl-scale));
+  --vcl-charttable-width: 100%;
+  --vcl-charttable-min-height: 0;
+
+  height: var(--vcl-charttable-height);
+  width: var(--vcl-charttable-width);
+  min-height: var(--vcl-charttable-min-height);
 }
 </style>

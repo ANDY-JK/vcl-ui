@@ -63,3 +63,20 @@ const chartOption = computed(() => (isOption.value ? (raw.value as Record<string
     <Chart v-else :option="chartOption" height="calc(320px * var(--vcl-scale))" />
   </div>
 </template>
+
+<style scoped>
+.fb-display-chart {
+  /* 可配置旋钮（L4，契约 §6）：
+     本容器原先没有样式（高度由内部 Chart 的 height 决定），只声明中性的容器级旋钮：
+     --vcl-dispchart-width      容器宽（默认 100%，与块级子项拉伸一致）
+     --vcl-dispchart-max-width  容器最大宽（默认 100%）
+     --vcl-dispchart-min-height 容器最小高（默认 0，不改变内容高度） */
+  --vcl-dispchart-width: 100%;
+  --vcl-dispchart-max-width: 100%;
+  --vcl-dispchart-min-height: 0;
+
+  width: var(--vcl-dispchart-width);
+  max-width: var(--vcl-dispchart-max-width);
+  min-height: var(--vcl-dispchart-min-height);
+}
+</style>

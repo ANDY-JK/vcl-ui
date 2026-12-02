@@ -135,18 +135,28 @@ watch(
 
 <style scoped>
 .fb-address {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-address-gap       字段内控件竖向间距（默认 6px）
+     --vcl-address-pad       控件内距（默认 7px / 10px）
+     --vcl-address-radius    控件圆角（默认 6px）
+     --vcl-address-font-size 控件字号（默认 13px） */
+  --vcl-address-gap: var(--vcl-space-6px);
+  --vcl-address-pad: calc(7px * var(--vcl-scale)) var(--vcl-space-10px);
+  --vcl-address-radius: var(--fb-radius, calc(6px * var(--vcl-scale)));
+  --vcl-address-font-size: var(--vcl-font-13);
+
   display: flex;
   flex-direction: column;
-  gap: var(--vcl-space-6px);
+  gap: var(--vcl-address-gap);
   width: var(--fb-control-width, 100%);
 }
 .fb-address-select,
 .fb-address-input {
   border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-color: var(--fb-field-border, var(--vcl-color-border, #e2e8f0));
-  border-radius: var(--fb-radius, calc(6px * var(--vcl-scale)));
-  padding: calc(7px * var(--vcl-scale)) var(--vcl-space-10px);
-  font-size: var(--vcl-font-13);
+  border-radius: var(--vcl-address-radius);
+  padding: var(--vcl-address-pad);
+  font-size: var(--vcl-address-font-size);
   line-height: var(--vcl-text-body-line);
   background: var(--vcl-color-bg);
   color: var(--vcl-color-text);

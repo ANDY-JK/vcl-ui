@@ -2,7 +2,21 @@
    右栏：属性面板
    ================================ */
 .ldp-props {
-  width: calc(290px * var(--vcl-scale));
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-props-width           面板宽度（默认 290px）
+     --vcl-props-header-pad      头部内距（默认 10px / 12px）
+     --vcl-props-header-gap      头部图标与标题间距（默认 6px）
+     --vcl-props-row-pad         属性行内距（默认 9px / 14px）
+     --vcl-props-row-gap         属性行标签与控件间距（默认 4px）
+     --vcl-props-control-radius  行内小控件圆角（默认 4px） */
+  --vcl-props-width: calc(290px * var(--vcl-scale));
+  --vcl-props-header-pad: var(--vcl-space-10px) var(--vcl-space-12px);
+  --vcl-props-header-gap: var(--vcl-space-6px);
+  --vcl-props-row-pad: calc(9px * var(--vcl-scale)) var(--vcl-space-14px);
+  --vcl-props-row-gap: var(--vcl-space-4px);
+  --vcl-props-control-radius: var(--vcl-radius-xs);
+
+  width: var(--vcl-props-width);
   /* 窄屏收敛：面板宽度不超过容器，否则溢出后被 overflow:hidden 裁掉（内容消失） */
   max-width: 100%;
   flex-shrink: 0;
@@ -16,8 +30,8 @@
 .ldp-props-header {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-6px);
-  padding: var(--vcl-space-10px) var(--vcl-space-12px);
+  gap: var(--vcl-props-header-gap);
+  padding: var(--vcl-props-header-pad);
   background: var(--vcl-color-bg-alt);
   border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
   font-size: var(--vcl-font-12);
@@ -91,11 +105,11 @@
 
 /** 单个属性 */
 .ldp-prop {
-  padding: calc(9px * var(--vcl-scale)) var(--vcl-space-14px);
+  padding: var(--vcl-props-row-pad);
   border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
   display: flex;
   flex-direction: column;
-  gap: var(--vcl-space-4px);
+  gap: var(--vcl-props-row-gap);
   transition: background 0.1s;
 }
 @media (hover: hover) {
@@ -128,7 +142,7 @@
   line-height: var(--vcl-text-label-line);
   padding: var(--vcl-space-6px) var(--vcl-space-10px);
   background: var(--vcl-color-bg-alt);
-  border-radius: var(--vcl-radius-xs);
+  border-radius: var(--vcl-props-control-radius);
   color: var(--vcl-color-text-secondary);
   font-weight: 500;
   display: inline-flex;
@@ -140,7 +154,7 @@
 .ldp-prop-row {
   display: flex;
   gap: var(--vcl-space-8px);
-  padding: calc(9px * var(--vcl-scale)) var(--vcl-space-14px);
+  padding: var(--vcl-props-row-pad);
   border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
 }
 /* 属性行内联布局（图标选择器 + 清除按钮） */
@@ -174,6 +188,10 @@
     color: var(--vcl-color-danger-on-surface);
   }
 }
+/* 按下：比悬停（只变边框/字色）再压一档（契约 §7） */
+.ldp-icon-clear:active {
+  background: var(--vcl-color-border);
+}
 .ldp-prop-row > .ldp-prop {
   padding: 0;
   border: none;
@@ -186,7 +204,7 @@
   width: 100%;
   box-sizing: border-box;
   border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-xs);
+  border-radius: var(--vcl-props-control-radius);
   padding: calc(7px * var(--vcl-scale)) calc(9px * var(--vcl-scale));
   font-size: var(--vcl-font-12);
   line-height: 1.55;
@@ -219,7 +237,7 @@
   height: calc(30px * var(--vcl-scale));
   min-width: calc(36px * var(--vcl-scale));
   border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-xs);
+  border-radius: var(--vcl-props-control-radius);
   cursor: pointer;
   padding: 2px;
   background: var(--vcl-color-surface);
@@ -250,7 +268,7 @@
   box-sizing: border-box;
   padding: var(--vcl-space-6px);
   border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-xs);
+  border-radius: var(--vcl-props-control-radius);
   background: var(--vcl-color-bg);
   color: inherit;
   font-size: var(--vcl-font-11);

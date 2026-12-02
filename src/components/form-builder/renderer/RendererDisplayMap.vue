@@ -94,3 +94,20 @@ const zoom = computed<number | undefined>(() => (props.field as { zoom?: number 
     </template>
   </div>
 </template>
+
+<style scoped>
+.fb-display-map {
+  /* 可配置旋钮（L4，契约 §6）：
+     本容器原先没有样式（地图最小高由内部 AmapWidget 决定），只声明中性的容器级旋钮：
+     --vcl-dispmap-width      容器宽（默认 100%，与块级子项拉伸一致）
+     --vcl-dispmap-max-width  容器最大宽（默认 100%）
+     --vcl-dispmap-min-height 容器最小高（默认 0，不改变内容高度） */
+  --vcl-dispmap-width: 100%;
+  --vcl-dispmap-max-width: 100%;
+  --vcl-dispmap-min-height: 0;
+
+  width: var(--vcl-dispmap-width);
+  max-width: var(--vcl-dispmap-max-width);
+  min-height: var(--vcl-dispmap-min-height);
+}
+</style>

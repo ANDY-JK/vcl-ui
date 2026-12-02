@@ -36,9 +36,19 @@
    步骤编辑器
    ================================ */
 .ld-settings-steps {
+  /* 步骤编辑器旋钮（L4，契约 §6）：
+     --vcl-steps-editor-pad     编辑器内距（默认 12px）
+     --vcl-steps-editor-radius  编辑器圆角（默认 8px）
+     --vcl-steps-editor-item-pad  步骤项内距（默认 10px）
+     --vcl-steps-editor-radius-sm 步骤项圆角（默认 4px） */
+  --vcl-steps-editor-pad: var(--vcl-space-12px);
+  --vcl-steps-editor-radius: var(--vcl-radius-md);
+  --vcl-steps-editor-item-pad: var(--vcl-space-10px);
+  --vcl-steps-editor-radius-sm: var(--vcl-radius-sm);
+
   border: var(--vcl-border-w) solid var(--vcl-color-border-light);
-  border-radius: var(--vcl-radius-md);
-  padding: var(--vcl-space-12px);
+  border-radius: var(--vcl-steps-editor-radius);
+  padding: var(--vcl-steps-editor-pad);
   background: var(--vcl-color-bg-alt);
 }
 .ld-steps-header {
@@ -61,8 +71,8 @@
 }
 .ld-step-item {
   border: var(--vcl-border-w) solid var(--vcl-color-border-light);
-  border-radius: var(--vcl-radius-sm);
-  padding: var(--vcl-space-10px);
+  border-radius: var(--vcl-steps-editor-radius-sm);
+  padding: var(--vcl-steps-editor-item-pad);
   background: var(--vcl-color-bg);
   margin-bottom: var(--vcl-space-8px);
 }
@@ -113,6 +123,10 @@
   .ld-step-field-chk:hover {
     border-color: var(--vcl-color-primary);
   }
+}
+/* 按下：底色压一档（契约 §7） */
+.ld-step-field-chk:active:not(.checked) {
+  background: var(--vcl-color-border);
 }
 .ld-step-field-chk.checked {
   background: rgba(79, 110, 247, 0.08);
@@ -186,6 +200,10 @@
   .ld-device-btn:hover {
     background: var(--vcl-color-bg-alt);
   }
+}
+/* 按下：比悬停（bg-alt）再压一档（契约 §7） */
+.ld-device-btn:active:not(.active) {
+  background: var(--vcl-color-border);
 }
 .ld-device-btn.active {
   background: var(--vcl-color-primary);

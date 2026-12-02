@@ -77,3 +77,20 @@ const tableRows = computed(() =>
     <DataTable v-else :columns="columns" :data="tableRows" :row-key="keyField" />
   </div>
 </template>
+
+<style scoped>
+.fb-display-table {
+  /* 可配置旋钮（L4，契约 §6）：
+     本容器原先没有样式（表格外框由内部 DataTable 决定），只声明中性的容器级旋钮：
+     --vcl-disptable-width      容器宽（默认 100%，与块级子项拉伸一致）
+     --vcl-disptable-max-width  容器最大宽（默认 100%）
+     --vcl-disptable-min-height 容器最小高（默认 0，不改变内容高度） */
+  --vcl-disptable-width: 100%;
+  --vcl-disptable-max-width: 100%;
+  --vcl-disptable-min-height: 0;
+
+  width: var(--vcl-disptable-width);
+  max-width: var(--vcl-disptable-max-width);
+  min-height: var(--vcl-disptable-min-height);
+}
+</style>

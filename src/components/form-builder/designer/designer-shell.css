@@ -15,9 +15,15 @@
    顶层容器
    ================================ */
 .ld {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-designer-radius    设计器外壳圆角（默认 12px）
+     --vcl-designer-border-w  外壳描边宽（默认 1px） */
+  --vcl-designer-radius: var(--vcl-radius-lg);
+  --vcl-designer-border-w: var(--vcl-border-w);
+
   position: relative; /* 快捷键帮助面板等浮层的定位基准 */
-  border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-lg);
+  border: var(--vcl-designer-border-w) solid var(--vcl-color-border);
+  border-radius: var(--vcl-designer-radius);
   overflow: hidden;
   background: var(--vcl-color-surface);
   box-shadow:
@@ -29,17 +35,29 @@
    快捷键帮助面板（P2-10）— 工具栏按钮 / 画布 ? 键呼出
    ================================ */
 .ld-shortcuts {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-sc-width    帮助浮层宽度（默认 280px）
+     --vcl-sc-pad-y    浮层纵向内距（默认 10px 上 / 8px 下）
+     --vcl-sc-radius   浮层圆角（默认 8px）
+     --vcl-sc-row-pad  帮助行内距（默认 5px 上 / 14px 横）
+     --vcl-sc-row-gap  帮助行子项间距（默认 10px） */
+  --vcl-sc-width: calc(280px * var(--vcl-scale));
+  --vcl-sc-pad-y: var(--vcl-space-10px) 0 var(--vcl-space-8px);
+  --vcl-sc-radius: var(--vcl-radius-md);
+  --vcl-sc-row-pad: calc(5px * var(--vcl-scale)) var(--vcl-space-14px);
+  --vcl-sc-row-gap: var(--vcl-space-10px);
+
   position: absolute;
   top: calc(24px * var(--vcl-scale) + var(--vcl-touch-target) + 8px * var(--vcl-scale));
   right: var(--vcl-space-12px);
   z-index: 30;
-  width: calc(280px * var(--vcl-scale));
+  width: var(--vcl-sc-width);
   /* 窄屏收敛：浮层宽度不超过视口，否则右侧被裁掉 */
   max-width: calc(100vw - calc(24px * var(--vcl-scale)));
-  padding: var(--vcl-space-10px) 0 var(--vcl-space-8px);
+  padding: var(--vcl-sc-pad-y);
   background: var(--vcl-color-surface);
   border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-md);
+  border-radius: var(--vcl-sc-radius);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 .ld-sc-head {
@@ -54,8 +72,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--vcl-space-10px);
-  padding: calc(5px * var(--vcl-scale)) var(--vcl-space-14px);
+  gap: var(--vcl-sc-row-gap);
+  padding: var(--vcl-sc-row-pad);
   font-size: var(--vcl-font-11);
   line-height: var(--vcl-text-caption-line);
 }

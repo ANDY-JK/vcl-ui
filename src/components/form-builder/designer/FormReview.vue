@@ -104,10 +104,18 @@ async function handleSubmit(data: Record<string, unknown>): Promise<void> {
 
 <style scoped>
 .frv {
-  min-height: calc(200px * var(--vcl-scale));
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-review-min-height   审核内容最小高（默认 200px）
+     --vcl-review-state-pad-y  加载/错误/完成态纵向内距（默认 40px）
+     --vcl-review-font-size    完成文案字号（默认 16px） */
+  --vcl-review-min-height: calc(200px * var(--vcl-scale));
+  --vcl-review-state-pad-y: var(--vcl-space-40px);
+  --vcl-review-font-size: var(--vcl-font-16);
+
+  min-height: var(--vcl-review-min-height);
 }
 .frv-state {
-  padding: var(--vcl-space-40px) 0;
+  padding: var(--vcl-review-state-pad-y) 0;
   text-align: center;
   color: var(--vcl-color-text-muted);
 }
@@ -115,7 +123,7 @@ async function handleSubmit(data: Record<string, unknown>): Promise<void> {
   color: var(--vcl-color-danger-on-surface);
 }
 .frv-done {
-  font-size: var(--vcl-font-16);
+  font-size: var(--vcl-review-font-size);
   line-height: var(--vcl-leading-snug);
   font-weight: 600;
   color: var(--vcl-color-success);

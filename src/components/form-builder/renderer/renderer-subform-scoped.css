@@ -1,15 +1,27 @@
 .fb-subform {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-subform-radius   子表外框圆角（默认沿用 styleConfig 的 --fb-radius，缺省 6px）
+     --vcl-subform-width    子表宽度（默认沿用 --fb-control-width，缺省 100%）
+     --vcl-subform-head-pad 表头内距（默认 上下 6px / 左右 10px）
+     --vcl-subform-row-pad  行内距（默认 上下 6px / 左右 10px）
+     --vcl-subform-row-gap  行内单元格间距（默认 6px） */
+  --vcl-subform-radius: var(--fb-radius, calc(6px * var(--vcl-scale)));
+  --vcl-subform-width: var(--fb-control-width, 100%);
+  --vcl-subform-head-pad: var(--vcl-space-6px) var(--vcl-space-10px);
+  --vcl-subform-row-pad: var(--vcl-space-6px) var(--vcl-space-10px);
+  --vcl-subform-row-gap: var(--vcl-space-6px);
+
   border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-color: var(--fb-field-border, var(--vcl-color-border, #e2e8f0));
-  border-radius: var(--fb-radius, calc(6px * var(--vcl-scale)));
+  border-radius: var(--vcl-subform-radius);
   overflow: hidden;
-  width: var(--fb-control-width, 100%);
+  width: var(--vcl-subform-width);
 }
 .fb-subform-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--vcl-space-6px) var(--vcl-space-10px);
+  padding: var(--vcl-subform-head-pad);
   background: var(--vcl-color-bg-alt);
   border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
   font-size: var(--vcl-font-12);
@@ -36,14 +48,18 @@
     border-color: var(--vcl-color-primary);
   }
 }
+/* 按下：比悬停再压一档（契约 §7） */
+.fb-subform-add:active {
+  background: var(--vcl-color-border);
+}
 .fb-subform-rows {
   display: flex;
   flex-direction: column;
 }
 .fb-subform-row {
   display: flex;
-  gap: var(--vcl-space-6px);
-  padding: var(--vcl-space-6px) var(--vcl-space-10px);
+  gap: var(--vcl-subform-row-gap);
+  padding: var(--vcl-subform-row-pad);
   border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
   align-items: center;
 }
@@ -88,6 +104,10 @@
     background: var(--vcl-color-danger-bg);
     color: var(--vcl-color-danger-on-surface);
   }
+}
+/* 按下：比悬停再压一档（契约 §7） */
+.fb-subform-del:active {
+  background: var(--vcl-color-border);
 }
 .fb-subform-empty {
   padding: var(--vcl-space-16px) var(--vcl-space-10px);

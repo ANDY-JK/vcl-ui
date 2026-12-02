@@ -227,11 +227,21 @@ onUnmounted(() => {
 
 <style scoped>
 .fb-signature-wrap {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-signature-radius           签名框圆角（默认 6px）
+     --vcl-signature-min-height       签名框最小高（默认 80px）
+     --vcl-signature-clear-pad        清除按钮内距（默认 2px / 10px）
+     --vcl-signature-clear-font-size  清除按钮字号（默认 11px） */
+  --vcl-signature-radius: var(--fb-radius, calc(6px * var(--vcl-scale)));
+  --vcl-signature-min-height: calc(80px * var(--vcl-scale));
+  --vcl-signature-clear-pad: 2px var(--vcl-space-10px);
+  --vcl-signature-clear-font-size: var(--vcl-font-11);
+
   position: relative;
   border: var(--vcl-border-w) dashed var(--vcl-color-border);
   border-color: var(--fb-field-border, var(--vcl-color-border, #e2e8f0));
-  border-radius: var(--fb-radius, calc(6px * var(--vcl-scale)));
-  min-height: calc(80px * var(--vcl-scale));
+  border-radius: var(--vcl-signature-radius);
+  min-height: var(--vcl-signature-min-height);
   background: var(--vcl-color-bg-alt);
   width: var(--fb-control-width, 100%);
 }
@@ -249,12 +259,12 @@ onUnmounted(() => {
   position: absolute;
   top: var(--vcl-space-6px);
   right: var(--vcl-space-6px);
-  padding: 2px var(--vcl-space-10px);
+  padding: var(--vcl-signature-clear-pad);
   border: none;
   border-radius: var(--vcl-radius-xs);
   background: var(--vcl-color-bg);
   color: var(--vcl-color-text-muted);
-  font-size: var(--vcl-font-11);
+  font-size: var(--vcl-signature-clear-font-size);
   line-height: var(--vcl-text-caption-line);
   cursor: pointer;
 }
@@ -262,5 +272,9 @@ onUnmounted(() => {
   .fb-signature-clear:hover {
     color: var(--vcl-color-danger-on-surface);
   }
+}
+/* 按下：底色压到分隔线色（契约 §7；清除是破坏性操作，文字色保持危险色） */
+.fb-signature-clear:active:not(:disabled) {
+  background: var(--vcl-color-border);
 }
 </style>

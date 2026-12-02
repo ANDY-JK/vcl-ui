@@ -354,6 +354,10 @@ function hasMatchInChildren(children: DesignerNode[], q: string): boolean {
     background: var(--vcl-color-bg-hover);
   }
 }
+/* 按下：补独立视觉，不拿悬停顶（契约 §7） */
+.ldo-expand-toggle:active {
+  background: var(--vcl-color-border);
+}
 /* 无子节点时的占位（保持对齐） */
 .ldo-expand-placeholder {
   display: inline-block;

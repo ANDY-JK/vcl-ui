@@ -32,6 +32,10 @@
     color: var(--vcl-color-text);
   }
 }
+/* 按下：比悬停（bg-soft）再压一档（契约 §7） */
+.ldc-crumb-item:active {
+  background: var(--vcl-color-border);
+}
 .ldc-crumb-active {
   color: var(--vcl-color-primary);
   font-weight: 600;
@@ -79,6 +83,10 @@
     color: var(--vcl-color-text);
   }
 }
+/* 按下：比悬停（bg-soft）再压一档（契约 §7） */
+.ldc-zoom button:active:not(:disabled) {
+  background: var(--vcl-color-border);
+}
 .ldc-zoom button:disabled {
   opacity: var(--vcl-disabled-opacity);
   cursor: default;
@@ -124,8 +132,16 @@
 
 /* ── 容器节点 ── */
 .ldc-container {
+  /* 容器节点旋钮（L4，契约 §6）：
+     --vcl-container-radius  容器圆角（默认 8px）
+     --vcl-container-head-pad 容器头内距（默认 8px 上 / 14px 横）
+     --vcl-container-gap     容器头子项间距（默认 8px） */
+  --vcl-container-radius: var(--vcl-radius-md);
+  --vcl-container-head-pad: var(--vcl-space-8px) var(--vcl-space-14px);
+  --vcl-container-gap: var(--vcl-space-8px);
+
   border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-md);
+  border-radius: var(--vcl-container-radius);
   overflow: visible;
   background: var(--vcl-color-bg);
   margin-bottom: var(--vcl-space-8px);
@@ -143,11 +159,11 @@
 .ldc-container-head {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-8px);
-  padding: var(--vcl-space-8px) var(--vcl-space-14px);
+  gap: var(--vcl-container-gap);
+  padding: var(--vcl-container-head-pad);
   background: var(--vcl-color-bg-alt);
   border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
-  border-radius: var(--vcl-radius-md) var(--vcl-radius-md) 0
+  border-radius: var(--vcl-container-radius) var(--vcl-container-radius) 0
     0;
   font-size: var(--vcl-font-13);
   line-height: var(--vcl-text-body-line);
@@ -200,6 +216,10 @@
     color: var(--vcl-color-text);
   }
 }
+/* 按下：比悬停（bg-soft）再压一档（契约 §7） */
+.ldc-container-actions button:active:not(:disabled) {
+  background: var(--vcl-color-border);
+}
 @media (hover: hover) {
   .ldc-container-actions .ldc-del:hover {
     background: var(--vcl-color-danger-bg);
@@ -229,6 +249,10 @@
   .ldc-container--card:hover {
     box-shadow: var(--vcl-shadow-sm);
   }
+}
+/* 按下：比悬停（shadow-sm）再压一档（契约 §7） */
+.ldc-container--card:active:not(.selected) {
+  box-shadow: var(--vcl-shadow-md);
 }
 .ldc-container--card > .ldc-container-head {
   background: var(--vcl-color-surface);
@@ -271,6 +295,10 @@
   .ldc-tab:hover {
     background: var(--vcl-color-bg-soft);
   }
+}
+/* 按下：比悬停（bg-soft）再压一档（契约 §7） */
+.ldc-tab:active:not(.active) {
+  background: var(--vcl-color-border);
 }
 .ldc-tab.active {
   background: var(--vcl-color-bg);
@@ -362,6 +390,10 @@
     background: var(--vcl-color-bg-soft);
   }
 }
+/* 按下：比悬停（bg-soft）再压一档（契约 §7） */
+.ldc-collapse-head:active {
+  background: var(--vcl-color-border);
+}
 .ldc-collapse-head:focus-visible {
   outline: 2px solid var(--vcl-color-primary);
   outline-offset: -2px;
@@ -414,6 +446,10 @@
     border-color: var(--vcl-color-border);
     color: var(--vcl-color-text);
   }
+}
+/* 按下：底色压一档（契约 §7） */
+.ldc-step-btn:active:not(.active) {
+  background: var(--vcl-color-border);
 }
 .ldc-step-btn:focus-visible {
   outline: 2px solid var(--vcl-color-primary);
@@ -480,6 +516,10 @@
     border-color: var(--vcl-color-primary);
     color: var(--vcl-color-primary);
   }
+}
+/* 按下：底色压一档（契约 §7） */
+.ldc-steps-nav button:active:not(:disabled) {
+  background: var(--vcl-color-border);
 }
 .ldc-steps-nav button:disabled {
   opacity: var(--vcl-disabled-opacity);

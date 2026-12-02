@@ -29,18 +29,28 @@ defineProps<Props>()
 
 <style scoped>
 .fb-field-error {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-fielderror-gap             图标与文案间距（默认 4px）
+     --vcl-fielderror-pad             左右内距（默认 0 2px）
+     --vcl-fielderror-font-size       错误文案字号（默认 12px）
+     --vcl-fielderror-indicator-size  错误图标尺寸（默认 13px） */
+  --vcl-fielderror-gap: var(--vcl-space-4px);
+  --vcl-fielderror-pad: 0 var(--vcl-space-2px);
+  --vcl-fielderror-font-size: var(--vcl-font-12);
+  --vcl-fielderror-indicator-size: calc(13px * var(--vcl-scale));
+
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-4px);
+  gap: var(--vcl-fielderror-gap);
   margin: var(--vcl-space-4px) 0 0;
-  padding: 0 2px;
-  font-size: var(--vcl-font-12);
+  padding: var(--vcl-fielderror-pad);
+  font-size: var(--vcl-fielderror-font-size);
   line-height: var(--vcl-leading-snug);
   color: var(--vcl-color-danger-on-surface);
 }
 .fb-error-icon {
-  width: calc(13px * var(--vcl-scale));
-  height: calc(13px * var(--vcl-scale));
+  width: var(--vcl-fielderror-indicator-size);
+  height: var(--vcl-fielderror-indicator-size);
   flex-shrink: 0;
 }
 

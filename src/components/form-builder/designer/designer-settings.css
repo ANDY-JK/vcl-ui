@@ -2,14 +2,22 @@
    工具栏 — 对齐项目 Button 风格
    ================================ */
 .ld-toolbar {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-designer-toolbar-pad    工具栏内距（默认 12px 上 / 18px 横）
+     --vcl-designer-toolbar-min-h  工具栏最小高（默认 48px）
+     --vcl-designer-toolbar-gap    工具栏子项间距（默认 8px） */
+  --vcl-designer-toolbar-pad: var(--vcl-space-12px) calc(18px * var(--vcl-scale));
+  --vcl-designer-toolbar-min-h: calc(48px * var(--vcl-scale));
+  --vcl-designer-toolbar-gap: var(--vcl-space-8px);
+
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-8px);
-  padding: var(--vcl-space-12px) calc(18px * var(--vcl-scale));
+  gap: var(--vcl-designer-toolbar-gap);
+  padding: var(--vcl-designer-toolbar-pad);
   background: var(--vcl-color-surface);
   border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
   flex-wrap: wrap;
-  min-height: calc(48px * var(--vcl-scale));
+  min-height: var(--vcl-designer-toolbar-min-h);
 }
 .ld-title {
   font-size: var(--vcl-font-14);
@@ -63,19 +71,29 @@
 /* 工具按钮 — 复用 .ld-tb-btn */
 .ld-btn,
 .ld-tb-btn {
+  /* 工具按钮旋钮（L4，契约 §6）：
+     --vcl-designer-btn-pad       按钮内距（默认 6px 上 / 14px 横）
+     --vcl-designer-btn-radius    按钮圆角（默认 4px）
+     --vcl-designer-btn-gap       图标与文字间距（默认 5px）
+     --vcl-designer-btn-font-size 按钮字号（默认 12px） */
+  --vcl-designer-btn-pad: var(--vcl-space-6px) var(--vcl-space-14px);
+  --vcl-designer-btn-radius: var(--vcl-radius-sm);
+  --vcl-designer-btn-gap: calc(5px * var(--vcl-scale));
+  --vcl-designer-btn-font-size: var(--vcl-font-12);
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
   /* 热区下限：0.9 缩放下视觉盒高 24px（桌面）/ 22px（更小字号），
      min-height 用令牌保住 WCAG 2.5.8 的 24px / 触屏 44px —— 只兜底不放大视觉宽。 */
   min-height: var(--vcl-touch-target);
-  gap: calc(5px * var(--vcl-scale));
-  padding: var(--vcl-space-6px) var(--vcl-space-14px);
+  gap: var(--vcl-designer-btn-gap);
+  padding: var(--vcl-designer-btn-pad);
   border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-sm);
+  border-radius: var(--vcl-designer-btn-radius);
   background: var(--vcl-color-surface);
   color: var(--vcl-color-text-secondary);
-  font-size: var(--vcl-font-12);
+  font-size: var(--vcl-designer-btn-font-size);
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -89,6 +107,11 @@
     background: var(--vcl-color-bg-alt);
     color: var(--vcl-color-text);
   }
+}
+/* 按下：比悬停（bg-alt）再压一档（契约 §7） */
+.ld-btn:active:not(:disabled),
+.ld-tb-btn:active:not(:disabled) {
+  background: var(--vcl-color-border);
 }
 .ld-btn:disabled,
 .ld-tb-btn:disabled {
@@ -138,17 +161,17 @@
    表单设置面板
    ================================ */
 .ld-settings {
-  padding: var(--vcl-space-14px) calc(18px * var(--vcl-scale));
+  padding: var(--vcl-set-group-settings-pad);
   border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
   background: var(--vcl-color-bg-alt);
   display: flex;
-  gap: calc(18px * var(--vcl-scale));
+  gap: var(--vcl-set-group-settings-gap);
   flex-wrap: wrap;
   align-items: flex-end;
 }
 .ld-settings-row {
   flex: 1;
-  min-width: calc(160px * var(--vcl-scale));
+  min-width: var(--vcl-set-group-row-min-w);
 }
 .ld-settings-row.wide {
   flex: 1;
@@ -169,7 +192,7 @@
   box-sizing: border-box;
   border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-sm);
-  padding: calc(7px * var(--vcl-scale)) var(--vcl-space-10px);
+  padding: var(--vcl-set-group-textarea-pad);
   font-size: var(--vcl-text-body-size);
   line-height: var(--vcl-text-body-line);
   font-family: inherit;
@@ -234,6 +257,10 @@
   .ld-layout-thumb:hover {
     border-color: var(--vcl-color-primary);
   }
+}
+/* 按下：底色压一档（契约 §7） */
+.ld-layout-thumb:active {
+  background: var(--vcl-color-border);
 }
 .ld-layout-thumb.active {
   border-color: var(--vcl-color-primary);
@@ -371,11 +398,29 @@
     opacity: 0.8;
   }
 }
+/* 按下：文本链无底色，压到全不透明区分悬停（契约 §7） */
+.ld-import-file-label:active {
+  opacity: 1;
+}
 
 /* ================================
    表单设置分组折叠（P2-12）
    ================================ */
 .ld-set-group {
+  /* 设置分组旋钮（L4，契约 §6，DesignerSettings 根类）：
+     --vcl-set-group-head-pad     分组头内距（默认 10px 上 / 18px 横）
+     --vcl-set-group-head-gap     分组头图标与文字间距（默认 6px）
+     --vcl-set-group-settings-pad 设置块内距（默认 14px 上 / 18px 横）
+     --vcl-set-group-settings-gap 设置行间距（默认 18px）
+     --vcl-set-group-row-min-w    设置行最小宽（默认 160px）
+     --vcl-set-group-textarea-pad 设置输入框内距（默认 7px 上 / 10px 横） */
+  --vcl-set-group-head-pad: var(--vcl-space-10px) calc(18px * var(--vcl-scale));
+  --vcl-set-group-head-gap: var(--vcl-space-6px);
+  --vcl-set-group-settings-pad: var(--vcl-space-14px) calc(18px * var(--vcl-scale));
+  --vcl-set-group-settings-gap: calc(18px * var(--vcl-scale));
+  --vcl-set-group-row-min-w: calc(160px * var(--vcl-scale));
+  --vcl-set-group-textarea-pad: calc(7px * var(--vcl-scale)) var(--vcl-space-10px);
+
   background: var(--vcl-color-bg-alt);
   border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
 }
@@ -385,9 +430,9 @@
 .ld-set-group-head {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-6px);
+  gap: var(--vcl-set-group-head-gap);
   width: 100%;
-  padding: var(--vcl-space-10px) calc(18px * var(--vcl-scale));
+  padding: var(--vcl-set-group-head-pad);
   border: none;
   background: transparent;
   cursor: pointer;
@@ -402,6 +447,10 @@
   .ld-set-group-head:hover {
     background: var(--vcl-color-bg-soft);
   }
+}
+/* 按下：比悬停（bg-soft）再压一档（契约 §7） */
+.ld-set-group-head:active {
+  background: var(--vcl-color-border);
 }
 .ld-set-group-head:focus-visible {
   outline: 2px solid var(--vcl-color-primary);
