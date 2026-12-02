@@ -77,7 +77,12 @@ describe('Divider · 长串样式契约', () => {
     const line = withoutComments(lineRule![1]).replace(/\s+/g, ' ').trim()
     expect(hasDecl(line, 'flex', '1'), `实际规则体：${line}`).toBe(true)
     const body = ruleBody(CSS, '.divider-text')
-    expect(hasDecl(body, 'padding', '0 var\\(--vcl-space-16px\\)')).toBe(true)
-    expect(hasDecl(body, 'font-size', 'var\\(--vcl-font-15\\)')).toBe(true)
+    // 值收敛到组件旋钮（不再把 16px / 15px 字面量写死进 .divider-text）
+    expect(hasDecl(body, 'padding', '0 var\\(--vcl-divider-text-pad-x\\)'), `实际规则体：${body}`).toBe(true)
+    expect(hasDecl(body, 'font-size', 'var\\(--vcl-divider-text-font-size\\)'), `实际规则体：${body}`).toBe(true)
+    // 旋钮默认值仍指向统一标尺，才叫「走统一标尺」
+    const knob = ruleBody(CSS, '.divider-h')
+    expect(hasDecl(knob, '--vcl-divider-text-pad-x', 'var\\(--vcl-space-16px\\)'), `实际规则体：${knob}`).toBe(true)
+    expect(hasDecl(knob, '--vcl-divider-text-font-size', 'var\\(--vcl-font-15\\)'), `实际规则体：${knob}`).toBe(true)
   })
 })

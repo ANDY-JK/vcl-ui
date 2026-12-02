@@ -95,7 +95,18 @@ describe('窄屏 / 触屏视口契约', () => {
     const headers = ruleBodies(CSS, '.ip-header')
     // 基础 / 窄屏容器查询 / coarse 三处
     expect(headers.length).toBeGreaterThanOrEqual(3)
-    for (const body of headers) {
+
+    // 基础档：min-height 收敛到旋钮 --vcl-ipreview-header-height（旋钮内含触控热区下限）
+    const base = headers[0]
+    expect(base, '顶栏不能再锁定固定高度').toMatch(/height:\s*auto/)
+    expect(base, 'min-height 必须指向旋钮').toContain('min-height: var(--vcl-ipreview-header-height)')
+    const knob = ruleBodies(CSS, '.ip-backdrop')[0]
+    expect(knob, '旋钮必须以关闭钮热区为下限').toContain(
+      '--vcl-ipreview-header-height: max(var(--vcl-ctrl-height), var(--vcl-touch-target))'
+    )
+
+    // 窄屏 / coarse：仍用显式 max(，触控热区字面量作为下限保留
+    for (const body of headers.slice(1)) {
       expect(body, '顶栏不能再锁定固定高度').toMatch(/height:\s*auto/)
       expect(body, 'min-height 必须以关闭钮热区为下限').toMatch(/min-height:\s*max\(/)
       expect(body).toContain('--vcl-touch-target')

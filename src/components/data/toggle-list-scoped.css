@@ -1,6 +1,16 @@
 .toggle-list {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-toggle-list-radius  列表容器圆角（默认 12px）
+     --vcl-toggle-list-pad-x   行横向内距（默认 16px）
+     --vcl-toggle-list-pad-y   行纵向内距（默认 12px）
+     --vcl-toggle-list-gap     行内图标/文字/开关间距（默认 12px） */
+  --vcl-toggle-list-radius: var(--vcl-radius-lg);
+  --vcl-toggle-list-pad-x: var(--vcl-space-16px);
+  --vcl-toggle-list-pad-y: var(--vcl-space-12px);
+  --vcl-toggle-list-gap: var(--vcl-space-12px);
+
   border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-lg);
+  border-radius: var(--vcl-toggle-list-radius);
   background: var(--vcl-color-surface);
   overflow: hidden;
 }
@@ -15,8 +25,8 @@
 .list-item {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-12px);
-  padding: var(--vcl-space-12px) var(--vcl-space-16px);
+  gap: var(--vcl-toggle-list-gap);
+  padding: var(--vcl-toggle-list-pad-y) var(--vcl-toggle-list-pad-x);
   border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
   cursor: pointer;
   transition: background var(--vcl-transition-fast);
@@ -28,6 +38,10 @@
   .list-item:hover {
     background: var(--vcl-color-bg-alt);
   }
+}
+/* 按下态（契约 §7）：整行 role=button 可点，比悬停 bg-alt 再压一档 */
+.list-item:active {
+  background: var(--vcl-color-border);
 }
 
 .item-icon {
@@ -154,6 +168,11 @@
     background: var(--vcl-color-primary-solid-hover);
     border-color: var(--vcl-color-primary-solid-hover);
   }
+}
+/* 按下态（契约 §7）：实心主按钮，比悬停再深一档（solid-active，白字对比达标） */
+.item-action-btn:active:not(:disabled) {
+  background: var(--vcl-color-primary-solid-active);
+  border-color: var(--vcl-color-primary-solid-active);
 }
 .item-action-btn:disabled {
   opacity: var(--vcl-disabled-opacity);

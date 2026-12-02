@@ -26,10 +26,18 @@ withDefaults(defineProps<Props>(), {
 
 <style scoped>
 .divider-h {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-divider-border-w        分割线粗细（默认 1px）
+     --vcl-divider-text-pad-x      文字段横向内距（默认 16px）
+     --vcl-divider-text-font-size  文字段字号（默认 15px） */
+  --vcl-divider-border-w: var(--vcl-border-w);
+  --vcl-divider-text-pad-x: var(--vcl-space-16px);
+  --vcl-divider-text-font-size: var(--vcl-font-15);
+
   display: flex;
   align-items: center;
   width: 100%;
-  border-top: var(--vcl-border-w) solid var(--vcl-color-border);
+  border-top: var(--vcl-divider-border-w) solid var(--vcl-color-border);
 }
 .divider-h.dashed {
   border-top-style: dashed;
@@ -41,15 +49,15 @@ withDefaults(defineProps<Props>(), {
 .divider-h.with-text::after {
   content: '';
   flex: 1;
-  border-top: var(--vcl-border-w) solid var(--vcl-color-border);
+  border-top: var(--vcl-divider-border-w) solid var(--vcl-color-border);
 }
 .divider-h.with-text.dashed::before,
 .divider-h.with-text.dashed::after {
   border-top-style: dashed;
 }
 .divider-text {
-  padding: 0 var(--vcl-space-16px);
-  font-size: var(--vcl-font-15);
+  padding: 0 var(--vcl-divider-text-pad-x);
+  font-size: var(--vcl-divider-text-font-size);
   line-height: var(--vcl-text-subtitle-line);
   color: var(--vcl-color-text-muted);
   /* 保持单行（nowrap），但要能收敛：flex 子项默认 min-width:auto 会把整条线撑爆，
@@ -62,11 +70,19 @@ withDefaults(defineProps<Props>(), {
 }
 
 .divider-v {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-divider-border-w    分割线粗细（默认 1px）
+     --vcl-divider-min-height  垂直线最小高度（默认 16px）
+     --vcl-divider-width       垂直线视觉宽（默认 1px） */
+  --vcl-divider-border-w: var(--vcl-border-w);
+  --vcl-divider-min-height: calc(16px * var(--vcl-scale));
+  --vcl-divider-width: 1px;
+
   display: inline-block;
-  width: 1px;
+  width: var(--vcl-divider-width);
   height: 100%;
-  min-height: calc(16px * var(--vcl-scale));
-  border-inline-start: var(--vcl-border-w) solid var(--vcl-color-border);
+  min-height: var(--vcl-divider-min-height);
+  border-inline-start: var(--vcl-divider-border-w) solid var(--vcl-color-border);
   align-self: stretch;
 }
 .divider-v.dashed {

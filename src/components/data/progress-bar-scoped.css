@@ -1,20 +1,28 @@
 /* ===== 只读进度条 ===== */
 .progress-wrap {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-progress-gap             轨道与百分比文字间距（默认 8px）
+     --vcl-progress-radius          轨道/填充圆角（默认药丸）
+     --vcl-progress-text-min-width  百分比文字最小宽（默认 40px） */
+  --vcl-progress-gap: var(--vcl-space-8px);
+  --vcl-progress-radius: calc(100px * var(--vcl-scale));
+  --vcl-progress-text-min-width: calc(40px * var(--vcl-scale));
+
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-8px);
+  gap: var(--vcl-progress-gap);
   width: 100%;
 }
 .progress-track {
   flex: 1;
   height: calc(var(--pb-height, 6px) * var(--vcl-scale));
   background: var(--vcl-color-bg-alt);
-  border-radius: calc(100px * var(--vcl-scale));
+  border-radius: var(--vcl-progress-radius);
   overflow: hidden;
 }
 .progress-fill {
   height: 100%;
-  border-radius: calc(100px * var(--vcl-scale));
+  border-radius: var(--vcl-progress-radius);
   transition: width var(--vcl-transition-slow);
 }
 .fill-primary {
@@ -55,18 +63,26 @@
   line-height: var(--vcl-text-subtitle-line);
   color: var(--vcl-color-text-secondary);
   font-weight: 500;
-  min-width: calc(40px * var(--vcl-scale));
+  min-width: var(--vcl-progress-text-min-width);
   text-align: right;
 }
 
 /* ===== 滑块模式 ===== */
 .progress-slider {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-progress-indicator-size  滑块拇指直径（默认 14px）
+     --vcl-progress-track-height    轨道高度（默认 6px）
+     --vcl-progress-slider-gap      数字输入框与轨道间距（默认 12px） */
+  --vcl-progress-indicator-size: calc(14px * var(--vcl-scale));
+  --vcl-progress-track-height: calc(6px * var(--vcl-scale));
+  --vcl-progress-slider-gap: var(--vcl-space-12px);
+
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-12px);
+  gap: var(--vcl-progress-slider-gap);
   width: 100%;
-  --thumb-size: calc(14px * var(--vcl-scale));
-  --track-height: calc(6px * var(--vcl-scale));
+  --thumb-size: var(--vcl-progress-indicator-size);
+  --track-height: var(--vcl-progress-track-height);
 }
 
 /* 输入框 — 与滑块视觉协调 */

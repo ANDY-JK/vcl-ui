@@ -2,10 +2,18 @@
 
 /* ==================== 筛选下拉框 ==================== */
 .dt-filter-dropdown {
-  background: var(--vcl-color-surface);
+  /* 可配置旋钮（L4，契约 §6）：浮层被 Teleport 到 body，须在本规则自行声明
+     --vcl-dt-filter-surface 浮层底色（默认 surface，跟随主题）
+     --vcl-dt-filter-radius  浮层圆角（默认 8px）
+     --vcl-dt-filter-shadow  浮层阴影（默认 lg） */
+  --vcl-dt-filter-surface: var(--vcl-color-surface);
+  --vcl-dt-filter-radius: var(--vcl-radius-md);
+  --vcl-dt-filter-shadow: var(--vcl-shadow-lg);
+
+  background: var(--vcl-dt-filter-surface);
   border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-md);
-  box-shadow: var(--vcl-shadow-lg);
+  border-radius: var(--vcl-dt-filter-radius);
+  box-shadow: var(--vcl-dt-filter-shadow);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -99,6 +107,11 @@
   border-color: var(--vcl-color-primary);
   color: var(--vcl-color-primary-on-surface);
 }
+/* 按下：浅底压一档（契约 §7） */
+.dt-filter-option-sort-btn:active {
+  background: var(--vcl-color-border);
+  color: var(--vcl-color-primary-on-surface);
+}
 .dt-filter-option-sort-arrow {
   display: inline-flex;
   align-items: center;
@@ -131,6 +144,12 @@
     color: var(--vcl-color-primary-on-surface);
     background: var(--vcl-color-primary-light);
   }
+}
+/* 按下：浅底压一档（契约 §7） */
+.dt-filter-quick-btn:active {
+  background: var(--vcl-color-border);
+  border-color: var(--vcl-color-primary);
+  color: var(--vcl-color-primary-on-surface);
 }
 .dt-filter-quick-count {
   color: var(--vcl-color-text-muted);
@@ -167,6 +186,10 @@
   background: var(--vcl-color-bg);
   outline: 1px solid var(--vcl-color-primary);
   outline-offset: -1px;
+}
+/* 按下：浅底压一档（契约 §7） */
+.dt-filter-option:active {
+  background: var(--vcl-color-border);
 }
 .dt-filter-option-text {
   flex: 1;
@@ -229,6 +252,11 @@
     background: var(--vcl-color-primary-hover);
   }
 }
+/* 按下：主色再压一档（契约 §7） */
+.dt-filter-btn-apply:active {
+  background: var(--vcl-color-primary-active);
+  border-color: var(--vcl-color-primary-active);
+}
 .dt-filter-btn-reset {
   background: var(--vcl-color-surface);
   color: var(--vcl-color-text-secondary);
@@ -239,14 +267,30 @@
     color: var(--vcl-color-text);
   }
 }
+/* 按下：浅底压一档（契约 §7） */
+.dt-filter-btn-reset:active {
+  background: var(--vcl-color-border);
+  border-color: var(--vcl-color-text-muted);
+  color: var(--vcl-color-text);
+}
 
 /* ==================== 右键菜单 ==================== */
 .dt-context-menu {
+  /* 可配置旋钮（L4，契约 §6）：浮层被 Teleport 到 body，须在本规则自行声明
+     --vcl-dt-context-min-w       菜单最小宽（默认 120px）
+     --vcl-dt-context-radius      菜单圆角（默认 8px）
+     --vcl-dt-context-item-pad-y  菜单项纵向内距（默认 8px）
+     --vcl-dt-context-item-pad-x  菜单项横向内距（默认 16px） */
+  --vcl-dt-context-min-w: calc(120px * var(--vcl-scale));
+  --vcl-dt-context-radius: var(--vcl-radius-md);
+  --vcl-dt-context-item-pad-y: var(--vcl-space-8px);
+  --vcl-dt-context-item-pad-x: var(--vcl-space-16px);
+
   background: var(--vcl-color-surface);
   border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-md);
+  border-radius: var(--vcl-dt-context-radius);
   box-shadow: var(--vcl-shadow-lg);
-  min-width: calc(120px * var(--vcl-scale));
+  min-width: var(--vcl-dt-context-min-w);
   padding: var(--vcl-space-4px) 0;
   animation: dt-filterFadeInDown 0.12s ease;
 }
@@ -254,7 +298,7 @@
   display: flex;
   align-items: center;
   gap: var(--vcl-space-8px);
-  padding: var(--vcl-space-8px) var(--vcl-space-16px);
+  padding: var(--vcl-dt-context-item-pad-y) var(--vcl-dt-context-item-pad-x);
   font-size: var(--vcl-font-13);
   line-height: var(--vcl-text-body-line);
   color: var(--vcl-color-text);
@@ -281,6 +325,15 @@
     color: var(--vcl-color-danger-on-surface);
   }
 }
+/* 按下：浅底压一档（契约 §7） */
+.dt-context-item:active:not(.disabled) {
+  background: var(--vcl-color-border);
+  color: var(--vcl-color-primary-on-surface);
+}
+.dt-context-item.ctx-danger:active:not(.disabled) {
+  background: var(--vcl-color-danger-bg);
+  color: var(--vcl-color-danger-on-surface);
+}
 .dt-context-item.menu-focused {
   background: var(--vcl-color-primary-light);
   color: var(--vcl-color-primary-on-surface);
@@ -293,19 +346,29 @@
 
 /* ==================== 列设置面板 ==================== */
 .dt-col-settings {
+  /* 可配置旋钮（L4，契约 §6）：面板被 Teleport 到 body，须在本规则自行声明
+     --vcl-dt-colsettings-width   面板宽度（默认 min(480px×scale, 96vw)）
+     --vcl-dt-colsettings-pad     面板内距（默认 10px）
+     --vcl-dt-colsettings-gap     面板内纵向间距（默认 6px）
+     --vcl-dt-colsettings-radius  面板圆角（默认 8px） */
+  --vcl-dt-colsettings-width: min(480px * var(--vcl-scale), 96vw);
+  --vcl-dt-colsettings-pad: var(--vcl-space-10px);
+  --vcl-dt-colsettings-gap: var(--vcl-space-6px);
+  --vcl-dt-colsettings-radius: var(--vcl-radius-md);
+
   position: fixed;
-  width: min(480px * var(--vcl-scale), 96vw);
+  width: var(--vcl-dt-colsettings-width);
   max-height: 70vh;
   overflow: hidden;
   background: var(--vcl-color-surface);
   border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-md);
+  border-radius: var(--vcl-dt-colsettings-radius);
   box-shadow: var(--vcl-shadow-lg);
-  padding: var(--vcl-space-10px);
+  padding: var(--vcl-dt-colsettings-pad);
   z-index: var(--vcl-z-dropdown);
   display: flex;
   flex-direction: column;
-  gap: var(--vcl-space-6px);
+  gap: var(--vcl-dt-colsettings-gap);
   animation: dt-filterFadeInDown var(--vcl-duration-fast) ease;
 }
 .dt-col-settings.dt-dropdown-above {
@@ -385,6 +448,12 @@
   border-color: var(--vcl-color-primary);
   color: var(--vcl-color-primary-on-surface);
   background: var(--vcl-color-primary-light);
+}
+/* 按下：浅底压一档（契约 §7） */
+.dt-col-quick-actions button:active:not(:disabled) {
+  background: var(--vcl-color-border);
+  border-color: var(--vcl-color-primary);
+  color: var(--vcl-color-primary-on-surface);
 }
 .dt-col-list {
   flex: 1;
@@ -538,6 +607,11 @@
   .dt-col-reset-width:not(:disabled):hover {
     border-color: var(--vcl-color-primary);
   }
+}
+/* 按下：浅底压一档（契约 §7） */
+.dt-col-reset-width:not(:disabled):active {
+  background: var(--vcl-color-border);
+  border-color: var(--vcl-color-primary);
 }
 .dt-col-fix-master {
   display: inline-flex;

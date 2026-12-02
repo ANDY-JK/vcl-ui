@@ -1,3 +1,17 @@
+.tree {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-tree-node-pad-x       节点横向内距（默认 8px）
+     --vcl-tree-node-pad-y       节点纵向内距（默认 4px）
+     --vcl-tree-node-gap         节点内箭头/勾选/图标/文字间距（默认 4px）
+     --vcl-tree-node-min-height  节点最小行高（默认 34px）
+     --vcl-tree-node-radius      节点圆角（默认 4px） */
+  --vcl-tree-node-pad-x: var(--vcl-space-8px);
+  --vcl-tree-node-pad-y: var(--vcl-space-4px);
+  --vcl-tree-node-gap: var(--vcl-space-4px);
+  --vcl-tree-node-min-height: calc(34px * var(--vcl-scale));
+  --vcl-tree-node-radius: var(--vcl-radius-sm);
+}
+
 .tree-node-wrapper {
   overflow: hidden;
 }
@@ -5,12 +19,12 @@
 .tree-node {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-4px);
-  padding: var(--vcl-space-4px) var(--vcl-space-8px);
+  gap: var(--vcl-tree-node-gap);
+  padding: var(--vcl-tree-node-pad-y) var(--vcl-tree-node-pad-x);
   cursor: pointer;
-  border-radius: var(--vcl-radius-sm);
+  border-radius: var(--vcl-tree-node-radius);
   transition: background var(--vcl-transition-fast);
-  min-height: calc(34px * var(--vcl-scale));
+  min-height: var(--vcl-tree-node-min-height);
   user-select: none;
   position: relative;
 }
@@ -18,6 +32,10 @@
   .tree-node:hover {
     background: var(--vcl-color-bg-alt);
   }
+}
+/* 按下：比悬停（bg-alt）再压一档（浅色 UI 用 border 底色，契约 §7） */
+.tree-node:active:not(.tree-node--disabled):not(.tree-node--selected) {
+  background: var(--vcl-color-border);
 }
 .tree-node--selected {
   background: var(--vcl-color-primary-light);

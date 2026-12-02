@@ -1,9 +1,23 @@
 /* ==================== 容器 ==================== */
 .table-wrap {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-dt-surface        表格外框底色（默认 surface，跟随主题）
+     --vcl-dt-radius         表格外框圆角（默认 12px）
+     --vcl-dt-shadow         表格外框阴影（默认 sm）
+     --vcl-dt-header-pad-y   表头纵向内距（默认 10px）
+     --vcl-dt-cell-pad-y     单元格纵向内距（默认 8px）
+     --vcl-dt-cell-pad-x     单元格横向内距（默认 10px） */
+  --vcl-dt-surface: var(--vcl-color-surface);
+  --vcl-dt-radius: var(--vcl-radius-lg);
+  --vcl-dt-shadow: var(--vcl-shadow-sm);
+  --vcl-dt-header-pad-y: var(--vcl-space-10px);
+  --vcl-dt-cell-pad-y: var(--vcl-space-8px);
+  --vcl-dt-cell-pad-x: var(--vcl-space-10px);
+
   width: 100%;
-  background: var(--vcl-color-surface);
-  border-radius: var(--vcl-radius-lg);
-  box-shadow: var(--vcl-shadow-sm);
+  background: var(--vcl-dt-surface);
+  border-radius: var(--vcl-dt-radius);
+  box-shadow: var(--vcl-dt-shadow);
   position: relative;
 }
 
@@ -57,7 +71,7 @@
   z-index: var(--vcl-z-overlay);
   display: flex;
   flex-direction: column;
-  background: var(--vcl-color-surface);
+  background: var(--vcl-dt-surface);
   border-radius: 0;
   box-shadow: none;
   overscroll-behavior: contain;
@@ -169,7 +183,7 @@ thead th {
   top: 0;
   z-index: 10;
   will-change: scroll-position;
-  padding: var(--vcl-space-10px) var(--vcl-space-10px);
+  padding: var(--vcl-dt-header-pad-y) var(--vcl-dt-cell-pad-x);
   font-weight: 600;
   color: var(--vcl-color-text-secondary);
   background: var(--vcl-color-bg-alt);
@@ -319,6 +333,11 @@ th.sort-active {
     background: var(--vcl-color-bg);
   }
 }
+/* 按下：底色压一档（契约 §7） */
+.th-filter-icon:active {
+  opacity: 1;
+  background: var(--vcl-color-border);
+}
 .th-filter-icon.has-filter {
   opacity: 1;
   color: var(--vcl-color-primary-on-surface);
@@ -337,7 +356,7 @@ th.sort-active {
 
 /* ==================== 单元格 ==================== */
 tbody td {
-  padding: var(--vcl-space-8px) var(--vcl-space-10px);
+  padding: var(--vcl-dt-cell-pad-y) var(--vcl-dt-cell-pad-x);
   border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
   color: var(--vcl-color-text);
 }
@@ -358,7 +377,7 @@ tfoot th {
   position: sticky;
   bottom: 0;
   z-index: 10;
-  padding: var(--vcl-space-10px) var(--vcl-space-10px);
+  padding: var(--vcl-dt-header-pad-y) var(--vcl-dt-cell-pad-x);
   font-weight: 600;
   color: var(--vcl-color-text);
   background: var(--vcl-color-bg-alt);
@@ -572,6 +591,10 @@ td.cell-modified::after {
     transform: scale(1.1);
   }
 }
+/* 按下：略压暗，与悬停放大区分（契约 §7） */
+.cell-image:active {
+  opacity: 0.82;
+}
 
 /* 图片灯箱 */
 /* 灯箱样式已移至 ImagePreview.vue */
@@ -590,6 +613,10 @@ td.cell-modified::after {
     border-color: var(--vcl-dt-select);
     color: var(--vcl-dt-select);
   }
+}
+/* 按下：浅底压一档（契约 §7） */
+.cell-image-placeholder:active {
+  background: var(--vcl-color-border);
 }
 td.drag-over-image {
   /* 拖入目标格：属选中/放置语义 → --vcl-dt-select */
@@ -654,15 +681,25 @@ td.cell-has-note {
 
 /* 备注编辑弹窗 */
 .note-editor {
-  width: min(360px * var(--vcl-scale), 90vw);
+  /* 可配置旋钮（L4，契约 §6）：弹层被 Teleport 到 body，须在本规则自行声明
+     --vcl-dt-note-editor-width   弹层宽度（默认 min(360px×scale, 90vw)）
+     --vcl-dt-note-editor-pad     弹层内距（默认 16px）
+     --vcl-dt-note-editor-radius  弹层圆角（默认 8px）
+     --vcl-dt-note-editor-gap     弹层内竖向间距（默认 12px） */
+  --vcl-dt-note-editor-width: min(360px * var(--vcl-scale), 90vw);
+  --vcl-dt-note-editor-pad: var(--vcl-space-16px);
+  --vcl-dt-note-editor-radius: var(--vcl-radius-md);
+  --vcl-dt-note-editor-gap: var(--vcl-space-12px);
+
+  width: var(--vcl-dt-note-editor-width);
   background: var(--vcl-color-surface);
   border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-md);
+  border-radius: var(--vcl-dt-note-editor-radius);
   box-shadow: var(--vcl-shadow-xl);
-  padding: var(--vcl-space-16px);
+  padding: var(--vcl-dt-note-editor-pad);
   display: flex;
   flex-direction: column;
-  gap: var(--vcl-space-12px);
+  gap: var(--vcl-dt-note-editor-gap);
 }
 /* 备注/批量弹窗的输入控件：批量弹窗是子组件（DataTableBatchDialog），
    它的内部元素拿不到父组件的 scope id，普通选择器在这里永远不匹配
@@ -702,6 +739,10 @@ td.cell-has-note {
   .data-table.hoverable tbody tr:hover td {
     background: var(--vcl-color-primary-light);
   }
+}
+/* 按下：浅底压一档（契约 §7）；选中/点击高亮行的 !important 底色与编辑格底色不受影响 */
+.data-table.hoverable tbody tr:active td:not(.cell-editing) {
+  background: var(--vcl-color-border);
 }
 
 /* 边框 */
@@ -995,6 +1036,10 @@ th.drag-over {
     opacity: 1;
   }
 }
+/* 按下：排序箭头回落一档，与悬停的满亮区分（契约 §7） */
+.card-field-label:active .card-sort-arrows {
+  opacity: 0.6;
+}
 .card-filter-icon {
   display: inline-flex;
   align-items: center;
@@ -1157,6 +1202,10 @@ th.drag-over {
     background: rgba(var(--vcl-color-warning-rgb), 0.08);
   }
 }
+/* 按下：中性底压一档，覆盖各变体的悬停底（契约 §7） */
+.row-action-btn:active:not(:disabled) {
+  background: var(--vcl-color-border);
+}
 
 /* 紧凑模式操作按钮 */
 .data-table.dense .td-actions {
@@ -1203,6 +1252,11 @@ td.cell-has-options {
     color: var(--vcl-color-primary-on-surface);
   }
 }
+/* 按下：箭头提到满亮（契约 §7） */
+td.cell-has-options:active .cell-options-arrow {
+  opacity: 1;
+  color: var(--vcl-color-primary-on-surface);
+}
 
 /* 截断长文本展开图标 */
 .cell-expand-icon {
@@ -1230,6 +1284,10 @@ td.cell-has-options {
     background: var(--vcl-color-bg-alt);
   }
 }
+/* 按下：压暗一档，与悬停区分（契约 §7） */
+.cell-expand-icon:active {
+  opacity: 0.82;
+}
 .cell-expand-icon svg,
 .cell-expand-icon * {
   pointer-events: none;
@@ -1249,9 +1307,17 @@ td.cell-has-options {
 
 /* 选项列自定义下拉面板 */
 .opt-drop-panel {
+  /* 可配置旋钮（L4，契约 §6）：面板被 Teleport 到 body，须在本规则自行声明
+     --vcl-dt-optdrop-radius      面板圆角（默认 8px）
+     --vcl-dt-optdrop-item-pad-y  选项纵向内距（默认 7px）
+     --vcl-dt-optdrop-item-pad-x  选项横向内距（默认 12px） */
+  --vcl-dt-optdrop-radius: var(--vcl-radius-md);
+  --vcl-dt-optdrop-item-pad-y: calc(7px * var(--vcl-scale));
+  --vcl-dt-optdrop-item-pad-x: var(--vcl-space-12px);
+
   background: var(--vcl-color-surface);
   border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-md);
+  border-radius: var(--vcl-dt-optdrop-radius);
   box-shadow: var(--vcl-shadow-lg);
   max-height: clamp(180px * var(--vcl-scale), 36vh, 360px * var(--vcl-scale));
   overflow-y: auto;
@@ -1261,7 +1327,7 @@ td.cell-has-options {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: calc(7px * var(--vcl-scale)) var(--vcl-space-12px);
+  padding: var(--vcl-dt-optdrop-item-pad-y) var(--vcl-dt-optdrop-item-pad-x);
   font-size: var(--vcl-font-13);
   line-height: var(--vcl-text-body-line);
   color: var(--vcl-color-text);
@@ -1286,6 +1352,10 @@ td.cell-has-options {
 /* 选中+焦点重叠时：用 active 的浅蓝背景，不被 focused 灰色覆盖 */
 .opt-drop-item.active.focused {
   background: rgba(var(--vcl-color-primary-rgb), 0.08);
+}
+/* 按下：浅底压一档（契约 §7） */
+.opt-drop-item:active {
+  background: var(--vcl-color-border);
 }
 .opt-drop-check {
   color: var(--vcl-color-primary-on-surface);
@@ -1314,6 +1384,10 @@ td.cell-has-options {
   .lightbox-action:hover {
     background: rgba(255, 255, 255, 0.32);
   }
+}
+/* 按下：灯箱按钮压在深色取景底上，继续提亮半透明白（契约 §7） */
+.lightbox-action:active {
+  background: rgba(255, 255, 255, 0.42);
 }
 .lightbox-action:first-child {
   margin-inline-start: var(--vcl-space-4px);

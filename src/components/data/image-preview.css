@@ -1,9 +1,28 @@
 /* ===== 遮罩层（全屏半透明，点击关闭） ===== */
 .ip-backdrop {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-ipreview-width           预览面板宽度（默认 clamp：360px 起、92cqw、1400px 封顶）
+     --vcl-ipreview-height          预览面板高度（默认 clamp：280px 起、90vh、95vh 封顶）
+     --vcl-ipreview-radius          预览面板圆角（默认 clamp：radius-md 起、1.2cqw、14px 封顶）
+     --vcl-ipreview-header-height   顶栏最小高（默认 max(控件高, 触控热区)）
+     --vcl-ipreview-toolbar-height  底部工具栏高度（默认 clamp：44px 起、7cqw、56px 封顶）
+     私有颜色令牌（rgba 字面量收编，非尺寸旋钮，不计入旋钮数）：
+     --vcl-ipreview-scrim           全屏遮罩底（55% 黑）
+     --vcl-ipreview-surface         浮动面板底（近黑 96%）
+     --vcl-ipreview-hairline        深色面上的发丝分隔线（6% 白） */
+  --vcl-ipreview-width: clamp(360px * var(--vcl-scale), 92cqw, 1400px);
+  --vcl-ipreview-height: clamp(280px * var(--vcl-scale), 90vh, 95vh);
+  --vcl-ipreview-radius: clamp(var(--vcl-radius-md), 1.2cqw, 14px * var(--vcl-scale));
+  --vcl-ipreview-header-height: max(var(--vcl-ctrl-height), var(--vcl-touch-target));
+  --vcl-ipreview-toolbar-height: clamp(44px * var(--vcl-scale), 7cqw, 56px * var(--vcl-scale));
+  --vcl-ipreview-scrim: rgba(0, 0, 0, 0.55);
+  --vcl-ipreview-surface: rgba(20, 20, 22, 0.96);
+  --vcl-ipreview-hairline: rgba(255, 255, 255, 0.06);
+
   position: fixed;
   inset: 0;
   z-index: var(--vcl-z-lightbox);
-  background: rgba(0, 0, 0, 0.55);
+  background: var(--vcl-ipreview-scrim);
   backdrop-filter: blur(var(--vcl-space-4px));
   display: flex;
   align-items: center;
@@ -12,12 +31,12 @@
 
 /* ===== 浮动面板（按视口比例居中） ===== */
 .ip-overlay {
-  width: clamp(360px * var(--vcl-scale), 92cqw, 1400px);
-  height: clamp(280px * var(--vcl-scale), 90vh, 95vh);
+  width: var(--vcl-ipreview-width);
+  height: var(--vcl-ipreview-height);
   display: flex;
   flex-direction: column;
-  background: rgba(20, 20, 22, 0.96);
-  border-radius: clamp(var(--vcl-radius-md), 1.2cqw, 14px * var(--vcl-scale));
+  background: var(--vcl-ipreview-surface);
+  border-radius: var(--vcl-ipreview-radius);
   overflow: hidden;
   box-shadow:
     0 var(--vcl-space-8px) clamp(28px, 5cqw, 40px) rgba(0, 0, 0, 0.5),
@@ -36,11 +55,11 @@
      （36px × 0.9 ≈ 32px），按钮会从 .ip-overlay 的 overflow:hidden 上下被裁掉。
      min-height 取「控件高 / 关闭钮热区」的较大值，保证顶栏一定容得下按钮。 */
   height: auto;
-  min-height: max(var(--vcl-ctrl-height), var(--vcl-touch-target));
+  min-height: var(--vcl-ipreview-header-height);
   padding: 0 var(--vcl-space-12px) 0 var(--vcl-space-16px);
   flex-shrink: 0;
   background: rgba(255, 255, 255, 0.04);
-  border-bottom: var(--vcl-border-w) solid rgba(255, 255, 255, 0.06);
+  border-bottom: var(--vcl-border-w) solid var(--vcl-ipreview-hairline);
 }
 .ip-title {
   font-size: var(--vcl-ctrl-font-size);
@@ -82,6 +101,10 @@
     background: rgba(255, 255, 255, 0.12);
   }
 }
+/* 按下：深色浮层上的钮，悬停已换底色，按下用透明度压一档做独立反馈（契约 §7） */
+.ip-hdr-btn:active {
+  opacity: 0.82;
+}
 .ip-close {
   width: clamp(28px * var(--vcl-scale), 4cqw, 36px * var(--vcl-scale));
   height: var(--vcl-ctrl-height);
@@ -103,6 +126,9 @@
   .ip-close:hover {
     background: rgba(255, 255, 255, 0.3);
   }
+}
+.ip-close:active {
+  opacity: 0.82;
 }
 
 /* ===== 主体 ===== */
@@ -177,6 +203,10 @@
     transform: scale(1.2);
   }
 }
+/* 按下：比悬停的放大再压回一点，给独立的按下反馈（契约 §7） */
+.ip-color-dot:active {
+  transform: scale(1.05);
+}
 .ip-color-dot.active {
   border-color: #fff;
   transform: scale(1.15);
@@ -244,6 +274,9 @@
     background: rgba(255, 255, 255, 0.25);
   }
 }
+.ip-arrow:active:not(:disabled) {
+  background: rgba(255, 255, 255, 0.35);
+}
 .ip-arrow:disabled {
   opacity: 0.15;
   cursor: default;
@@ -306,6 +339,10 @@
     border-color: rgba(255, 255, 255, 0.3);
   }
 }
+/* 按下：比悬停的不透明度（0.85）再压一档（契约 §7） */
+.ip-thumb:active {
+  opacity: 0.75;
+}
 .ip-thumb.active {
   opacity: 1;
   border-color: #fff;
@@ -343,11 +380,11 @@
      视觉居中；内容溢出时 auto 解析为 0 → 从起始端开始排，两端都滚得到（全内核 flex 一致）。 */
   justify-content: flex-start;
   gap: var(--vcl-space-8px);
-  height: clamp(44px * var(--vcl-scale), 7cqw, 56px * var(--vcl-scale));
+  height: var(--vcl-ipreview-toolbar-height);
   padding: 0 var(--vcl-space-16px);
   flex-shrink: 0;
   background: rgba(255, 255, 255, 0.04);
-  border-top: var(--vcl-border-w) solid rgba(255, 255, 255, 0.06);
+  border-top: var(--vcl-border-w) solid var(--vcl-ipreview-hairline);
   /* 按钮多、窄屏放不下：横向滚动而不是被裁掉（被裁掉的按钮点不到） */
   overflow-x: auto;
   scrollbar-width: none;
@@ -382,6 +419,9 @@
   .ip-toolbar > button:hover {
     background: rgba(255, 255, 255, 0.25);
   }
+}
+.ip-toolbar > button:active {
+  opacity: 0.82;
 }
 .ip-toolbar > button.active {
   background: rgba(255, 255, 255, 0.3);

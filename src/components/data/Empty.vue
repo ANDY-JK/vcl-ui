@@ -37,14 +37,22 @@ withDefaults(defineProps<Props>(), {
 
 <style scoped>
 .empty {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-empty-pad         空状态内边距（默认 上下 48px / 左右 24px）
+     --vcl-empty-gap         图标/标题/描述纵向间距（默认 8px）
+     --vcl-empty-min-height  空状态最小高度（默认 120–200px 随缩放，20vh 居中托底） */
+  --vcl-empty-pad: var(--vcl-space-48px) var(--vcl-space-24px);
+  --vcl-empty-gap: var(--vcl-space-8px);
+  --vcl-empty-min-height: clamp(120px * var(--vcl-scale), 20vh, 200px * var(--vcl-scale));
+
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: var(--vcl-space-48px) var(--vcl-space-24px);
+  padding: var(--vcl-empty-pad);
   text-align: center;
-  gap: var(--vcl-space-8px);
-  min-height: clamp(120px * var(--vcl-scale), 20vh, 200px * var(--vcl-scale));
+  gap: var(--vcl-empty-gap);
+  min-height: var(--vcl-empty-min-height);
   width: 100%;
 }
 

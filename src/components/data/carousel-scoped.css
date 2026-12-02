@@ -4,8 +4,18 @@
  * ────────────────────────────────────────────────────────────────────────── */
 
 .carousel {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-carousel-radius          轮播容器圆角（默认 8px）
+     --vcl-carousel-arrow-width     左右箭头可视宽（默认 28px）
+     --vcl-carousel-arrow-height    左右箭头可视高（默认 28px）
+     --vcl-carousel-indicator-size  底部圆点直径（默认 6px） */
+  --vcl-carousel-radius: var(--vcl-radius-md);
+  --vcl-carousel-arrow-width: calc(28px * var(--vcl-scale));
+  --vcl-carousel-arrow-height: calc(28px * var(--vcl-scale));
+  --vcl-carousel-indicator-size: calc(6px * var(--vcl-scale));
+
   position: relative;
-  border-radius: var(--vcl-radius-md);
+  border-radius: var(--vcl-carousel-radius);
   overflow: hidden;
   background: var(--vcl-color-surface);
 }
@@ -47,8 +57,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: calc(28px * var(--vcl-scale));
-  height: calc(28px * var(--vcl-scale));
+  width: var(--vcl-carousel-arrow-width);
+  height: var(--vcl-carousel-arrow-height);
   /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px，窄屏/触屏 44px。
      箭头字形（‹ ›）尺寸不变，只把可点面撑大。 */
   min-width: var(--vcl-touch-target);
@@ -128,8 +138,8 @@
 /* 视觉圆点：按钮本体透明，小点交给 ::before 画 */
 .carousel-dot::before {
   content: '';
-  width: calc(6px * var(--vcl-scale));
-  height: calc(6px * var(--vcl-scale));
+  width: var(--vcl-carousel-indicator-size);
+  height: var(--vcl-carousel-indicator-size);
   border-radius: var(--vcl-radius-circle);
   background: var(--vcl-color-border);
   transition:

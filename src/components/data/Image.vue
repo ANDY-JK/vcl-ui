@@ -184,6 +184,14 @@ function onClick() {
 
 <style scoped>
 .v-image {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-image-gap        占位/错误态图标与文字的间距（默认 4px）
+     --vcl-image-font-size  占位/错误态文字字号（默认 14px）
+     --vcl-image-max-width  图片盒最大宽度（默认 100%，超过宿主容器时按容器收口） */
+  --vcl-image-gap: var(--vcl-space-4px);
+  --vcl-image-font-size: var(--vcl-font-14);
+  --vcl-image-max-width: 100%;
+
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -194,7 +202,7 @@ function onClick() {
      【取舍】宿主比 width 还窄时盒宽被压、高度不跟缩，极端情况下宽高比会变
      （如 round 头像在 50px 盒里放 60px 图会呈椭圆）。等比缩放属于组件的
      「尺寸比例」保护项（见文件头），要改需单独确认，这里不做。 */
-  max-width: 100%;
+  max-width: var(--vcl-image-max-width);
   background: var(--vcl-color-bg-alt);
   flex-shrink: 0;
   cursor: default;
@@ -206,6 +214,11 @@ function onClick() {
   .v-image.clickable:hover {
     opacity: 0.9;
   }
+}
+/* 按下：比悬停再压一档（契约 §7）。图片可点元素的既有反馈是透明度（无浅色底色可换），
+   按下沿用透明度加深，不与悬停同值。 */
+.v-image.clickable:active {
+  opacity: 0.8;
 }
 .v-image.clickable:focus-visible {
   outline: 2px solid var(--vcl-color-primary);
@@ -230,14 +243,14 @@ function onClick() {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--vcl-space-4px);
+  gap: var(--vcl-image-gap);
   color: var(--vcl-color-text-muted);
 }
 .v-image-error {
   color: var(--vcl-color-danger-on-surface);
 }
 .v-image-text {
-  font-size: var(--vcl-font-14);
+  font-size: var(--vcl-image-font-size);
   line-height: var(--vcl-text-control-line);
 }
 </style>

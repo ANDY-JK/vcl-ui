@@ -62,10 +62,21 @@ watch(
 
 <style scoped>
 .avatar {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-avatar-width   头像宽（默认 md 40px，各档位覆盖）
+     --vcl-avatar-height  头像高（默认 md 40px，各档位覆盖）
+     --vcl-avatar-radius  头像圆角（默认圆形） */
+  --vcl-avatar-width: calc(40px * var(--vcl-scale));
+  --vcl-avatar-height: calc(40px * var(--vcl-scale));
+  --vcl-avatar-radius: var(--vcl-radius-circle);
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  width: var(--vcl-avatar-width);
+  height: var(--vcl-avatar-height);
+  border-radius: var(--vcl-avatar-radius);
   background: var(--vcl-color-primary);
   color: var(--vcl-color-text-inverse);
   font-weight: 600;
@@ -73,32 +84,37 @@ watch(
 }
 
 .shape-circle {
-  border-radius: var(--vcl-radius-circle);
+  --vcl-avatar-radius: var(--vcl-radius-circle);
 }
 .shape-rounded {
-  border-radius: var(--vcl-radius-md);
+  --vcl-avatar-radius: var(--vcl-radius-md);
 }
 
-/* 内置档位（= 组件自己的设计尺寸）跟随 --vcl-scale；字号同档位缩，保持头身比例 */
+/* 内置档位（= 组件自己的设计尺寸）跟随 --vcl-scale；字号同档位缩，保持头身比例。
+   行高固定 1，与 .avatar-text 同口径：单行首字母不按浏览器默认 1.2 撑行盒。 */
 .avatar.size-sm {
-  width: calc(32px * var(--vcl-scale));
-  height: calc(32px * var(--vcl-scale));
+  --vcl-avatar-width: calc(32px * var(--vcl-scale));
+  --vcl-avatar-height: calc(32px * var(--vcl-scale));
   font-size: var(--vcl-font-12);
+  line-height: 1;
 }
 .avatar.size-md {
-  width: calc(40px * var(--vcl-scale));
-  height: calc(40px * var(--vcl-scale));
+  --vcl-avatar-width: calc(40px * var(--vcl-scale));
+  --vcl-avatar-height: calc(40px * var(--vcl-scale));
   font-size: var(--vcl-font-14);
+  line-height: 1;
 }
 .avatar.size-lg {
-  width: calc(56px * var(--vcl-scale));
-  height: calc(56px * var(--vcl-scale));
+  --vcl-avatar-width: calc(56px * var(--vcl-scale));
+  --vcl-avatar-height: calc(56px * var(--vcl-scale));
   font-size: var(--vcl-font-18);
+  line-height: 1;
 }
 .avatar.size-xl {
-  width: calc(72px * var(--vcl-scale));
-  height: calc(72px * var(--vcl-scale));
+  --vcl-avatar-width: calc(72px * var(--vcl-scale));
+  --vcl-avatar-height: calc(72px * var(--vcl-scale));
   font-size: calc(24px * var(--vcl-scale));
+  line-height: 1;
 }
 
 .avatar-img {

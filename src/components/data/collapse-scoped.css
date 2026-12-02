@@ -1,6 +1,14 @@
 .collapse {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-collapse-radius  折叠面板圆角（默认 8px）
+     --vcl-collapse-pad-x   标题/内容横向内距（默认 16px）
+     --vcl-collapse-pad-y   标题纵向内距（默认 12px） */
+  --vcl-collapse-radius: var(--vcl-radius-md);
+  --vcl-collapse-pad-x: var(--vcl-space-16px);
+  --vcl-collapse-pad-y: var(--vcl-space-12px);
+
   border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-md);
+  border-radius: var(--vcl-collapse-radius);
   overflow: hidden;
   transition: border-color var(--vcl-transition-fast);
 }
@@ -16,7 +24,7 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: var(--vcl-space-12px) var(--vcl-space-16px);
+  padding: var(--vcl-collapse-pad-y) var(--vcl-collapse-pad-x);
   border: none;
   background: var(--vcl-color-surface);
   font-size: var(--vcl-font-15);
@@ -30,6 +38,10 @@
   .collapse-trigger:hover:not(:disabled) {
     background: var(--vcl-color-bg-alt);
   }
+}
+/* 按下态（契约 §7）：标题栏可点，比悬停 bg-alt 再压一档（border 底色） */
+.collapse-trigger:active:not(:disabled) {
+  background: var(--vcl-color-border);
 }
 .collapse-trigger:disabled {
   cursor: not-allowed;
@@ -73,7 +85,7 @@
 }
 
 .collapse-body {
-  padding: var(--vcl-space-12px) var(--vcl-space-16px) var(--vcl-space-16px);
+  padding: var(--vcl-collapse-pad-y) var(--vcl-collapse-pad-x) var(--vcl-space-16px);
   border-top: var(--vcl-border-w) solid var(--vcl-color-border-light);
   background: var(--vcl-color-bg);
 }

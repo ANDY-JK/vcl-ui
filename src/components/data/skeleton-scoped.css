@@ -1,44 +1,58 @@
 /* 灰阶骨架块 — 全 scoped，无 :deep 泄漏 */
 .skel {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-skel-gap           头像与正文列间距（默认 14px）
+     --vcl-skel-body-gap      正文行间距（默认 12px）
+     --vcl-skel-line-height   骨架行高（默认 14px）
+     --vcl-skel-title-height  标题行高（默认 16px）
+     --vcl-skel-avatar-width  头像块宽（默认 md 40px，各档位覆盖）
+     --vcl-skel-avatar-height 头像块高（默认 md 40px，各档位覆盖） */
+  --vcl-skel-gap: var(--vcl-space-14px);
+  --vcl-skel-body-gap: var(--vcl-space-12px);
+  --vcl-skel-line-height: calc(14px * var(--vcl-scale));
+  --vcl-skel-title-height: calc(16px * var(--vcl-scale));
+  --vcl-skel-avatar-width: calc(40px * var(--vcl-scale));
+  --vcl-skel-avatar-height: calc(40px * var(--vcl-scale));
+
   display: flex;
-  gap: var(--vcl-space-14px);
+  gap: var(--vcl-skel-gap);
   width: 100%;
 }
 .skel-body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--vcl-space-12px);
+  gap: var(--vcl-skel-body-gap);
   min-width: 0;
 }
 .skel-line {
   display: block;
-  height: calc(14px * var(--vcl-scale));
+  height: var(--vcl-skel-line-height);
   border-radius: var(--vcl-radius-sm);
   background: var(--vcl-color-bg-alt);
 }
 .skel-title {
   width: 40%;
-  height: calc(16px * var(--vcl-scale));
+  height: var(--vcl-skel-title-height);
 }
 .skel-avatar {
   flex-shrink: 0;
   border-radius: var(--vcl-radius-circle);
   background: var(--vcl-color-bg-alt);
-  width: calc(40px * var(--vcl-scale));
-  height: calc(40px * var(--vcl-scale));
+  width: var(--vcl-skel-avatar-width);
+  height: var(--vcl-skel-avatar-height);
 }
 .skel-avatar-sm {
-  width: calc(32px * var(--vcl-scale));
-  height: calc(32px * var(--vcl-scale));
+  --vcl-skel-avatar-width: calc(32px * var(--vcl-scale));
+  --vcl-skel-avatar-height: calc(32px * var(--vcl-scale));
 }
 .skel-avatar-md {
-  width: calc(40px * var(--vcl-scale));
-  height: calc(40px * var(--vcl-scale));
+  --vcl-skel-avatar-width: calc(40px * var(--vcl-scale));
+  --vcl-skel-avatar-height: calc(40px * var(--vcl-scale));
 }
 .skel-avatar-lg {
-  width: calc(56px * var(--vcl-scale));
-  height: calc(56px * var(--vcl-scale));
+  --vcl-skel-avatar-width: calc(56px * var(--vcl-scale));
+  --vcl-skel-avatar-height: calc(56px * var(--vcl-scale));
 }
 
 /* 流光动画 — linear-gradient 背景位移 */

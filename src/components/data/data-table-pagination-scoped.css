@@ -1,4 +1,16 @@
 .table-pagination {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-dt-pagination-pad-y   分页纵向内距（默认 8px）
+     --vcl-dt-pagination-pad-x   分页横向内距（默认 12px）
+     --vcl-dt-pagination-gap     页码组列间距（默认 4px）
+     --vcl-dt-pagination-radius  分页圆角（默认 12px，仅下方两角）
+     --vcl-dt-pagination-btn-h   页码钮高度（默认 28px） */
+  --vcl-dt-pagination-pad-y: var(--vcl-space-8px);
+  --vcl-dt-pagination-pad-x: var(--vcl-space-12px);
+  --vcl-dt-pagination-gap: var(--vcl-space-4px);
+  --vcl-dt-pagination-radius: var(--vcl-radius-lg);
+  --vcl-dt-pagination-btn-h: calc(28px * var(--vcl-scale));
+
   /* 三轨网格：状态（1）| 页码组（2）| 等宽留白（3）。
      第 3 轨没有元素但会占位，页码组因此在整行里保持居中；状态贴阅读起始侧。
      [2026-11-29] 状态原先 position:absolute 贴左侧，375 触屏下页码钮撑到 44px 后
@@ -10,14 +22,14 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  column-gap: var(--vcl-space-4px);
+  column-gap: var(--vcl-dt-pagination-gap);
   row-gap: var(--vcl-space-8px);
   container-type: inline-size;
   container-name: table-pagination;
-  padding: var(--vcl-space-8px) var(--vcl-space-12px);
+  padding: var(--vcl-dt-pagination-pad-y) var(--vcl-dt-pagination-pad-x);
   border-top: var(--vcl-border-w) solid var(--vcl-color-border-light);
   background: var(--vcl-color-bg);
-  border-radius: 0 0 var(--vcl-radius-lg) var(--vcl-radius-lg);
+  border-radius: 0 0 var(--vcl-dt-pagination-radius) var(--vcl-dt-pagination-radius);
 }
 
 .pagination-status {
@@ -84,7 +96,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: calc(28px * var(--vcl-scale));
+  height: var(--vcl-dt-pagination-btn-h);
   /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px，窄屏/触屏 44px。
      热区是实际渲染值，不与 --vcl-scale 相乘；页码文字尺寸不变。 */
   min-width: var(--vcl-touch-target);
@@ -103,6 +115,12 @@
     border-color: var(--vcl-color-primary);
     color: var(--vcl-color-primary-on-surface);
   }
+}
+/* 按下：契约 §7 —— 独立按下态（不能拿 hover 顶；浅色 UI 用 border 底色） */
+.page-btn:active:not(:disabled):not(.active) {
+  border-color: var(--vcl-color-primary);
+  background: var(--vcl-color-border);
+  color: var(--vcl-color-primary-on-surface);
 }
 .page-btn.active {
   /* 2026-10-01：实心底压白字用 solid 档（primary 压白仅 4.28，solid 5.84 达标），与 Pagination 组件对齐 */

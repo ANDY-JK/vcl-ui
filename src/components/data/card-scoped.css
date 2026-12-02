@@ -1,16 +1,24 @@
 /* ===== stat ===== */
 .stat-card {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-statcard-gap     统计卡片内部间距（默认 16px）
+     --vcl-statcard-pad     统计卡片内边距（默认 20px）
+     --vcl-statcard-radius  统计卡片圆角（默认 8px） */
+  --vcl-statcard-gap: var(--vcl-space-16px);
+  --vcl-statcard-pad: var(--vcl-space-20px);
+  --vcl-statcard-radius: var(--vcl-radius-lg);
+
   display: flex;
   align-items: center;
   /* 空间不够时让「趋势」整块换到下一行，而不是让数值在中间断成两截（2026-11-30）：
      根因是 .stat-body 原先的 flex-basis:0（`flex: 1`）让换行算法看不到内容宽度。
      这里给换行权：图标 > 数值 > 趋势，趋势永远最先让位。 */
   flex-wrap: wrap;
-  gap: var(--vcl-space-16px);
-  padding: var(--vcl-space-20px);
+  gap: var(--vcl-statcard-gap);
+  padding: var(--vcl-statcard-pad);
   background: var(--vcl-color-surface);
   border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-lg);
+  border-radius: var(--vcl-statcard-radius);
   cursor: pointer;
   transition:
     box-shadow var(--vcl-transition-fast),
@@ -21,6 +29,10 @@
     box-shadow: var(--vcl-shadow-sm);
     transform: translateY(-1px);
   }
+}
+/* 按下态（契约 §7）：stat 卡是 role=button 可点元素，补一条独立按下反馈（不用 hover 顶替） */
+.stat-card:active {
+  background: var(--vcl-color-border);
 }
 .stat-card.highlight {
   border-inline-start: 3px solid var(--vcl-color-primary);
@@ -77,12 +89,20 @@
 
 /* ===== grid ===== */
 .grid-card {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-card-radius  卡片圆角（默认 12px）
+     --vcl-card-pad-x   卡片头部/底部横向内距（默认 16px）
+     --vcl-card-pad-y   卡片头部纵向内距（默认 14px） */
+  --vcl-card-radius: var(--vcl-radius-lg);
+  --vcl-card-pad-x: var(--vcl-space-16px);
+  --vcl-card-pad-y: var(--vcl-space-14px);
+
   position: relative;
   display: flex;
   flex-direction: column;
   background: var(--vcl-color-surface);
   border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-lg);
+  border-radius: var(--vcl-card-radius);
   overflow: hidden;
   transition: box-shadow var(--vcl-transition-fast);
 }
@@ -106,7 +126,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--vcl-space-14px) var(--vcl-space-16px);
+  padding: var(--vcl-card-pad-y) var(--vcl-card-pad-x);
   border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
 }
 .grid-title {
@@ -164,7 +184,7 @@
   display: flex;
   justify-content: flex-end;
   gap: var(--vcl-space-8px);
-  padding: var(--vcl-space-10px) var(--vcl-space-16px);
+  padding: var(--vcl-space-10px) var(--vcl-card-pad-x);
   border-top: var(--vcl-border-w) solid var(--vcl-color-border-light);
   background: var(--vcl-color-bg-alt);
 }

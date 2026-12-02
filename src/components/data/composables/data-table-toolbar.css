@@ -61,9 +61,25 @@
     transform: translateX(-50%) scaleY(1.5);
   }
 }
+/* 按下：契约 §7 —— 比悬停再加一层独立视觉（变淡） */
+.table-progress-anchor:active {
+  opacity: 0.75;
+}
 
 /* ==================== 工具栏 sticky ==================== */
 .table-top-bar {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-dt-toolbar-min-h  工具栏最小高（默认 40px）
+     --vcl-dt-toolbar-pad-y  工具栏纵向内距（默认 12px）
+     --vcl-dt-toolbar-pad-x  工具栏横向内距（默认 14px）
+     --vcl-dt-toolbar-gap    工具栏元素间距（默认 8px）
+     --vcl-dt-toolbar-btn-h  图标按钮高度（默认 24px） */
+  --vcl-dt-toolbar-min-h: calc(40px * var(--vcl-scale));
+  --vcl-dt-toolbar-pad-y: var(--vcl-space-12px);
+  --vcl-dt-toolbar-pad-x: var(--vcl-space-14px);
+  --vcl-dt-toolbar-gap: var(--vcl-space-8px);
+  --vcl-dt-toolbar-btn-h: calc(24px * var(--vcl-scale));
+
   position: sticky;
   top: 0;
   z-index: 15;
@@ -78,13 +94,13 @@
 .table-toolbar {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-8px);
-  padding: var(--vcl-space-12px) var(--vcl-space-14px);
+  gap: var(--vcl-dt-toolbar-gap);
+  padding: var(--vcl-dt-toolbar-pad-y) var(--vcl-dt-toolbar-pad-x);
   flex-wrap: nowrap;
   background: var(--vcl-color-bg);
   border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
   border-radius: var(--vcl-radius-lg) var(--vcl-radius-lg) 0 0;
-  min-height: calc(40px * var(--vcl-scale));
+  min-height: var(--vcl-dt-toolbar-min-h);
   overflow-x: auto;
   /* 单一横向滚动容器：避免与 .toolbar-right 嵌套滚动（复核 #9） */
   -ms-overflow-style: none;
@@ -163,6 +179,10 @@
     opacity: 1;
   }
 }
+/* 按下：契约 §7 —— 独立按下态（浅色 UI 用 border 底色） */
+.filter-chip-close:active {
+  background: var(--vcl-color-border);
+}
 
 .toolbar-clear {
   margin-inline-start: auto;
@@ -181,6 +201,10 @@
   .toolbar-clear:hover {
     opacity: 0.8;
   }
+}
+/* 按下：契约 §7 —— 独立按下态（浅色 UI 用 border 底色） */
+.toolbar-clear:active {
+  background: var(--vcl-color-border);
 }
 
 /* 清除按钮居中 */
@@ -286,6 +310,10 @@
     background: var(--vcl-color-primary-light);
   }
 }
+/* 按下：契约 §7 —— 独立按下态（浅色 UI 用 border 底色） */
+.global-search-toggle:active {
+  background: var(--vcl-color-border);
+}
 .global-search-wrap.active .global-search-toggle {
   color: var(--vcl-color-primary-on-surface);
 }
@@ -296,7 +324,7 @@
   align-items: center;
   justify-content: center;
   /* 2026-10-01：高度原由内容驱动（纯图标钮 22.4 与带字钮 24 设计值并排不齐），固定 24 等高 */
-  height: calc(24px * var(--vcl-scale));
+  height: var(--vcl-dt-toolbar-btn-h);
   /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px，窄屏/触屏 44px。
      热区是实际渲染值，不与 --vcl-scale 相乘。 */
   min-width: var(--vcl-touch-target);
@@ -316,6 +344,10 @@
     color: var(--vcl-color-primary-on-surface);
     background: var(--vcl-color-primary-light);
   }
+}
+/* 按下：契约 §7 —— 独立按下态（浅色 UI 用 border 底色；禁用态不压） */
+.toolbar-export-btn:active:not(:disabled) {
+  background: var(--vcl-color-border);
 }
 /* 撤销/重做无可操作记录时：禁用态明示「没有可撤销/重做」，不藏按钮 */
 .toolbar-export-btn:disabled {
