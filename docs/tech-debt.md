@@ -51,6 +51,8 @@
 
 | TD-142 |**15 处离格行高（1.25 / 1.3 / 1.35 / 1.55）未归一到 `--vcl-leading-*`**：契约 §3.2 要求就近归一，但逐个看过上下文后判断**不宜机械改**——`src/components/_internal/floating-label.css` 的两处 1.35 决定骑缝标签的垂直居中（改了标签基线会偏），登录三页的 1.3 是品牌大标题的单行行高（放大到 1.4 会挤掉右侧留白），富文本/设计器属性面板的 1.25~1.55 是内容区的排版选择而非组件尺寸。**2026-12-02 复核结论**：这些不是漏改，是「改了会动像素且没有视觉验收手段」的取舍 |`node scripts/apply-style-contract.mjs --check` 的 offGrid 清单（15 处），关键几处：`src/components/_internal/floating-label.css:33,46`、`src/components/login/login-scoped.css:190,356`、`src/components/login/forgot-password-scoped.css:187,247`、`src/components/login/register-scoped.css:164,225`、`src/components/form-builder/renderer/renderer-richtext-scoped.css:53,67,74`、`src/components/form-builder/designer/designer-props.css:210`、`src/components/form-builder/designer/designer-settings.css:347`、`src/components/data/image-preview.css:365`、`src/components/form/camera-capture-scoped.css:163` | P3 | `accepted` |触发条件：有了按视口截图的视觉回归基线（或用户指出某处行距不统一）→ 先对 `src/components/_internal/floating-label.css` 与登录三页做前后截图对比，确认基线不动再逐处归一，其余按域组判断 |
 
+| TD-143 |**主 CSS 原始体积 473KB 超出 420KB 预算（verify:pkg [6] 红）**：整轮组件旋钮化新增约 450 个 L4 旋钮 + 约 120 条按下态，产物从 452.7KB 涨到 473.3KB。**gzip 57KB/60KB 仍达标**（宿主实际下载量），超的是「原始体积」这条防胖阈值。已排除的无效手段：注释在构建时已被剥离（不计入）、重复选择器去重仅约 5KB、再压一遍 minify 到 452.7KB 仍超 32KB。**2026-12-02 判断**：这不是样式冗余，是旋钮化本身的体积成本；要么抬预算并留新基线，要么削旋钮。抬硬限属红线，待定 |`scripts/verify-pkg.mjs:236-237`（`CSS_RAW_BUDGET_KB = 420`，原基线 345.6KB）；实测：`node scripts/quality-check.mjs` 第 44 步 | P2 | `open` |二选一：① 抬 `CSS_RAW_BUDGET_KB` 到 480 并在注释里留新基线（gzip 不动）；② 只保留根级必要旋钮、删掉过细档位，把产物压回 420KB 内（需重跑 style-contract 锁定）|
+
 ## 已结项（保留历史）
 
 | 编号 | 一句话 | 修法 | 提交 |
