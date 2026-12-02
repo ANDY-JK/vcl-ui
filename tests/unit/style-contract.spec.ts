@@ -863,3 +863,108 @@ describe('图表域 L4 旋钮（§6）', () => {
     expect(ruleBodies(tableCss).some((b) => b.selector === '.ct-toggle:active')).toBe(true)
   })
 })
+
+// ── 布局/登录/地图/存储 域 L4 旋钮（§6）───────────────────────────────────
+describe('布局·登录·地图·存储 L4 旋钮（§6）', () => {
+  const L = join(COMPONENTS, 'layout')
+  const rl = (n: string) => readFileSync(join(L, n), 'utf8')
+  const appLayoutCss = rl('app-layout.css')
+  const navItemCss = rl('nav-item-scoped.css')
+  const accordionCss = rl('accordion-nav-scoped.css')
+  const confirmCss = rl('confirm-content-scoped.css')
+  const modalBoxCss = rl('modal-box-scoped.css')
+
+  const loginCss = ['login-scoped.css', 'forgot-password-scoped.css', 'register-scoped.css'].map((n) =>
+    readFileSync(join(COMPONENTS, 'login', n), 'utf8'),
+  )
+  const amapVue = readFileSync(join(COMPONENTS, 'amap', 'AmapWidget.vue'), 'utf8')
+  const storageVue = readFileSync(join(COMPONENTS, 'storage', 'StorageConfigPanel.vue'), 'utf8')
+
+  function knobVal(css: string, selector: string, prop: string): string {
+    const rule = ruleBodies(css).find((b) => b.selector === selector)
+    expect(rule, `找不到规则 ${selector}`).toBeTruthy()
+    const line = rule!.body
+      .split(';')
+      .map((x) => x.trim())
+      .find((x) => x.startsWith(prop + ':'))
+    expect(line, `${selector} 未声明旋钮 ${prop}`).toBeTruthy()
+    return line!.slice(prop.length + 1).trim()
+  }
+
+  it('AppLayout 外壳旋钮 = 改造前的内容内距/顶栏内距/栏圆角', () => {
+    expect(knobVal(appLayoutCss, '.vcl-app-layout', '--vcl-app-content-pad')).toBe('var(--vcl-space-8px)')
+    expect(knobVal(appLayoutCss, '.vcl-app-layout', '--vcl-app-topbar-pad-y')).toBe('var(--vcl-space-12px)')
+    expect(knobVal(appLayoutCss, '.vcl-app-layout', '--vcl-app-topbar-pad-x')).toBe('var(--vcl-space-16px)')
+    expect(knobVal(appLayoutCss, '.vcl-app-layout', '--vcl-app-bar-radius')).toBe('var(--vcl-radius-md)')
+    expect(knobVal(appLayoutCss, '.vcl-app-layout', '--vcl-app-bottombar-pad-y')).toBe('var(--vcl-space-8px)')
+    expect(knobVal(appLayoutCss, '.vcl-content', 'padding')).toBe('var(--vcl-app-content-pad)')
+  })
+
+  it('NavItem 旋钮 = 改造前的圆角/内外距/L1 私有色', () => {
+    expect(knobVal(navItemCss, '.nav-level', '--vcl-navitem-radius')).toBe('var(--vcl-radius-md)')
+    expect(knobVal(navItemCss, '.nav-level', '--vcl-navitem-pad-x')).toBe('var(--vcl-space-12px)')
+    expect(knobVal(navItemCss, '.nav-level', '--vcl-navitem-pad-y')).toBe('var(--vcl-space-8px)')
+    expect(knobVal(navItemCss, '.nav-level', '--vcl-navitem-gap')).toBe('var(--vcl-space-8px)')
+    expect(knobVal(navItemCss, '.nav-level', '--vcl-nav-l1-color')).toBe('#dde0e8')
+  })
+
+  it('AccordionNav / Confirm / ModalBox 旋钮 = 改造前原值', () => {
+    expect(knobVal(accordionCss, '.accordion-nav-wrap', '--vcl-accordion-nav-pad-y')).toBe('var(--vcl-space-8px)')
+    expect(knobVal(accordionCss, '.accordion-nav-wrap', '--vcl-accordion-search-radius')).toBe('var(--vcl-radius-md)')
+    expect(knobVal(accordionCss, '.accordion-nav-wrap', '--vcl-accordion-leaf-radius')).toBe('var(--vcl-radius-md)')
+    expect(knobVal(confirmCss, '.confirm-body', '--vcl-confirm-gap')).toBe('var(--vcl-space-12px)')
+    expect(knobVal(confirmCss, '.confirm-body', '--vcl-confirm-pad')).toBe('var(--vcl-space-16px)')
+    expect(knobVal(confirmCss, '.confirm-body', '--vcl-confirm-btn-pad-x')).toBe('calc(22px * var(--vcl-scale))')
+    expect(knobVal(modalBoxCss, '.detail-wrap', '--vcl-modalbox-detail-pad-y')).toBe('var(--vcl-space-10px)')
+    expect(knobVal(modalBoxCss, '.select-wrap', '--vcl-modalbox-select-gap')).toBe('var(--vcl-space-4px)')
+    expect(knobVal(modalBoxCss, '.select-wrap', '--vcl-modalbox-select-pad-y')).toBe('var(--vcl-space-12px)')
+  })
+
+  it('布局域交互控件有按下态', () => {
+    expect(ruleBodies(navItemCss).some((b) => b.selector === '.nav-level:active:not(.active)')).toBe(true)
+    expect(ruleBodies(accordionCss).some((b) => b.selector === '.nav-search-clear:active')).toBe(true)
+    expect(ruleBodies(accordionCss).some((b) => b.selector === '.nav-leaf-root:active:not(.active)')).toBe(true)
+  })
+
+  it('登录三页旋钮一致：渐变中末段私有色 + 卡片圆角/最大宽 + 左右内距', () => {
+    loginCss.forEach((css) => {
+      expect(knobVal(css, '.login-page', '--vcl-login-grad-mid')).toBe('#3b56e0')
+      expect(knobVal(css, '.login-page', '--vcl-login-grad-end')).toBe('#e54545')
+      expect(knobVal(css, '.login-page', '--vcl-login-card-radius')).toBe('var(--vcl-radius-xl)')
+      expect(knobVal(css, '.login-page', '--vcl-login-card-max-w')).toBe('calc(960px * var(--vcl-scale))')
+      expect(knobVal(css, '.login-page', '--vcl-login-left-pad-y')).toBe('var(--vcl-space-40px)')
+      expect(knobVal(css, '.login-page', '--vcl-login-left-pad-x')).toBe('calc(44px * var(--vcl-scale))')
+      expect(knobVal(css, '.login-page', '--vcl-login-right-pad')).toBe('var(--vcl-space-40px)')
+      expect(knobVal(css, '.login-page', '--vcl-login-shape')).toBe('rgba(255, 255, 255, 0.08)')
+      expect(knobVal(css, '.login-page', '--vcl-login-glass')).toBe('rgba(255, 255, 255, 0.15)')
+      expect(knobVal(css, '.login-page', '--vcl-login-hairline')).toBe('rgba(255, 255, 255, 0.2)')
+    })
+    // 消费点：卡片最大宽 / 左栏内距真的走旋钮
+    expect(ruleBodies(loginCss[0]).find((b) => b.selector === '.login-container')!.body).toContain(
+      'max-width: var(--login-max-width, var(--vcl-login-card-max-w))',
+    )
+    expect(ruleBodies(loginCss[0]).find((b) => b.selector === '.login-left')!.body).toContain(
+      'padding: var(--vcl-login-left-pad-y) var(--vcl-login-left-pad-x)',
+    )
+  })
+
+  it('AmapWidget / StorageConfigPanel 旋钮 = 改造前原值', () => {
+    // .vue 的 <script>/<template> 里也有花括号，ruleBodies 会串味 —— 先只取 <style> 内容
+    const styleOf = (src: string): string => {
+      const open = src.indexOf('<style')
+      const gt = src.indexOf('>', open)
+      const close = src.indexOf('</style>', gt)
+      return src.slice(gt + 1, close)
+    }
+    const amapCss = styleOf(amapVue)
+    const storageCss = styleOf(storageVue)
+    expect(knobVal(amapCss, '.amap-widget', '--vcl-amap-radius')).toBe('var(--vcl-radius-md)')
+    expect(knobVal(amapCss, '.amap-widget', '--vcl-amap-min-h')).toBe('calc(300px * var(--vcl-scale))')
+    expect(knobVal(amapCss, '.amap-widget', 'min-height')).toBe('var(--vcl-amap-min-h)')
+    expect(knobVal(storageCss, '.scp-panel', '--vcl-storage-gap')).toBe('var(--vcl-space-8px)')
+    expect(knobVal(storageCss, '.scp-panel', '--vcl-storage-pad')).toBe('var(--vcl-space-16px)')
+    expect(knobVal(storageCss, '.scp-panel', '--vcl-storage-radius')).toBe('var(--vcl-radius-md)')
+    expect(knobVal(storageCss, '.scp-panel', '--vcl-storage-label-w')).toBe('calc(88px * var(--vcl-scale))')
+    expect(knobVal(storageCss, '.scp-panel', '--vcl-storage-input-min-w')).toBe('calc(200px * var(--vcl-scale))')
+  })
+})

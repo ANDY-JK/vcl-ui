@@ -183,6 +183,14 @@ L3 是「组件直接消费」的一层：组件只引令牌，不写裸值。�
 | 图表 | Chart（`.chart-canvas-area`） | `--vcl-chart-canvas-min-h` |
 | 图表 | ChartLegend（`.cl-root`） | `--vcl-legend-max-h/dot-size/text-max-w/radius` |
 | 图表 | ChartTable（`.ct-root`） | `--vcl-ct-min-h/chart-min/table-min-w/toggle-radius` |
+| 布局 | AppLayout（`.vcl-app-layout`） | `--vcl-app-content-pad/topbar-pad-y/topbar-pad-x/bar-radius/bottombar-pad-y` |
+| 布局 | NavItem（`.nav-level`） | `--vcl-navitem-radius/pad-x/pad-y/gap` |
+| 布局 | AccordionNav（`.accordion-nav-wrap`） | `--vcl-accordion-nav-pad-y/search-radius/leaf-radius/clear-radius` |
+| 布局 | ConfirmContent（`.confirm-body`） | `--vcl-confirm-gap/pad/radius/btn-pad-x` |
+| 布局 | ModalBox 明细/选择（`.detail-wrap` `.select-wrap`） | `--vcl-modalbox-detail-pad-y` / `--vcl-modalbox-select-gap/radius/pad-y` |
+| 登录 | Login/Forget/Register（`.login-page`） | `--vcl-login-card-radius/card-max-w/left-pad-y/left-pad-x/right-pad` |
+| 地图 | AmapWidget（`.amap-widget`） | `--vcl-amap-radius/min-h` |
+| 存储 | StorageConfigPanel（`.scp-panel`） | `--vcl-storage-gap/pad/radius/label-w/input-min-w` |
 
 > 面板类组件（Select / IconPicker / Upload 面板）会 Teleport 到 `body`，吃不到触发器上的旋钮，
 > 所以在面板自己的根规则里单独声明一组 —— 覆盖时挂在面板选择器上，不要挂在触发器上。
