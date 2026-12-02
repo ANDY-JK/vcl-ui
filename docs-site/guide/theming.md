@@ -150,6 +150,36 @@ L3 是「组件直接消费」的一层：组件只引令牌，不写裸值。�
 
 > 覆盖值也**应**乘 `--vcl-scale`（例如 `calc(32px * var(--vcl-scale))`），否则大屏上比例失配。度量词表见契约 §6。
 
+### 已落地的组件旋钮（按域）
+
+| 域 | 组件（根类） | 旋钮 |
+| --- | --- | --- |
+| 基础 | Button（`.base-btn`） | `--vcl-btn-height-sm/md/lg` |
+| 基础 | Tag（`.tag`） | `--vcl-tag-pad-x/pad-y/font-size/radius` |
+| 基础 | Kbd（`.kbd`） | `--vcl-kbd-size-sm/md` |
+| 表单 | Input（`.input-field`） | `--vcl-input-height/pad-x/radius/gap` |
+| 表单 | Select（`.select-dropdown-root`） | `--vcl-select-height/pad-x/radius/tag-height/tag-radius` |
+| 表单 | Select 面板（`.dropdown-panel`） | `--vcl-select-panel-min-w/max-h/radius/row-min-h` |
+| 表单 | InputOTP（`.otp-group`） | `--vcl-otp-cell-w/cell-h/gap/radius` |
+| 表单 | SegmentedControl（`.seg`） | `--vcl-seg-height/gap/radius/btn-radius` |
+| 表单 | Group 单选/复选（`.group-radio` `.group-checkbox`） | `--vcl-choice-gap/box-size/font-size` |
+| 表单 | Group 开关（`.switch`） | `--vcl-switch-gap/label-size/track-h-md` |
+| 表单 | Group 滑块（`.slider-root`） | `--vcl-slider-thumb-size/track-h` |
+| 表单 | Upload 卡片（`.card-wrap`） | `--vcl-upload-card-size/card-radius/arrow-size` |
+| 表单 | Upload 拖放区（`.upload-wrap`） | `--vcl-upload-area-pad/area-radius/item-radius` |
+| 表单 | Upload 面板（`.up-sheet`） | `--vcl-upload-sheet-max-w/sheet-radius` |
+| 表单 | IconPicker（`.picker-root`） | `--vcl-iconpicker-trigger-radius/icon-size/pad-x` |
+| 表单 | IconPicker 面板（`.picker-panel`） | `--vcl-iconpicker-panel-w/max-h/radius/cell-min` |
+| 表单 | DatePanel（`.dp-grid`） | `--vcl-datepanel-cell-h/cell-radius/gap` |
+| 表单 | CameraCapture（`.camc-mask`） | `--vcl-camera-btn-size/shutter-size` |
+| 反馈 | Toast（`.toast-container`） | `--vcl-toast-gap/max-width/pad/radius/shadow` |
+| 反馈 | NotificationCenter（`.nc-panel`） | `--vcl-notification-width/radius/pad/indicator-size` |
+
+> 面板类组件（Select / IconPicker / Upload 面板）会 Teleport 到 `body`，吃不到触发器上的旋钮，
+> 所以在面板自己的根规则里单独声明一组 —— 覆盖时挂在面板选择器上，不要挂在触发器上。
+> 私有颜色令牌（如 `--vcl-input-error-ring`、`--vcl-camera-scrim`）同表可覆盖，但它们是**颜色**不是尺寸，
+> 不需要乘 `--vcl-scale`。
+
 ## 旧名 → 新名
 
 一次性改名、不留别名；迁移器 `scripts/apply-style-contract.mjs` 单遍替换，第二遍不会再命中。

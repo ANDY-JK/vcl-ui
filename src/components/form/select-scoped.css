@@ -1,6 +1,20 @@
 @import '@/components/_internal/floating-label.css';
 
 .select-dropdown-root {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-select-height     触发器高度（默认控件档 36px）
+     --vcl-select-pad-x      触发器横向内距（默认 12px）
+     --vcl-select-radius     触发器圆角（默认 8px）
+     --vcl-select-tag-height 多选 tag 高度（默认 28px）
+     --vcl-select-tag-radius 多选 tag 圆角（默认 4px）
+     --vcl-select-tag-hover  多选 tag 关闭钮悬停底色（私有颜色令牌，非尺寸旋钮） */
+  --vcl-select-height: var(--vcl-ctrl-height);
+  --vcl-select-pad-x: var(--vcl-ctrl-padding-x);
+  --vcl-select-radius: var(--vcl-ctrl-radius);
+  --vcl-select-tag-height: calc(28px * var(--vcl-scale));
+  --vcl-select-tag-radius: var(--vcl-radius-sm);
+  --vcl-select-tag-hover: rgba(var(--vcl-color-primary-rgb), 0.15);
+
   position: relative;
   width: 100%;
 }
@@ -32,11 +46,11 @@
   align-items: center;
   gap: var(--vcl-space-8px);
   width: 100%;
-  height: var(--vcl-ctrl-height);
-  padding: 0 var(--vcl-ctrl-padding-x);
+  height: var(--vcl-select-height);
+  padding: 0 var(--vcl-select-pad-x);
   background: var(--vcl-color-surface);
   border: var(--vcl-border-w-control) solid var(--vcl-color-border);
-  border-radius: var(--vcl-ctrl-radius);
+  border-radius: var(--vcl-select-radius);
   font-size: var(--vcl-ctrl-font-size);
   transition: border-color var(--vcl-transition-fast);
   cursor: pointer;
@@ -66,10 +80,10 @@
   max-width: 100%;
   min-width: 0;
   overflow: hidden;
-  height: calc(28px * var(--vcl-scale));
+  height: var(--vcl-select-tag-height);
   padding: 0 var(--vcl-space-8px);
   background: var(--vcl-color-primary-light);
-  border-radius: var(--vcl-radius-sm);
+  border-radius: var(--vcl-select-tag-radius);
   font-size: var(--vcl-ctrl-font-size);
   /* 行高不可压成 1：tag-text 带省略号必需的 overflow:hidden，负半行距会把 g/y 下伸尾巴裁掉 */
   line-height: normal;
@@ -116,8 +130,13 @@
 @media (hover: hover) {
   .tag-close:hover {
     opacity: 1;
-    background: rgba(79, 110, 247, 0.15);
+    background: var(--vcl-select-tag-hover);
   }
+}
+
+.tag-close:active {
+  opacity: 1;
+  background: var(--vcl-select-tag-hover);
 }
 .trigger-wrapper.has-tags {
   height: auto;
@@ -196,6 +215,11 @@
     opacity: 1;
     background: var(--vcl-color-text);
   }
+}
+
+.select-clear:active {
+  opacity: 1;
+  background: var(--vcl-color-text);
 }
 .trigger-wrapper .select-clear {
   margin-inline-end: var(--vcl-space-4px);

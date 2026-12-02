@@ -13,6 +13,14 @@
 }
 .group-radio,
 .group-checkbox {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-choice-gap       选项行内「方块 + 文字」间距（默认 8px）
+     --vcl-choice-box-size  单选/复选框视觉方块边长（默认 18px）
+     --vcl-choice-font-size 选项文字字号（默认 15px） */
+  --vcl-choice-gap: var(--vcl-space-8px);
+  --vcl-choice-box-size: calc(18px * var(--vcl-scale));
+  --vcl-choice-font-size: var(--vcl-font-15);
+
   display: flex;
   gap: var(--vcl-space-4px);
 }
@@ -27,8 +35,8 @@
 .choice-item {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-8px);
-  font-size: var(--vcl-font-15);
+  gap: var(--vcl-choice-gap);
+  font-size: var(--vcl-choice-font-size);
   line-height: var(--vcl-text-subtitle-line);
   padding: var(--vcl-space-8px) 0;
   cursor: pointer;
@@ -46,17 +54,17 @@
 .is-radio {
   /* touch-exempt: 单选框的**视觉方块**（18px），真正的热区是包裹它的 label
      （.choice-item，整行可点、含文字），不是这个 18px 的小圆圈 */
-  width: calc(18px * var(--vcl-scale));
+  width: var(--vcl-choice-box-size);
   /* touch-exempt: 同上 */
-  height: calc(18px * var(--vcl-scale));
+  height: var(--vcl-choice-box-size);
   border-radius: var(--vcl-radius-circle);
   border: var(--vcl-border-w-strong) solid var(--vcl-color-border);
 }
 .is-checkbox {
   /* touch-exempt: 复选框的**视觉方块**（18px），真正的热区是包裹它的 label */
-  width: calc(18px * var(--vcl-scale));
+  width: var(--vcl-choice-box-size);
   /* touch-exempt: 同上 */
-  height: calc(18px * var(--vcl-scale));
+  height: var(--vcl-choice-box-size);
   border-radius: var(--vcl-radius-sm);
   border: var(--vcl-border-w-strong) solid var(--vcl-color-border);
 }
@@ -69,9 +77,9 @@
 /* radio 选中内点：8px 实心圆，与 18px 外圈留出均匀 3px 环隙（14px 内容区居中） */
 .radio-dot {
   /* touch-exempt: 单选框的选中内点，纯装饰（不可点，热区在 label 上） */
-  width: calc(8px * var(--vcl-scale));
+  width: calc(var(--vcl-choice-box-size) * 8 / 18);
   /* touch-exempt: 同上 */
-  height: calc(8px * var(--vcl-scale));
+  height: calc(var(--vcl-choice-box-size) * 8 / 18);
   border-radius: var(--vcl-radius-circle);
   background: var(--vcl-color-primary);
 }
@@ -81,9 +89,17 @@
 
 /* ===== switch ===== */
 .switch {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-switch-gap        轨道与文字间距（默认 12px）
+     --vcl-switch-label-size 标签字号（默认 15px）
+     --vcl-switch-track-h-md 中号轨道高度（默认 24px） */
+  --vcl-switch-gap: var(--vcl-space-12px);
+  --vcl-switch-label-size: var(--vcl-font-15);
+  --vcl-switch-track-h-md: calc(24px * var(--vcl-scale));
+
   display: inline-flex;
   align-items: center;
-  gap: var(--vcl-space-12px);
+  gap: var(--vcl-switch-gap);
   cursor: pointer;
 }
 .switch.disabled {
@@ -104,7 +120,7 @@
 }
 .track-md {
   width: calc(44px * var(--vcl-scale));
-  height: calc(24px * var(--vcl-scale));
+  height: var(--vcl-switch-track-h-md);
 }
 .track-sm {
   width: calc(32px * var(--vcl-scale));
@@ -151,7 +167,7 @@
   transform: translateX(calc(-14px * var(--vcl-scale)));
 }
 .switch-label {
-  font-size: var(--vcl-font-15);
+  font-size: var(--vcl-switch-label-size);
   line-height: var(--vcl-text-subtitle-line);
   color: var(--vcl-color-text);
 }
@@ -205,12 +221,19 @@
 
 /* ===== slider ===== */
 .slider-root {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-slider-thumb-size   滑块直径（默认 16px）
+     --vcl-slider-track-h      轨道高度（默认 6px） */
+  --vcl-slider-thumb-size: calc(16px * var(--vcl-scale));
+  --vcl-slider-track-h: calc(6px * var(--vcl-scale));
+  /* 兼容既有内部引用名（本文件内部用 --thumb-size / --track-height） */
+  --thumb-size: var(--vcl-slider-thumb-size);
+  --track-height: var(--vcl-slider-track-h);
+
   display: flex;
   align-items: center;
   gap: var(--vcl-space-12px);
   width: 100%;
-  --thumb-size: calc(16px * var(--vcl-scale));
-  --track-height: calc(6px * var(--vcl-scale));
 }
 .slider-track {
   flex: 1;

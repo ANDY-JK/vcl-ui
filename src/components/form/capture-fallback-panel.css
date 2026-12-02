@@ -1,7 +1,17 @@
 .capfb-panel {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-capfb-panel-gap   面板内竖向间距（默认 12px）
+     --vcl-capfb-pick-min-h  上传条最小高度（默认 72px）
+     --vcl-capfb-pick-pad    上传条内距（默认 16px）
+     --vcl-capfb-pick-radius 上传条圆角（默认 12px） */
+  --vcl-capfb-panel-gap: var(--vcl-space-12px);
+  --vcl-capfb-pick-min-h: calc(72px * var(--vcl-scale));
+  --vcl-capfb-pick-pad: var(--vcl-space-16px);
+  --vcl-capfb-pick-radius: var(--vcl-radius-lg);
+
   display: flex;
   flex-direction: column;
-  gap: var(--vcl-space-12px);
+  gap: var(--vcl-capfb-panel-gap);
 }
 .capfb-hint {
   margin: 0;
@@ -16,10 +26,10 @@
   align-items: center;
   justify-content: center;
   gap: var(--vcl-space-8px);
-  min-height: calc(72px * var(--vcl-scale));
-  padding: var(--vcl-space-16px);
+  min-height: var(--vcl-capfb-pick-min-h);
+  padding: var(--vcl-capfb-pick-pad);
   border: var(--vcl-border-w-strong) dashed var(--vcl-color-border);
-  border-radius: var(--vcl-radius-lg);
+  border-radius: var(--vcl-capfb-pick-radius);
   background: var(--vcl-color-bg);
   color: var(--vcl-color-primary-on-surface);
   font-size: var(--vcl-font-14);
@@ -33,6 +43,11 @@
     border-color: var(--vcl-color-primary);
     background: var(--vcl-color-primary-light);
   }
+}
+
+.capfb-pick:active:not(:disabled) {
+  border-color: var(--vcl-color-primary);
+  background: var(--vcl-color-border);
 }
 .capfb-pick:disabled {
   opacity: 0.5;

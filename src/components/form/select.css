@@ -1,16 +1,27 @@
 .dropdown-panel {
+  /* 可配置旋钮（L4，契约 §6）：面板 Teleport 到 body，吃不到触发器上的 --vcl-select-*，
+     所以面板在自己的根规则里单独声明。
+     --vcl-select-panel-min-w      最小宽度（默认 220px）
+     --vcl-select-panel-max-h      最大高度（默认 280px）
+     --vcl-select-panel-radius     面板圆角（默认 8px）
+     --vcl-select-panel-row-min-h  触屏下选项行最小高度（默认触控热区） */
+  --vcl-select-panel-min-w: calc(220px * var(--vcl-scale));
+  --vcl-select-panel-max-h: calc(280px * var(--vcl-scale));
+  --vcl-select-panel-radius: var(--vcl-radius-md);
+  --vcl-select-panel-row-min-h: var(--vcl-touch-target);
+
   /* 面板 Teleport 到 body 后是 z-auto —— 后续卡片内任何正层级元素都会盖住选项，
      必须显式挂全库下拉层令牌 */
   z-index: var(--vcl-z-dropdown);
   /* 窄屏视口约束：面板 Teleport 到 body，宽度不再受触发器所在容器约束。
      原来只有 min-width:220px 没有上限 —— 在 320/360px 屏上，
      贴着右边缘打开时面板会整体溢出视口（页面被撑出横向滚动）。 */
-  min-width: min(calc(220px * var(--vcl-scale)), calc(100vw - 2 * var(--vcl-space-16px)));
+  min-width: min(var(--vcl-select-panel-min-w), calc(100vw - 2 * var(--vcl-space-16px)));
   max-width: calc(100vw - 2 * var(--vcl-space-16px));
-  max-height: calc(280px * var(--vcl-scale));
+  max-height: var(--vcl-select-panel-max-h);
   background: var(--vcl-color-surface);
   border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-md);
+  border-radius: var(--vcl-select-panel-radius);
   box-shadow: var(--vcl-shadow-lg);
   overflow: hidden;
   display: flex;
@@ -73,7 +84,7 @@
 /* 触屏：选项行高与同档触发器/Input（44px）对齐，避免手指点选时行距过密 */
 @media (pointer: coarse) {
   .panel-item {
-    min-height: var(--vcl-touch-target);
+    min-height: var(--vcl-select-panel-row-min-h);
     padding-block: var(--vcl-space-10px);
   }
 }
@@ -81,6 +92,11 @@
   .panel-item:hover:not(.disabled) {
     background: var(--vcl-color-bg-alt);
   }
+}
+
+/* 按下：比悬停（bg-alt）再压一档（与 feedback 域同一套口径） */
+.panel-item:active:not(.disabled) {
+  background: var(--vcl-color-border);
 }
 .panel-item.selected {
   background: var(--vcl-color-primary-light);
@@ -198,6 +214,12 @@
     border-color: var(--vcl-color-primary);
     color: var(--vcl-color-primary-on-surface);
   }
+}
+
+.dd-btn:active:not(:disabled) {
+  border-color: var(--vcl-color-primary);
+  background: var(--vcl-color-primary-light);
+  color: var(--vcl-color-primary-on-surface);
 }
 .dd-btn:disabled {
   opacity: var(--vcl-disabled-opacity);

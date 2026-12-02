@@ -600,3 +600,134 @@ describe('反馈浮层 L4 旋钮（§6）', () => {
     expect(active!.body).toContain('background: var(--vcl-color-primary-solid-active)')
   })
 })
+
+// ── 表单域 L4 旋钮（§6）─────────────────────────────────────────────────────
+// 本轮把表单域的字面量收进组件旋钮。默认档渲染值必须与改造前逐像素一致，
+// 这里逐条锁「旋钮默认值 = 改造前规则里那个字面量」；rgba 收编成私有令牌的，
+// 锁私有令牌的默认值等于原 rgba。
+describe('表单域 L4 旋钮（§6）', () => {
+  const F = join(COMPONENTS, 'form')
+  const read = (name: string) => readFileSync(join(F, name), 'utf8')
+
+  const inputCss = read('input-scoped.css')
+  const selectScopedCss = read('select-scoped.css')
+  const selectCss = read('select.css')
+  const otpCss = read('input-otp-scoped.css')
+  const segCss = read('segmented-control-scoped.css')
+  const groupCss = read('group-scoped.css')
+  const uploadScopedCss = read('upload-scoped.css')
+  const uploadCss = read('upload.css')
+  const iconPickerScopedCss = read('icon-picker-scoped.css')
+  const iconPickerCss = read('icon-picker.css')
+  const datePanelCss = read('date-panel/date-panel-scoped.css')
+
+  function knobIn(css: string, selector: string, prop: string): string {
+    const masked = maskComments(css)
+    const esc = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const rule = new RegExp(`(?:^|\\n)[ \\t]*${esc}[ \\t]*\\{([^{}]*)\\}`, 'm').exec(masked)
+    expect(rule, `找不到规则 ${selector}`).toBeTruthy()
+    const decl = new RegExp(`(?:^|;)\\s*${prop}\\s*:\\s*([^;]+)`).exec(rule![1])
+    expect(decl, `${selector} 未声明旋钮 ${prop}`).toBeTruthy()
+    return decl![1].trim().replace(/\s+/g, ' ')
+  }
+
+  it('Input 旋钮 = 改造前的控件档高度/内距/圆角/间距', () => {
+    expect(knobIn(inputCss, '.input-field', '--vcl-input-height')).toBe('var(--vcl-ctrl-height)')
+    expect(knobIn(inputCss, '.input-field', '--vcl-input-pad-x')).toBe('var(--vcl-ctrl-padding-x)')
+    expect(knobIn(inputCss, '.input-field', '--vcl-input-radius')).toBe('var(--vcl-radius-md)')
+    expect(knobIn(inputCss, '.input-field', '--vcl-input-gap')).toBe('var(--vcl-space-4px)')
+    // 错误环 rgba 原值不变
+    expect(knobIn(inputCss, '.input-field', '--vcl-input-error-ring')).toBe('rgba(239, 68, 68, 0.1)')
+    // 消费：输入框真正用旋钮，不再裸写 ctrl-height
+    expect(ruleBodies(inputCss).find((b) => b.selector === '.f-input')!.body).toContain(
+      'height: var(--vcl-input-height)',
+    )
+  })
+
+  it('Select 触发器/tag 旋钮 = 改造前的控件档 + 28px tag', () => {
+    expect(knobIn(selectScopedCss, '.select-dropdown-root', '--vcl-select-height')).toBe('var(--vcl-ctrl-height)')
+    expect(knobIn(selectScopedCss, '.select-dropdown-root', '--vcl-select-pad-x')).toBe('var(--vcl-ctrl-padding-x)')
+    expect(knobIn(selectScopedCss, '.select-dropdown-root', '--vcl-select-tag-height')).toBe(
+      'calc(28px * var(--vcl-scale))',
+    )
+    expect(knobIn(selectScopedCss, '.select-dropdown-root', '--vcl-select-tag-radius')).toBe('var(--vcl-radius-sm)')
+    // tag 关闭钮悬停色收成私有令牌，值等于原 rgba(79,110,247,.15)；用主色 rgb 三元组派生
+    expect(knobIn(selectScopedCss, '.select-dropdown-root', '--vcl-select-tag-hover')).toBe(
+      'rgba(var(--vcl-color-primary-rgb), 0.15)',
+    )
+  })
+
+  it('Select 面板旋钮 = 改造前的 220 / 280 / 圆角 md', () => {
+    expect(knobIn(selectCss, '.dropdown-panel', '--vcl-select-panel-min-w')).toBe('calc(220px * var(--vcl-scale))')
+    expect(knobIn(selectCss, '.dropdown-panel', '--vcl-select-panel-max-h')).toBe('calc(280px * var(--vcl-scale))')
+    expect(knobIn(selectCss, '.dropdown-panel', '--vcl-select-panel-radius')).toBe('var(--vcl-radius-md)')
+  })
+
+  it('InputOTP 旋钮 = 改造前的 36×42 / 间距 8 / 圆角 md', () => {
+    expect(knobIn(otpCss, '.otp-group', '--vcl-otp-cell-w')).toBe('calc(36px * var(--vcl-scale))')
+    expect(knobIn(otpCss, '.otp-group', '--vcl-otp-cell-h')).toBe('calc(42px * var(--vcl-scale))')
+    expect(knobIn(otpCss, '.otp-group', '--vcl-otp-gap')).toBe('var(--vcl-space-8px)')
+    expect(knobIn(otpCss, '.otp-group', '--vcl-otp-radius')).toBe('var(--vcl-radius-md)')
+    expect(ruleBodies(otpCss).find((b) => b.selector === '.otp-cell')!.body).toContain(
+      'width: max(var(--vcl-otp-cell-w), var(--vcl-touch-target))',
+    )
+  })
+
+  it('SegmentedControl 旋钮 = 改造前的 32 高 / 2 间距 / 6 圆角', () => {
+    expect(knobIn(segCss, '.seg', '--vcl-seg-height')).toBe('calc(32px * var(--vcl-scale))')
+    expect(knobIn(segCss, '.seg', '--vcl-seg-gap')).toBe('calc(2px * var(--vcl-scale))')
+    expect(knobIn(segCss, '.seg', '--vcl-seg-radius')).toBe('var(--vcl-radius-md)')
+    expect(knobIn(segCss, '.seg', '--vcl-seg-btn-radius')).toBe('calc(6px * var(--vcl-scale))')
+  })
+
+  it('Group 选项/开关/滑块旋钮 = 改造前的 18 方块 / 24 轨道 / 16 滑块', () => {
+    expect(knobIn(groupCss, '.group-radio,\n.group-checkbox', '--vcl-choice-box-size')).toBe('calc(18px * var(--vcl-scale))')
+    expect(knobIn(groupCss, '.group-radio,\n.group-checkbox', '--vcl-choice-gap')).toBe('var(--vcl-space-8px)')
+    expect(knobIn(groupCss, '.switch', '--vcl-switch-track-h-md')).toBe('calc(24px * var(--vcl-scale))')
+    expect(knobIn(groupCss, '.slider-root', '--vcl-slider-thumb-size')).toBe('calc(16px * var(--vcl-scale))')
+    expect(knobIn(groupCss, '.slider-root', '--vcl-slider-track-h')).toBe('calc(6px * var(--vcl-scale))')
+  })
+
+  it('Upload 卡片/拖放区旋钮 = 改造前的 110 卡 / 36 内距 / 22 箭头', () => {
+    expect(knobIn(uploadScopedCss, '.card-wrap', '--vcl-upload-card-size')).toBe('calc(110px * var(--vcl-scale))')
+    expect(knobIn(uploadScopedCss, '.card-wrap', '--vcl-upload-arrow-size')).toBe('calc(22px * var(--vcl-scale))')
+    expect(knobIn(uploadScopedCss, '.upload-wrap', '--vcl-upload-area-pad')).toBe('calc(36px * var(--vcl-scale))')
+    // 私有色令牌原值不变
+    expect(knobIn(uploadScopedCss, '.card-wrap', '--vcl-upload-arrow-surface')).toBe('rgba(0, 0, 0, 0.35)')
+    expect(knobIn(uploadScopedCss, '.card-wrap', '--vcl-upload-count-surface')).toBe('rgba(0, 0, 0, 0.5)')
+    expect(knobIn(uploadScopedCss, '.card-wrap', '--vcl-upload-clear-surface')).toBe('#ef4444')
+    // 面板 scrim
+    expect(knobIn(uploadCss, '.up-sheet-mask', '--vcl-upload-sheet-scrim')).toBe('rgba(0, 0, 0, 0.35)')
+  })
+
+  it('IconPicker 触发器/面板旋钮 = 改造前的 28 图标框 / 380 面板 / 54 格', () => {
+    expect(knobIn(iconPickerScopedCss, '.picker-root', '--vcl-iconpicker-icon-size')).toBe(
+      'calc(28px * var(--vcl-scale))',
+    )
+    expect(knobIn(iconPickerScopedCss, '.picker-root', '--vcl-iconpicker-trigger-radius')).toBe('var(--vcl-radius-md)')
+    expect(knobIn(iconPickerCss, '.picker-panel', '--vcl-iconpicker-panel-w')).toBe('calc(380px * var(--vcl-scale))')
+    expect(knobIn(iconPickerCss, '.picker-panel', '--vcl-iconpicker-cell-min')).toBe('calc(54px * var(--vcl-scale))')
+  })
+
+  it('DatePanel 日期格旋钮 = 改造前的 32 高 / 4 圆角 / 4 间距', () => {
+    expect(knobIn(datePanelCss, '.dp-grid', '--vcl-datepanel-cell-h')).toBe('calc(32px * var(--vcl-scale))')
+    expect(knobIn(datePanelCss, '.dp-grid', '--vcl-datepanel-cell-radius')).toBe('var(--vcl-radius-sm)')
+    expect(knobIn(datePanelCss, '.dp-grid', '--vcl-datepanel-gap')).toBe('var(--vcl-space-4px)')
+    expect(ruleBodies(datePanelCss).find((b) => b.selector === '.dp-cell')!.body).toContain(
+      'height: var(--vcl-datepanel-cell-h)',
+    )
+  })
+
+  it('深色取景场景的私有色令牌原值不变（camera / code-capture / fallback）', () => {
+    const cameraCss = read('camera-capture-scoped.css')
+    expect(knobIn(cameraCss, '.camc-mask', '--vcl-camera-bg')).toBe('#000')
+    expect(knobIn(cameraCss, '.camc-mask', '--vcl-camera-scrim')).toBe('rgba(0, 0, 0, 0.45)')
+    expect(knobIn(cameraCss, '.camc-mask', '--vcl-camera-shutter-size')).toBe('calc(72px * var(--vcl-scale))')
+    const codeCss = read('code-capture.css')
+    expect(knobIn(codeCss, '.codecap-mask', '--vcl-codecap-glass')).toBe('rgba(15, 18, 26, 0.82)')
+    expect(knobIn(codeCss, '.codecap-mask', '--vcl-codecap-ok-bg')).toBe('#22c55e')
+    const sheetCss = read('capture-fallback-sheet.css')
+    expect(knobIn(sheetCss, '.capfb-mask', '--vcl-capfb-scrim')).toBe('rgba(0, 0, 0, 0.35)')
+    expect(knobIn(sheetCss, '.capfb-mask', '--vcl-capfb-scrim-strong')).toBe('rgba(0, 0, 0, 0.45)')
+  })
+})

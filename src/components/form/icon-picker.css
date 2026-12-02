@@ -1,12 +1,23 @@
 .picker-panel {
-  width: calc(380px * var(--vcl-scale));
+  /* 可配置旋钮（L4，契约 §6）：面板 Teleport 到 body，吃不到触发器上的 --vcl-iconpicker-*，
+     所以面板在自己的根规则里单独声明。
+     --vcl-iconpicker-panel-w       面板宽度（默认 380px）
+     --vcl-iconpicker-panel-max-h   面板最大高度（默认 520px）
+     --vcl-iconpicker-panel-radius  面板圆角（默认 12px）
+     --vcl-iconpicker-cell-min      图标格最小宽（auto-fill 基准，默认 54px） */
+  --vcl-iconpicker-panel-w: calc(380px * var(--vcl-scale));
+  --vcl-iconpicker-panel-max-h: calc(520px * var(--vcl-scale));
+  --vcl-iconpicker-panel-radius: var(--vcl-radius-lg);
+  --vcl-iconpicker-cell-min: calc(54px * var(--vcl-scale));
+
+  width: var(--vcl-iconpicker-panel-w);
   /* 窄屏视口约束：面板 Teleport 到 body，380px 在 320/360px 屏上装不下，
      打开时整块溢出视口（页面被撑出横向滚动） */
   max-width: calc(100vw - 2 * var(--vcl-space-16px));
-  max-height: calc(520px * var(--vcl-scale));
+  max-height: var(--vcl-iconpicker-panel-max-h);
   background: var(--vcl-color-surface);
   border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-lg);
+  border-radius: var(--vcl-iconpicker-panel-radius);
   box-shadow: var(--vcl-shadow-lg);
   display: flex;
   flex-direction: column;
@@ -204,12 +215,16 @@
   }
 }
 
+.panel-preview .confirm-btn:active {
+  opacity: 0.75;
+}
+
 .panel-icons {
   flex: 1;
   overflow-y: auto;
   background: var(--vcl-color-bg);
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(calc(54px * var(--vcl-scale)), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(var(--vcl-iconpicker-cell-min), 1fr));
   gap: var(--vcl-space-4px);
   padding: var(--vcl-space-4px);
   overscroll-behavior: contain;
@@ -262,6 +277,11 @@
     border-color: var(--vcl-color-border);
     background: var(--vcl-color-bg-alt);
   }
+}
+
+.icon-item:active {
+  border-color: var(--vcl-color-border);
+  background: var(--vcl-color-border);
 }
 .icon-item.selected {
   border-color: var(--vcl-color-primary);

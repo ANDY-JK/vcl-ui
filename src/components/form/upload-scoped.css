@@ -1,8 +1,20 @@
 /* ===== card 变体（精确对标旧项目 drop-zone） ===== */
 .card-wrap {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-upload-card-size     卡片边长（默认 110px）
+     --vcl-upload-arrow-size    翻页箭头直径（默认 22px，热区另有 24px 托底）
+     --vcl-upload-arrow-surface 翻页箭头底色（私有颜色令牌，叠加在图片上的半透明黑）
+     --vcl-upload-count-surface 计数角标底色（私有颜色令牌）
+     --vcl-upload-clear-surface 删除钮底色（私有颜色令牌，叠加在图片上的警示红） */
+  --vcl-upload-card-size: calc(110px * var(--vcl-scale));
+  --vcl-upload-arrow-size: calc(22px * var(--vcl-scale));
+  --vcl-upload-arrow-surface: rgba(0, 0, 0, 0.35);
+  --vcl-upload-count-surface: rgba(0, 0, 0, 0.5);
+  --vcl-upload-clear-surface: #ef4444;
+
   position: relative;
-  width: calc(110px * var(--vcl-scale));
-  height: calc(110px * var(--vcl-scale));
+  width: var(--vcl-upload-card-size);
+  height: var(--vcl-upload-card-size);
   border: var(--vcl-border-w-strong) dashed var(--vcl-color-border);
   background: var(--vcl-color-surface);
   overflow: hidden;
@@ -70,12 +82,12 @@
   z-index: 8;
   /* touch-exempt: 叠在图片上的小圆箭头（22px），放大视觉会盖住图片主体；
      可点区由 ::before 扩到 24px（WCAG 2.5.8 下限），不遮内容 */
-  width: calc(22px * var(--vcl-scale));
+  width: var(--vcl-upload-arrow-size);
   /* touch-exempt: 同上 */
-  height: calc(22px * var(--vcl-scale));
+  height: var(--vcl-upload-arrow-size);
   border: none;
   border-radius: var(--vcl-radius-circle);
-  background: rgba(0, 0, 0, 0.35);
+  background: var(--vcl-upload-arrow-surface);
   color: var(--vcl-color-text-inverse);
   cursor: pointer;
   display: flex;
@@ -121,7 +133,7 @@
   line-height: var(--vcl-text-body-line);
   font-weight: 600;
   color: var(--vcl-color-text-inverse);
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--vcl-upload-count-surface);
   padding: 1px calc(5px * var(--vcl-scale));
   border-radius: var(--vcl-radius-md);
 }
@@ -134,7 +146,7 @@
   padding: var(--vcl-space-4px) calc(5px * var(--vcl-scale));
   border: none;
   border-radius: var(--vcl-radius-sm);
-  background: #ef4444;
+  background: var(--vcl-upload-clear-surface);
   color: var(--vcl-color-text-inverse);
   font-size: var(--vcl-font-13);
   line-height: var(--vcl-text-body-line);
@@ -144,6 +156,14 @@
 
 /* ===== default 变体 ===== */
 .upload-wrap {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-upload-area-pad    拖放区内距（默认 36px 四周）
+     --vcl-upload-area-radius 拖放区圆角（默认 12px）
+     --vcl-upload-item-radius 已选文件行圆角（默认 8px） */
+  --vcl-upload-area-pad: calc(36px * var(--vcl-scale));
+  --vcl-upload-area-radius: var(--vcl-radius-lg);
+  --vcl-upload-item-radius: var(--vcl-radius-md);
+
   display: flex;
   flex-direction: column;
   gap: var(--vcl-space-12px);
@@ -154,9 +174,9 @@
   flex-direction: column;
   align-items: center;
   gap: var(--vcl-space-8px);
-  padding: calc(36px * var(--vcl-scale));
+  padding: var(--vcl-upload-area-pad);
   border: var(--vcl-border-w-strong) dashed var(--vcl-color-border);
-  border-radius: var(--vcl-radius-lg);
+  border-radius: var(--vcl-upload-area-radius);
   background: var(--vcl-color-bg);
   cursor: pointer;
   transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
@@ -166,6 +186,11 @@
     border-color: var(--vcl-color-primary);
     background: var(--vcl-color-primary-light);
   }
+}
+
+.upload-area:active:not(.disabled) {
+  border-color: var(--vcl-color-primary);
+  background: var(--vcl-color-border);
 }
 .upload-area.dragging {
   border-color: var(--vcl-color-primary);
@@ -209,7 +234,7 @@
   padding: var(--vcl-space-10px) var(--vcl-space-12px);
   background: var(--vcl-color-surface);
   border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-md);
+  border-radius: var(--vcl-upload-item-radius);
 }
 .upload-file-icon {
   flex-shrink: 0;
@@ -283,4 +308,9 @@
     background: var(--vcl-color-bg-alt);
     color: var(--vcl-color-danger-on-surface);
   }
+}
+
+.upload-remove:active {
+  background: var(--vcl-color-border);
+  color: var(--vcl-color-danger-on-surface);
 }

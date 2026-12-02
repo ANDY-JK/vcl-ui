@@ -1053,11 +1053,11 @@
     {
       "id": "safe-area-offline-padding",
       "file": "src/components/feedback/OfflineIndicator.vue",
-      "find": "  padding: calc(10px * var(--vcl-scale) + env(safe-area-inset-top)) calc(16px * var(--vcl-scale));",
-      "replace": "  padding: calc(10px * var(--vcl-scale)) calc(16px * var(--vcl-scale));",
+      "find": "  --vcl-overlay-offline-pad: calc(10px * var(--vcl-scale) + env(safe-area-inset-top)) var(--vcl-space-16px);",
+      "replace": "  --vcl-overlay-offline-pad: calc(10px * var(--vcl-scale)) var(--vcl-space-16px);",
       "cmd": "npx vitest run tests/unit/safe-area-contract.spec.ts --no-coverage",
       "expect": "red",
-      "note": "变异后：离线横幅被刘海遮住（#309；这条也演示了 padding 简写覆盖 padding-top 的坑）"
+      "note": "变异后：离线横幅被刘海遮住（#309；这条也演示了 padding 简写覆盖 padding-top 的坑）。2026-12-02 更新：上一轮把 padding 收进 --vcl-overlay-offline-pad 旋钮，故变异点改到旋钮声明行（safe-area 仍在同一个规则体内，判据不变）"
     },
     {
       "id": "floating-visual-band",
@@ -2016,8 +2016,8 @@
     {
       "id": "async-assert-on-promise-object",
       "file": "tests/unit/use-screenshot-deep.spec.ts",
-      "find": "await expect(copyScreenshotToClipboard(blob(), 'data:image/png;base64,A')).resolves.toBe(true)\r\n    expect(write, '走了 Clipboard API').toHaveBeenCalledTimes(1)",
-      "replace": "expect(copyScreenshotToClipboard(blob(), 'data:image/png;base64,A')).toBe(true)\r\n    expect(write, '走了 Clipboard API').toHaveBeenCalledTimes(1)",
+      "find": "await expect(copyScreenshotToClipboard(blob(), 'data:image/png;base64,A')).resolves.toBe(true)\n    expect(write, '走了 Clipboard API').toHaveBeenCalledTimes(1)",
+      "replace": "expect(copyScreenshotToClipboard(blob(), 'data:image/png;base64,A')).toBe(true)\n    expect(write, '走了 Clipboard API').toHaveBeenCalledTimes(1)",
       "cmd": "npx vitest run tests/unit/async-assert.spec.ts --no-coverage",
       "expect": "red",
       "note": "断言落在 Promise 本体（TD-88 的恒真值假绿）→ check:async-assert 当场 exit 1"

@@ -27,6 +27,11 @@
     color: var(--vcl-color-text);
   }
 }
+
+.dp-nav-btn:active {
+  background: var(--vcl-color-border);
+  color: var(--vcl-color-text);
+}
 .dp-title {
   flex: 1;
   text-align: center;
@@ -49,9 +54,17 @@
   font-weight: 500;
 }
 .dp-grid {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-datepanel-cell-h      日期格高度（默认 32px）
+     --vcl-datepanel-cell-radius 日期格圆角（默认 4px）
+     --vcl-datepanel-gap         网格间距（默认 4px） */
+  --vcl-datepanel-cell-h: calc(32px * var(--vcl-scale));
+  --vcl-datepanel-cell-radius: var(--vcl-radius-sm);
+  --vcl-datepanel-gap: var(--vcl-space-4px);
+
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: var(--vcl-space-4px);
+  gap: var(--vcl-datepanel-gap);
 }
 /* 仅为承载 role=row 的语义包装：display:contents 让它不生成盒子，
    格子仍是 .dp-grid 的直接网格项，布局与加行包装前逐像素一致 */
@@ -62,11 +75,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: calc(32px * var(--vcl-scale));
+  height: var(--vcl-datepanel-cell-h);
   font-size: var(--vcl-font-12);
   border: none;
   background: transparent;
-  border-radius: var(--vcl-radius-sm);
+  border-radius: var(--vcl-datepanel-cell-radius);
   color: var(--vcl-color-text);
   cursor: pointer;
   transition:
@@ -77,6 +90,10 @@
   .dp-cell:hover:not(.disabled):not(.selected):not(.range-start):not(.range-end) {
     background: var(--vcl-color-bg-alt);
   }
+}
+
+.dp-cell:active:not(.disabled):not(.selected):not(.range-start):not(.range-end) {
+  background: var(--vcl-color-border);
 }
 .dp-cell.other-month {
   color: var(--vcl-color-text-muted);
@@ -153,6 +170,11 @@
   .dp-today-btn:hover {
     background: var(--vcl-color-primary-light);
   }
+}
+
+.dp-today-btn:active {
+  background: var(--vcl-color-primary-light);
+  color: var(--vcl-color-primary-on-surface);
 }
 .dp-footer-spacer {
   flex: 1;

@@ -4,9 +4,19 @@
  * ────────────────────────────────────────────────────────────────────────── */
 
 .otp-group {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-otp-cell-w   单格宽（默认 36px，触屏由触控热区托底）
+     --vcl-otp-cell-h   单格高（默认 42px，触屏按 36:42 比例托底）
+     --vcl-otp-gap      格间距（默认 8px）
+     --vcl-otp-radius   单格圆角（默认 8px） */
+  --vcl-otp-cell-w: calc(36px * var(--vcl-scale));
+  --vcl-otp-cell-h: calc(42px * var(--vcl-scale));
+  --vcl-otp-gap: var(--vcl-space-8px);
+  --vcl-otp-radius: var(--vcl-radius-md);
+
   display: inline-flex;
   align-items: center;
-  gap: var(--vcl-space-8px);
+  gap: var(--vcl-otp-gap);
   /* 6 位以上（8 位 TOTP）时格子会撑破容器：允许换行，并且不让整组超出父容器宽度。
      原来是不换行的 inline-flex —— 8 位在 360px 屏上直接溢出卡片。 */
   flex-wrap: wrap;
@@ -15,13 +25,13 @@
 
 .otp-cell {
   box-sizing: border-box;
-  width: max(calc(36px * var(--vcl-scale)), var(--vcl-touch-target));
-  height: max(calc(42px * var(--vcl-scale)), calc(var(--vcl-touch-target) * 42 / 36));
+  width: max(var(--vcl-otp-cell-w), var(--vcl-touch-target));
+  height: max(var(--vcl-otp-cell-h), calc(var(--vcl-touch-target) * 42 / 36));
   /* 触控热区下限：输入格本身就是热区，视觉尺寸跟着放大 ——
      6 位 × 44px + 间距在 360px 屏上仍放得下（6×44 + 5×6 = 294px）。 */
   padding: 0;
   border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-md);
+  border-radius: var(--vcl-otp-radius);
   background: var(--vcl-color-surface);
   color: var(--vcl-color-text);
   font-size: var(--vcl-text-subtitle-size);

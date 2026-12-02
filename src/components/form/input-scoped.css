@@ -1,8 +1,20 @@
 @import '@/components/_internal/floating-label.css';
 .input-field {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-input-height     输入框高度（默认控件档 36px）
+     --vcl-input-pad-x      输入框横向内距（默认 12px）
+     --vcl-input-radius     输入框圆角（默认 8px）
+     --vcl-input-gap        字段内竖向间距（默认 4px）
+     --vcl-input-error-ring 错误态外发光环（私有颜色令牌，非尺寸旋钮） */
+  --vcl-input-height: var(--vcl-ctrl-height);
+  --vcl-input-pad-x: var(--vcl-ctrl-padding-x);
+  --vcl-input-radius: var(--vcl-radius-md);
+  --vcl-input-gap: var(--vcl-space-4px);
+  --vcl-input-error-ring: rgba(239, 68, 68, 0.1);
+
   display: flex;
   flex-direction: column;
-  gap: var(--vcl-space-4px);
+  gap: var(--vcl-input-gap);
   overflow: visible;
 }
 
@@ -12,7 +24,7 @@
 .fl-container {
   display: flex;
   flex-direction: column;
-  gap: var(--vcl-space-4px);
+  gap: var(--vcl-input-gap);
   min-width: 0;
   max-width: 100%;
 }
@@ -24,7 +36,7 @@
   min-width: 0;
   background: var(--vcl-color-surface);
   border: var(--vcl-border-w-control) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-md);
+  border-radius: var(--vcl-input-radius);
   transition:
     border-color var(--vcl-transition-fast),
     box-shadow var(--vcl-transition-fast);
@@ -35,7 +47,7 @@
 }
 .fl-wrap.has-error {
   border-color: var(--vcl-color-danger-on-surface);
-  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+  box-shadow: 0 0 0 3px var(--vcl-input-error-ring);
 }
 .fl-wrap.disabled {
   opacity: 0.5;
@@ -110,7 +122,7 @@
 /* ── 错误态边框覆盖 ── */
 .input-field.error .fl-wrap {
   border-color: var(--vcl-color-danger-on-surface);
-  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+  box-shadow: 0 0 0 3px var(--vcl-input-error-ring);
 }
 .input-field.disabled .fl-wrap {
   opacity: 1;
@@ -132,8 +144,8 @@
 .f-input {
   flex: 1;
   min-width: 0;
-  height: var(--vcl-ctrl-height);
-  padding: 0 var(--vcl-ctrl-padding-x);
+  height: var(--vcl-input-height);
+  padding: 0 var(--vcl-input-pad-x);
   padding-inline-start: var(--vcl-space-8px);
   border: none;
   background: transparent;
@@ -142,7 +154,7 @@
   outline: none;
 }
 .fl-wrap:not(.has-icon) .f-input {
-  padding-inline-start: var(--vcl-ctrl-padding-x);
+  padding-inline-start: var(--vcl-input-pad-x);
 }
 
 /* 触屏：输入框整体提到触控热区下限（44px）—— 纯输入型控件，放大视觉是合理的 */

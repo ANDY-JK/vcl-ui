@@ -1,8 +1,14 @@
 .capfb-mask {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-capfb-scrim       遮罩底色（私有颜色令牌，半透明黑）
+     --vcl-capfb-scrim-strong 桌面居中弹层的加深遮罩（私有颜色令牌） */
+  --vcl-capfb-scrim: rgba(0, 0, 0, 0.35);
+  --vcl-capfb-scrim-strong: rgba(0, 0, 0, 0.45);
+
   position: fixed;
   inset: 0;
   z-index: var(--vcl-z-top);
-  background: rgba(0, 0, 0, 0.35);
+  background: var(--vcl-capfb-scrim);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -24,7 +30,7 @@
 @media (hover: hover) and (pointer: fine) {
   .capfb-mask {
     align-items: center;
-    background: rgba(0, 0, 0, 0.45);
+    background: var(--vcl-capfb-scrim-strong);
   }
   .capfb-sheet {
     width: min(420px * var(--vcl-scale), calc(100vw - 32px * var(--vcl-scale)));
@@ -61,6 +67,10 @@
   .capfb-x:hover {
     background: var(--vcl-color-bg-alt);
   }
+}
+
+.capfb-x:active:not(:disabled) {
+  background: var(--vcl-color-border);
 }
 /* 忙碌态真禁用（#507）：关掉 hover 反馈与手型光标 ——
    否则指针还在告诉用户「这能点」，而点击被 handler 静默忽略 */

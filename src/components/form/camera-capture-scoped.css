@@ -1,9 +1,23 @@
 /* 全屏取景（Teleport 到 body） */
 .camc-mask {
+  /* 可配置旋钮（L4，契约 §6，均为深色取景场景的私有颜色令牌 / 尺寸旋钮）：
+     --vcl-camera-bg             取景底（黑）
+     --vcl-camera-scrim          叠在黑底上的半透明控件底（.45 黑）
+     --vcl-camera-scrim-strong   按下/加深态（.65 黑）
+     --vcl-camera-hairline       白底半透明发丝线（.12 / .16 / .3 三档取值见各规则）
+     --vcl-camera-btn-size       侧键直径（默认 56px）
+     --vcl-camera-shutter-size   快门直径（默认 72px） */
+  --vcl-camera-bg: #000;
+  --vcl-camera-scrim: rgba(0, 0, 0, 0.45);
+  --vcl-camera-scrim-strong: rgba(0, 0, 0, 0.65);
+  --vcl-camera-hairline: rgba(255, 255, 255, 0.16);
+  --vcl-camera-btn-size: calc(56px * var(--vcl-scale));
+  --vcl-camera-shutter-size: calc(72px * var(--vcl-scale));
+
   position: fixed;
   inset: 0;
   z-index: var(--vcl-z-top);
-  background: #000;
+  background: var(--vcl-camera-bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -24,7 +38,7 @@
   width: 100%;
   max-width: calc(100vh * 4 / 3);
   aspect-ratio: 4 / 3;
-  background: #000;
+  background: var(--vcl-camera-bg);
 }
 .camc-video,
 .camc-shot {
@@ -45,7 +59,7 @@
   color: var(--vcl-color-text-inverse);
   font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
-  background: #000;
+  background: var(--vcl-camera-bg);
 }
 
 /* 底部工具栏：三等分布局保证快门居中 */
@@ -83,7 +97,7 @@
   white-space: nowrap;
   padding: var(--vcl-space-6px) var(--vcl-space-14px);
   border-radius: var(--vcl-radius-xl);
-  background: rgba(0, 0, 0, 0.45);
+  background: var(--vcl-camera-scrim);
   color: var(--vcl-color-text-inverse);
   font-size: var(--vcl-font-14);
   line-height: var(--vcl-text-control-line);
@@ -180,7 +194,7 @@
   padding: 0;
   border: none;
   border-radius: var(--vcl-radius-circle);
-  background: rgba(0, 0, 0, 0.45);
+  background: var(--vcl-camera-scrim);
   color: var(--vcl-color-text-inverse);
   font-size: var(--vcl-font-28);
   line-height: 1;
@@ -191,7 +205,7 @@
   backdrop-filter: blur(4px);
 }
 .camc-nav:active {
-  background: rgba(0, 0, 0, 0.65);
+  background: var(--vcl-camera-scrim-strong);
 }
 .camc-nav-prev {
   left: var(--vcl-space-12px);
@@ -201,11 +215,11 @@
 }
 /* 左右侧键：同一尺寸占位，保证快门绝对居中 */
 .camc-side {
-  width: calc(56px * var(--vcl-scale));
-  height: calc(56px * var(--vcl-scale));
+  width: var(--vcl-camera-btn-size);
+  height: var(--vcl-camera-btn-size);
   border: none;
   border-radius: var(--vcl-radius-circle);
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--vcl-camera-hairline);
   color: var(--vcl-color-text-inverse);
   font-size: var(--vcl-font-15);
   cursor: pointer;
@@ -223,8 +237,8 @@
 }
 /* 中间快门：原生相机风大圆白圈 */
 .camc-shutter {
-  width: calc(72px * var(--vcl-scale));
-  height: calc(72px * var(--vcl-scale));
+  width: var(--vcl-camera-shutter-size);
+  height: var(--vcl-camera-shutter-size);
   border-radius: var(--vcl-radius-circle);
   border: calc(4px * var(--vcl-scale)) solid #fff;
   background: rgba(255, 255, 255, 0.92);
