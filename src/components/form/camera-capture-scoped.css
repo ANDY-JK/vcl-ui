@@ -240,7 +240,7 @@
   width: var(--vcl-camera-shutter-size);
   height: var(--vcl-camera-shutter-size);
   border-radius: var(--vcl-radius-circle);
-  border: calc(4px * var(--vcl-scale)) solid #fff;
+  border: calc(4px * var(--vcl-scale)) solid var(--vcl-color-text-inverse);
   background: rgba(255, 255, 255, 0.92);
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
   cursor: pointer;

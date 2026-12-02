@@ -132,7 +132,7 @@
   content: '';
   width: calc(4px * var(--vcl-scale));
   height: calc(8px * var(--vcl-scale));
-  border: solid #fff;
+  border: solid var(--vcl-color-text-inverse);
   border-width: 0 var(--vcl-border-w-control) var(--vcl-border-w-control) 0;
   transform: rotate(45deg) translate(-1px, -1px);
   position: absolute;
