@@ -1,5 +1,21 @@
 /* ====== ROOT MENU ====== */
 .menu {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-menu-item-pad-x    菜单项横向内距（默认 12px）
+     --vcl-menu-item-pad-y    菜单项纵向内距（默认 8px）
+     --vcl-menu-item-gap      图标/文字/箭头间距（默认 8px）
+     --vcl-menu-item-radius   菜单项圆角（默认 8px）
+     --vcl-menu-submenu-min-w 浮层子菜单最小宽（默认 200px）
+     --vcl-menu-dark-hairline 深色浮层描边（私有颜色令牌，半透明白）
+     --vcl-menu-dark-divider  深色菜单分隔线（私有颜色令牌） */
+  --vcl-menu-item-pad-x: var(--vcl-space-12px);
+  --vcl-menu-item-pad-y: var(--vcl-space-8px);
+  --vcl-menu-item-gap: var(--vcl-space-8px);
+  --vcl-menu-item-radius: var(--vcl-radius-md);
+  --vcl-menu-submenu-min-w: calc(200px * var(--vcl-scale));
+  --vcl-menu-dark-hairline: rgba(255, 255, 255, 0.08);
+  --vcl-menu-dark-divider: rgba(255, 255, 255, 0.06);
+
   list-style: none;
   margin: 0;
   padding: 0;
@@ -15,9 +31,9 @@
 .menu-item {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-8px);
-  padding: var(--vcl-space-8px) var(--vcl-space-12px);
-  border-radius: var(--vcl-radius-md);
+  gap: var(--vcl-menu-item-gap);
+  padding: var(--vcl-menu-item-pad-y) var(--vcl-menu-item-pad-x);
+  border-radius: var(--vcl-menu-item-radius);
   cursor: pointer;
   color: var(--vcl-color-text);
   font-size: var(--vcl-font-15);
@@ -32,6 +48,10 @@
   .menu-item:hover {
     background: var(--vcl-color-bg-alt);
   }
+}
+/* 按下：比悬停（bg-alt）再压一档（契约 §7） */
+.menu-item:active:not(.menu-item--disabled):not(.menu-item--active) {
+  background: var(--vcl-color-border);
 }
 .menu-item--active {
   background: var(--vcl-color-primary-light);
@@ -86,12 +106,18 @@
    top/left 由 Menu.vue 按触发项 getBoundingClientRect 现算并写入行内样式
    （含视口翻转与 8px 夹取）。本文件只负责外观，不再声明 top/left。 */
 .menu-submenu--overlay {
+  /* 浮层被 Teleport 到 body，已不是 .menu 的后代 —— 它自己用到的两个旋钮
+     （最小宽、深色描边）必须在本规则里再声明一次，否则 var() 取不到值。
+     内部的 .menu-item 由浮层里嵌套的 <Menu> 组件重新声明整套旋钮，继承正常。 */
+  --vcl-menu-submenu-min-w: calc(200px * var(--vcl-scale));
+  --vcl-menu-dark-hairline: rgba(255, 255, 255, 0.08);
+
   position: fixed;
   /* 兜底原点：真实坐标由行内 top/left 覆盖（首帧/未定位时也不会跑到文档末尾） */
   top: 0;
   left: 0;
   z-index: var(--vcl-z-dropdown); /* 下拉层：高于弹窗(modal 1000)，不被 Modal 遮挡 */
-  min-width: calc(200px * var(--vcl-scale));
+  min-width: var(--vcl-menu-submenu-min-w);
   /* 内容再宽也不许超出视口（行内 top/left 已夹取，这里兜住"浮层自身太宽"） */
   max-width: calc(100vw - var(--vcl-space-16px));
   padding: var(--vcl-space-4px);
@@ -112,7 +138,7 @@
    浮层已传送出 .menu--dark 祖先，所以主题类由 Menu.vue 直接打在浮层自己身上。 */
 .menu-submenu--overlay.menu--dark {
   background: var(--vcl-color-sidebar);
-  border-color: rgba(255, 255, 255, 0.08);
+  border-color: var(--vcl-menu-dark-hairline);
 }
 .menu-submenu--visible {
   opacity: 1;
@@ -172,7 +198,7 @@
   color: var(--vcl-color-sidebar-text-active);
 }
 .menu--dark .menu-divider {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--vcl-menu-dark-divider);
 }
 
 /* ====== TRANSITIONS ====== */

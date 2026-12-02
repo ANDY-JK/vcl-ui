@@ -59,10 +59,16 @@ function isExternalHttp(p: string) {
 
 <style scoped>
 .breadcrumb {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-breadcrumb-gap       条目间距（默认 8px）
+     --vcl-breadcrumb-font-size 字号（默认 15px） */
+  --vcl-breadcrumb-gap: var(--vcl-space-8px);
+  --vcl-breadcrumb-font-size: var(--vcl-font-15);
+
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-8px);
-  font-size: var(--vcl-font-15);
+  gap: var(--vcl-breadcrumb-gap);
+  font-size: var(--vcl-breadcrumb-font-size);
   line-height: var(--vcl-text-subtitle-line);
   flex-wrap: wrap;
 }
@@ -85,6 +91,10 @@ function isExternalHttp(p: string) {
   .crumb-link:hover {
     color: var(--vcl-color-primary-on-surface);
   }
+}
+.crumb-link:active {
+  color: var(--vcl-color-primary-on-surface);
+  text-decoration: underline;
 }
 
 .crumb-current {

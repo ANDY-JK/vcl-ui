@@ -1,4 +1,14 @@
 .steps {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-steps-num-size    序号圆直径（默认 28px）
+     --vcl-steps-gap         序号与文字间距（默认 10px）
+     --vcl-steps-line-min    连线最小长度（默认 24px）
+     --vcl-steps-text-min-w  文字块最小宽（默认 72px，防逐字竖排） */
+  --vcl-steps-num-size: calc(28px * var(--vcl-scale));
+  --vcl-steps-gap: var(--vcl-space-10px);
+  --vcl-steps-line-min: calc(24px * var(--vcl-scale));
+  --vcl-steps-text-min-w: calc(72px * var(--vcl-scale));
+
   display: flex;
 }
 .steps-horizontal {
@@ -35,7 +45,7 @@
 .step {
   display: flex;
   align-items: flex-start;
-  gap: var(--vcl-space-10px);
+  gap: var(--vcl-steps-gap);
   position: relative;
   flex: 1;
 }
@@ -48,8 +58,8 @@
 }
 
 .step-num {
-  width: calc(28px * var(--vcl-scale));
-  height: calc(28px * var(--vcl-scale));
+  width: var(--vcl-steps-num-size);
+  height: var(--vcl-steps-num-size);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -75,7 +85,7 @@
 .step-text {
   /* 标题/描述的宽度下限：窄屏下 flex 收缩会把文字压成逐字折行的竖条，
      72px ≈ 4.8 个 15px 汉字 —— 至少能横着放下 4 个字，不再竖排。 */
-  min-width: calc(72px * var(--vcl-scale));
+  min-width: var(--vcl-steps-text-min-w);
   padding-top: var(--vcl-space-4px);
 }
 .step-label {
@@ -100,7 +110,7 @@
 
 .step-line {
   flex: 1;
-  min-width: calc(24px * var(--vcl-scale));
+  min-width: var(--vcl-steps-line-min);
   min-height: 2px;
   background: var(--vcl-color-border);
   margin-top: calc(13px * var(--vcl-scale));
@@ -118,6 +128,11 @@
     border-color: var(--vcl-color-primary);
     color: var(--vcl-color-primary-on-surface);
   }
+}
+.step.clickable:active .step-num {
+  border-color: var(--vcl-color-primary);
+  background: var(--vcl-color-primary-light);
+  color: var(--vcl-color-primary-on-surface);
 }
 .step.clickable:focus-visible {
   outline: 2px solid var(--vcl-color-primary);

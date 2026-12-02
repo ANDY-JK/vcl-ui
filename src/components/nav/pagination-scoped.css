@@ -1,7 +1,19 @@
 .pagination {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-pagination-gap        页码间距（默认 4px）
+     --vcl-pagination-btn-min    页码钮最小边（默认 34px，窄屏由触控热区托底）
+     --vcl-pagination-btn-h      页码钮高度（默认 34px）
+     --vcl-pagination-radius     页码钮圆角（默认 4px）
+     --vcl-pagination-jumper-w   跳页输入框宽度（默认 56px） */
+  --vcl-pagination-gap: var(--vcl-space-4px);
+  --vcl-pagination-btn-min: calc(34px * var(--vcl-scale));
+  --vcl-pagination-btn-h: calc(34px * var(--vcl-scale));
+  --vcl-pagination-radius: var(--vcl-radius-sm);
+  --vcl-pagination-jumper-w: calc(56px * var(--vcl-scale));
+
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-4px);
+  gap: var(--vcl-pagination-gap);
   /* 页码多时（9 页 + 省略号 + 跳页框 + 总数）窄屏必然溢出：
      原来没有 overflow，内容直接顶破容器。现在整条横滑。 */
   flex-wrap: nowrap;
@@ -35,12 +47,12 @@
   justify-content: center;
   /* 触控热区下限（WCAG 2.5.8 / HIG 44）：分页钮是纯文字按钮，
      视觉尺寸跟着放大是合理的 —— 桌面仍是 34px，窄屏/触屏变 44px。 */
-  min-width: max(calc(34px * var(--vcl-scale)), var(--vcl-touch-target));
-  height: calc(34px * var(--vcl-scale));
+  min-width: max(var(--vcl-pagination-btn-min), var(--vcl-touch-target));
+  height: var(--vcl-pagination-btn-h);
   min-height: var(--vcl-touch-target);
   padding: 0 var(--vcl-space-4px);
   border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-sm);
+  border-radius: var(--vcl-pagination-radius);
   background: var(--vcl-color-surface);
   font-size: var(--vcl-font-15);
   color: var(--vcl-color-text-secondary);
@@ -52,6 +64,12 @@
     border-color: var(--vcl-color-primary);
     color: var(--vcl-color-primary-on-surface);
   }
+}
+/* 按下：比悬停再压一档（契约 §7 要求 active 有独立视觉，不能拿 hover 顶） */
+.page-btn:active:not(:disabled):not(.active) {
+  border-color: var(--vcl-color-primary);
+  background: var(--vcl-color-primary-light);
+  color: var(--vcl-color-primary-on-surface);
 }
 .page-btn.active {
   /* 2026-10-01：实心底压白字用 solid 档（primary 压白仅 4.28，solid 5.84 达标） */
@@ -93,12 +111,12 @@
 }
 
 .jumper-input {
-  width: calc(56px * var(--vcl-scale));
-  height: calc(34px * var(--vcl-scale));
+  width: var(--vcl-pagination-jumper-w);
+  height: var(--vcl-pagination-btn-h);
   min-height: var(--vcl-touch-target);
   padding: 0 var(--vcl-space-4px);
   border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-sm);
+  border-radius: var(--vcl-pagination-radius);
   background: var(--vcl-color-surface);
   font-size: var(--vcl-font-15);
   color: var(--vcl-color-text-secondary);

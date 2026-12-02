@@ -174,6 +174,11 @@ L3 是「组件直接消费」的一层：组件只引令牌，不写裸值。�
 | 表单 | CameraCapture（`.camc-mask`） | `--vcl-camera-btn-size/shutter-size` |
 | 反馈 | Toast（`.toast-container`） | `--vcl-toast-gap/max-width/pad/radius/shadow` |
 | 反馈 | NotificationCenter（`.nc-panel`） | `--vcl-notification-width/radius/pad/indicator-size` |
+| 导航 | Pagination（`.pagination`） | `--vcl-pagination-gap/btn-min/btn-h/radius/jumper-w` |
+| 导航 | Tabs（`.tabs`） | `--vcl-tabs-pad-x/pad-y/radius/track-radius` |
+| 导航 | Steps（`.steps`） | `--vcl-steps-num-size/gap/line-min/text-min-w` |
+| 导航 | Menu（`.menu`） | `--vcl-menu-item-pad-x/pad-y/gap/radius/submenu-min-w` |
+| 导航 | Breadcrumb（`.breadcrumb`） | `--vcl-breadcrumb-gap/font-size` |
 
 > 面板类组件（Select / IconPicker / Upload 面板）会 Teleport 到 `body`，吃不到触发器上的旋钮，
 > 所以在面板自己的根规则里单独声明一组 —— 覆盖时挂在面板选择器上，不要挂在触发器上。

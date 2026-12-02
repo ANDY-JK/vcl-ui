@@ -731,3 +731,76 @@ describe('表单域 L4 旋钮（§6）', () => {
     expect(knobIn(sheetCss, '.capfb-mask', '--vcl-capfb-scrim-strong')).toBe('rgba(0, 0, 0, 0.45)')
   })
 })
+
+// ── 导航域 L4 旋钮（§6）─────────────────────────────────────────────────────
+// 本轮把导航域的字面量收进组件旋钮。默认档渲染值必须与改造前逐像素一致，
+// 这里逐条锁「旋钮默认值 = 改造前规则里那个字面量」；rgba 收编成私有令牌的，
+// 锁私有令牌的默认值等于原 rgba。
+describe('导航域 L4 旋钮（§6）', () => {
+  const N = join(COMPONENTS, 'nav')
+  const read = (name: string) => readFileSync(join(N, name), 'utf8')
+
+  const paginationCss = read('pagination-scoped.css')
+  const tabsCss = read('tabs-scoped.css')
+  const stepsCss = read('steps-scoped.css')
+  const menuCss = read('menu-scoped.css')
+  const breadcrumbVue = read('Breadcrumb.vue')
+
+  function knobIn(css: string, selector: string, prop: string): string {
+    const masked = maskComments(css)
+    const esc = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const rule = new RegExp(`(?:^|\\n)[ \\t]*${esc}[ \\t]*\\{([^{}]*)\\}`, 'm').exec(masked)
+    expect(rule, `找不到规则 ${selector}`).toBeTruthy()
+    const decl = new RegExp(`(?:^|;)\\s*${prop}\\s*:\\s*([^;]+)`).exec(rule![1])
+    expect(decl, `${selector} 未声明旋钮 ${prop}`).toBeTruthy()
+    return decl![1].trim().replace(/\s+/g, ' ')
+  }
+
+  it('Pagination 旋钮 = 改造前的 34 钮 / 56 跳页 / 圆角 sm', () => {
+    expect(knobIn(paginationCss, '.pagination', '--vcl-pagination-btn-min')).toBe('calc(34px * var(--vcl-scale))')
+    expect(knobIn(paginationCss, '.pagination', '--vcl-pagination-btn-h')).toBe('calc(34px * var(--vcl-scale))')
+    expect(knobIn(paginationCss, '.pagination', '--vcl-pagination-radius')).toBe('var(--vcl-radius-sm)')
+    expect(knobIn(paginationCss, '.pagination', '--vcl-pagination-jumper-w')).toBe('calc(56px * var(--vcl-scale))')
+    expect(ruleBodies(paginationCss).find((b) => b.selector === '.page-btn')!.body).toContain(
+      'min-width: max(var(--vcl-pagination-btn-min), var(--vcl-touch-target))',
+    )
+  })
+
+  it('Tabs 旋钮 = 改造前的 16/8 内距 + pills/card 圆角', () => {
+    expect(knobIn(tabsCss, '.tabs', '--vcl-tabs-pad-x')).toBe('var(--vcl-space-16px)')
+    expect(knobIn(tabsCss, '.tabs', '--vcl-tabs-pad-y')).toBe('var(--vcl-space-8px)')
+    expect(knobIn(tabsCss, '.tabs', '--vcl-tabs-radius')).toBe('var(--vcl-radius-md)')
+    expect(knobIn(tabsCss, '.tabs', '--vcl-tabs-track-radius')).toBe('var(--vcl-radius-lg)')
+  })
+
+  it('Steps 旋钮 = 改造前的 28 圆点 / 10 间距 / 24 线 / 72 文字', () => {
+    expect(knobIn(stepsCss, '.steps', '--vcl-steps-num-size')).toBe('calc(28px * var(--vcl-scale))')
+    expect(knobIn(stepsCss, '.steps', '--vcl-steps-gap')).toBe('var(--vcl-space-10px)')
+    expect(knobIn(stepsCss, '.steps', '--vcl-steps-line-min')).toBe('calc(24px * var(--vcl-scale))')
+    expect(knobIn(stepsCss, '.steps', '--vcl-steps-text-min-w')).toBe('calc(72px * var(--vcl-scale))')
+    expect(ruleBodies(stepsCss).find((b) => b.selector === '.step-num')!.body).toContain(
+      'width: var(--vcl-steps-num-size)',
+    )
+  })
+
+  it('Menu 旋钮 = 改造前的 12/8 内距 / 8 间距 / 200 浮层 / 深色私有色', () => {
+    expect(knobIn(menuCss, '.menu', '--vcl-menu-item-pad-x')).toBe('var(--vcl-space-12px)')
+    expect(knobIn(menuCss, '.menu', '--vcl-menu-item-pad-y')).toBe('var(--vcl-space-8px)')
+    expect(knobIn(menuCss, '.menu', '--vcl-menu-item-radius')).toBe('var(--vcl-radius-md)')
+    expect(knobIn(menuCss, '.menu', '--vcl-menu-submenu-min-w')).toBe('calc(200px * var(--vcl-scale))')
+    expect(knobIn(menuCss, '.menu', '--vcl-menu-dark-hairline')).toBe('rgba(255, 255, 255, 0.08)')
+    expect(knobIn(menuCss, '.menu', '--vcl-menu-dark-divider')).toBe('rgba(255, 255, 255, 0.06)')
+  })
+
+  it('Breadcrumb 旋钮 = 改造前的 8 间距 / 15 字号', () => {
+    expect(knobIn(breadcrumbVue, '.breadcrumb', '--vcl-breadcrumb-gap')).toBe('var(--vcl-space-8px)')
+    expect(knobIn(breadcrumbVue, '.breadcrumb', '--vcl-breadcrumb-font-size')).toBe('var(--vcl-font-15)')
+  })
+
+  it('导航域交互控件有按下态（pagination/menu/tabs/steps）', () => {
+    expect(ruleBodies(paginationCss).some((b) => b.selector === '.page-btn:active:not(:disabled):not(.active)')).toBe(true)
+    expect(ruleBodies(menuCss).some((b) => b.selector === '.menu-item:active:not(.menu-item--disabled):not(.menu-item--active)')).toBe(true)
+    expect(ruleBodies(tabsCss).some((b) => b.selector === '.tabs-pills .tab-btn:not(.active):active')).toBe(true)
+    expect(ruleBodies(stepsCss).some((b) => b.selector === '.step.clickable:active .step-num')).toBe(true)
+  })
+})
