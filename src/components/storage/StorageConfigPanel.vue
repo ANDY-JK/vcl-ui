@@ -139,12 +139,24 @@ function save(): void {
 
 <style scoped>
 .scp-panel {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-storage-gap        面板内纵向间距（默认 8px）
+     --vcl-storage-pad        面板内距（默认 16px）
+     --vcl-storage-radius     面板圆角（默认 8px）
+     --vcl-storage-label-w    标签宽（默认 88px）
+     --vcl-storage-input-min-w 输入框最小宽（默认 200px） */
+  --vcl-storage-gap: var(--vcl-space-8px);
+  --vcl-storage-pad: var(--vcl-space-16px);
+  --vcl-storage-radius: var(--vcl-radius-md);
+  --vcl-storage-label-w: calc(88px * var(--vcl-scale));
+  --vcl-storage-input-min-w: calc(200px * var(--vcl-scale));
+
   display: flex;
   flex-direction: column;
-  gap: var(--vcl-space-8px);
-  padding: var(--vcl-space-16px);
+  gap: var(--vcl-storage-gap);
+  padding: var(--vcl-storage-pad);
   border: var(--vcl-border-w) solid var(--vcl-color-border);
-  border-radius: var(--vcl-radius-md);
+  border-radius: var(--vcl-storage-radius);
   background: var(--vcl-color-surface);
   margin: var(--vcl-space-8px) 0;
 }
@@ -156,7 +168,7 @@ function save(): void {
 }
 .scp-label {
   flex-shrink: 0;
-  width: calc(88px * var(--vcl-scale));
+  width: var(--vcl-storage-label-w);
   font-size: var(--vcl-font-14);
   line-height: var(--vcl-text-control-line);
   color: var(--vcl-color-text-secondary);
@@ -172,7 +184,7 @@ function save(): void {
 }
 .scp-input {
   flex: 1;
-  min-width: calc(200px * var(--vcl-scale));
+  min-width: var(--vcl-storage-input-min-w);
 }
 .scp-tip {
   margin: 0;
