@@ -1567,7 +1567,7 @@ provideDataTableContext({
       <p
         style="
           color: var(--vcl-color-text-muted);
-          font-size: var(--vcl-fs-13);
+          font-size: var(--vcl-font-13);
           margin-bottom: calc(16px * var(--vcl-scale));
         "
       >

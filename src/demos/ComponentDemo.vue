@@ -172,7 +172,7 @@ const currentDemo = computed(() => demoMap[currentCategory.value] || null)
    此前只声明在 site.css 的 .grid-2-col 上，而查询主语多是 .grid-2-col 之外的元素
    （.main-row 等），规则整段不匹配——窄屏布局切换从未生效过。 */
 .demo-wrap {
-  padding: var(--vcl-space-2) var(--vcl-space-2) calc(40px * var(--vcl-scale));
+  padding: var(--vcl-space-8px) var(--vcl-space-8px) calc(40px * var(--vcl-scale));
   container-type: inline-size;
   container-name: demo;
 }

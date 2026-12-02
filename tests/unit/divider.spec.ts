@@ -70,14 +70,14 @@ describe('Divider · 长串样式契约', () => {
     expect(hasDecl(body, prop, value), `实际规则体：${body}`).toBe(true)
   })
 
-  it('回归：with-text 的前后两条线仍是 flex:1，padding 与字号未被改动', () => {
+  it('回归：with-text 的前后两条线仍是 flex:1，padding 与字号走统一标尺', () => {
     // 选择器分两行书写（::before, 换行 ::after），ruleBody 的整行匹配不适用，直接取首个规则体
     const lineRule = /\.divider-h\.with-text::before[\s\S]*?\{([^}]*)\}/.exec(CSS)
     expect(lineRule, '找不到 with-text 的伪元素规则').not.toBeNull()
     const line = withoutComments(lineRule![1]).replace(/\s+/g, ' ').trim()
     expect(hasDecl(line, 'flex', '1'), `实际规则体：${line}`).toBe(true)
     const body = ruleBody(CSS, '.divider-text')
-    expect(hasDecl(body, 'padding', '0 calc\\(16px \\* var\\(--vcl-scale\\)\\)')).toBe(true)
-    expect(hasDecl(body, 'font-size', 'calc\\(15px \\* var\\(--vcl-scale\\)\\)')).toBe(true)
+    expect(hasDecl(body, 'padding', '0 var\\(--vcl-space-16px\\)')).toBe(true)
+    expect(hasDecl(body, 'font-size', 'var\\(--vcl-font-15\\)')).toBe(true)
   })
 })

@@ -137,7 +137,7 @@ function renderAll(): void {
         marker.on('click', () => {
           const infoWin = new AMap.InfoWindow({
             content:
-              sanitizeHTML(`<div style="padding: calc(4px * var(--vcl-scale)) 2px;font-size: var(--vcl-fs-12);line-height:1.6">
+              sanitizeHTML(`<div style="padding: calc(4px * var(--vcl-scale)) 2px;font-size: var(--vcl-font-12);line-height:1.6">
               <strong>${store.name}</strong><br/>
               📍 ${store.address || store.city || ''}<br/>
               📅 ${t('routePlanner.mapInfoWindow', { day: day.day, idx: day.stores.indexOf(store) + 1 })}
@@ -176,7 +176,7 @@ function renderAll(): void {
       marker.on('click', () => {
         const infoWin = new AMap.InfoWindow({
           content:
-            sanitizeHTML(`<div style="padding: calc(4px * var(--vcl-scale)) 2px;font-size: var(--vcl-fs-12);line-height:1.6">
+            sanitizeHTML(`<div style="padding: calc(4px * var(--vcl-scale)) 2px;font-size: var(--vcl-font-12);line-height:1.6">
             <strong>${store.name}</strong><br/>
             📍 ${store.address || ''}<br/>
             🏙️ ${store.city || ''} ${store.district || ''}

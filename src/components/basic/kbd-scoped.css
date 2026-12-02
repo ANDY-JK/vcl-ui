@@ -3,7 +3,25 @@
  * 尺寸走 --vcl-scale 等比；颜色走语义令牌（暗色自动跟随）。
  * ────────────────────────────────────────────────────────────────────────── */
 
+/* 可配置旋钮（L4，契约 §6）：
+   --vcl-kbd-height-sm  小号键帽高度
+   --vcl-kbd-width-sm   小号键帽宽度下限（落到 min-width，短键名靠它撑成方形键帽）
+   --vcl-kbd-height-md  中号键帽高度
+   --vcl-kbd-width-md   中号键帽宽度下限（同上）
+   --vcl-kbd-pad-x-sm   小号键帽横向内距
+   --vcl-kbd-pad-x-md   中号键帽横向内距
+   ⚠ 例外（与 IconSvg 同口径）：tokens.css 没有 18/20/22px 这组键帽尺寸档，
+   且本轮禁改令牌层，故默认值只能是 calc(Npx * var(--vcl-scale))；值与原字面量
+   逐像素一致。--vcl-kbd-pad-x-md 的 5px 不在 §2 间距表（4/6px 档）内，
+   就近取档会改变像素，故保留原值。两者都记在返回的 exceptions 里。 */
 .kbd-group {
+  --vcl-kbd-height-sm: max(calc(18px * var(--vcl-scale)), calc(var(--vcl-font-10) + 2px));
+  --vcl-kbd-width-sm: calc(18px * var(--vcl-scale));
+  --vcl-kbd-height-md: calc(22px * var(--vcl-scale));
+  --vcl-kbd-width-md: calc(20px * var(--vcl-scale));
+  --vcl-kbd-pad-x-sm: var(--vcl-space-4px);
+  --vcl-kbd-pad-x-md: calc(5px * var(--vcl-scale));
+
   display: inline-flex;
   align-items: center;
   gap: calc(2px * var(--vcl-scale));
@@ -16,32 +34,32 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  min-width: calc(18px * var(--vcl-scale));
-  height: max(calc(18px * var(--vcl-scale)), calc(var(--vcl-fs-10) + 2px));
-  padding: 0 calc(4px * var(--vcl-scale));
-  border: 1px solid var(--vcl-color-border);
-  border-bottom-width: calc(2px * var(--vcl-scale));
-  border-radius: calc(4px * var(--vcl-scale));
+  min-width: var(--vcl-kbd-width-sm);
+  height: var(--vcl-kbd-height-sm);
+  padding: 0 var(--vcl-kbd-pad-x-sm);
+  border: var(--vcl-border-w) solid var(--vcl-color-border);
+  border-bottom-width: calc(var(--vcl-border-w-strong) * var(--vcl-scale));
+  border-radius: var(--vcl-radius-xs);
   background: var(--vcl-color-surface);
   color: var(--vcl-color-text-secondary);
-  font-size: var(--vcl-fs-10);
+  font-size: var(--vcl-font-10);
   line-height: 1;
   font-weight: 500;
   white-space: nowrap;
 }
 
 .kbd-md .kbd-key {
-  min-width: calc(20px * var(--vcl-scale));
-  height: calc(22px * var(--vcl-scale));
-  padding: 0 calc(5px * var(--vcl-scale));
-  font-size: max(var(--vcl-fs-10), var(--vcl-text-caption-size));
+  min-width: var(--vcl-kbd-width-md);
+  height: var(--vcl-kbd-height-md);
+  padding: 0 var(--vcl-kbd-pad-x-md);
+  font-size: max(var(--vcl-font-10), var(--vcl-text-caption-size));
   letter-spacing: var(--vcl-text-caption-tracking);
 }
 
 /* 分隔符：比键帽再淡一档，不抢注意力 */
 .kbd-sep {
   color: var(--vcl-color-text-muted);
-  font-size: var(--vcl-fs-10);
+  font-size: var(--vcl-font-10);
   line-height: 1;
   user-select: none;
 }

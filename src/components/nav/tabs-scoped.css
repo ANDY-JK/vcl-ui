@@ -22,7 +22,7 @@
   overflow-clip-margin: 2px;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  scroll-padding-inline: var(--vcl-space-2);
+  scroll-padding-inline: var(--vcl-space-8px);
 }
 .tabs::-webkit-scrollbar {
   display: none;
@@ -51,19 +51,19 @@
 
 /* underline */
 .tabs-underline {
-  border-bottom: 1.5px solid var(--vcl-color-border);
+  border-bottom: var(--vcl-border-w-control) solid var(--vcl-color-border);
 }
 .tabs-underline .tab-btn {
-  padding: var(--vcl-space-2) calc(16px * var(--vcl-scale));
+  padding: var(--vcl-space-8px) var(--vcl-space-16px);
   border: none;
   background: transparent;
-  font-size: calc(15px * var(--vcl-scale));
+  font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
   color: var(--vcl-color-text-secondary);
   cursor: pointer;
-  border-bottom: 2px solid transparent;
+  border-bottom: var(--vcl-border-w-strong) solid transparent;
   margin-bottom: -1.5px;
-  transition: all var(--vcl-transition-fast);
+  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, margin var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease, font-weight var(--vcl-duration-fast) ease;
 }
 @media (hover: hover) {
   .tabs-underline .tab-btn:hover {
@@ -78,20 +78,21 @@
 
 /* pills */
 .tabs-pills {
-  gap: var(--vcl-space-1);
-  padding: var(--vcl-space-1);
+  gap: var(--vcl-space-4px);
+  padding: var(--vcl-space-4px);
   background: var(--vcl-color-bg-alt);
   border-radius: var(--vcl-radius-lg);
 }
 .tabs-pills .tab-btn {
-  padding: calc(8px * var(--vcl-scale)) calc(16px * var(--vcl-scale));
+  padding: var(--vcl-space-8px) var(--vcl-space-16px);
   border: none;
   background: transparent;
-  font-size: calc(15px * var(--vcl-scale));
+  font-size: var(--vcl-font-15);
+  line-height: var(--vcl-text-subtitle-line);
   color: var(--vcl-color-text-secondary);
   cursor: pointer;
   border-radius: var(--vcl-radius-md);
-  transition: all var(--vcl-transition-fast);
+  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease, font-weight var(--vcl-duration-fast) ease;
 }
 @media (hover: hover) {
   .tabs-pills .tab-btn:hover {
@@ -107,14 +108,14 @@
 
 /* card */
 .tabs-card .tab-btn {
-  padding: var(--vcl-space-2) calc(16px * var(--vcl-scale));
-  border: 1.5px solid var(--vcl-color-border);
+  padding: var(--vcl-space-8px) var(--vcl-space-16px);
+  border: var(--vcl-border-w-control) solid var(--vcl-color-border);
   background: var(--vcl-color-bg);
-  font-size: calc(15px * var(--vcl-scale));
+  font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
   color: var(--vcl-color-text-secondary);
   cursor: pointer;
-  transition: all var(--vcl-transition-fast);
+  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
 }
 .tabs-card .tab-btn:first-child {
   border-radius: var(--vcl-radius-md) 0 0 var(--vcl-radius-md);
@@ -135,19 +136,20 @@
 /* tabbar */
 .tabs-tabbar {
   background: var(--vcl-color-surface);
-  border-top: 1px solid var(--vcl-color-border);
+  border-top: var(--vcl-border-w) solid var(--vcl-color-border);
 }
 .tabs-tabbar .tab-btn {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--vcl-space-1);
-  padding: calc(8px * var(--vcl-scale)) var(--vcl-space-1);
+  gap: var(--vcl-space-4px);
+  padding: var(--vcl-space-8px) var(--vcl-space-4px);
   border: none;
   background: transparent;
   cursor: pointer;
-  font-size: calc(15px * var(--vcl-scale));
+  font-size: var(--vcl-font-15);
+  line-height: var(--vcl-text-subtitle-line);
   color: var(--vcl-color-text-muted);
   transition: color var(--vcl-transition-fast);
 }

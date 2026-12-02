@@ -198,7 +198,7 @@ function onButtonClick(payload: { name: string; phone: string; address: string }
 
 <style scoped>
 .demo-title {
-  font-size: var(--vcl-fs-20);
+  font-size: var(--vcl-font-20);
   font-weight: 700;
   margin-bottom: calc(4px * var(--vcl-scale));
 }

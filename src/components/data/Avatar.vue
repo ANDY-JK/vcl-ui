@@ -67,13 +67,13 @@ watch(
   justify-content: center;
   overflow: hidden;
   background: var(--vcl-color-primary);
-  color: white;
+  color: var(--vcl-color-text-inverse);
   font-weight: 600;
   user-select: none;
 }
 
 .shape-circle {
-  border-radius: 50%;
+  border-radius: var(--vcl-radius-circle);
 }
 .shape-rounded {
   border-radius: var(--vcl-radius-md);
@@ -83,17 +83,17 @@ watch(
 .avatar.size-sm {
   width: calc(32px * var(--vcl-scale));
   height: calc(32px * var(--vcl-scale));
-  font-size: calc(12px * var(--vcl-scale));
+  font-size: var(--vcl-font-12);
 }
 .avatar.size-md {
   width: calc(40px * var(--vcl-scale));
   height: calc(40px * var(--vcl-scale));
-  font-size: calc(14px * var(--vcl-scale));
+  font-size: var(--vcl-font-14);
 }
 .avatar.size-lg {
   width: calc(56px * var(--vcl-scale));
   height: calc(56px * var(--vcl-scale));
-  font-size: calc(18px * var(--vcl-scale));
+  font-size: var(--vcl-font-18);
 }
 .avatar.size-xl {
   width: calc(72px * var(--vcl-scale));

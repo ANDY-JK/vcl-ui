@@ -176,7 +176,7 @@ function onPick(part: 'hour' | 'minute' | 'second', v: number) {
 /* ===== 时间列（视觉与拆分前一致） ===== */
 .tp-columns {
   display: flex;
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
 }
 .tp-column {
   flex: 1;
@@ -184,7 +184,7 @@ function onPick(part: 'hour' | 'minute' | 'second', v: number) {
   position: relative; /* 作为子项 offsetTop 的定位参照 */
   max-height: calc(200px * var(--vcl-scale));
   overflow-y: auto; /* 原生滚轮滚动 */
-  border: 1px solid var(--vcl-color-border-light);
+  border: var(--vcl-border-w) solid var(--vcl-color-border-light);
   border-radius: var(--vcl-radius-sm);
   scrollbar-width: thin;
   scrollbar-color: var(--vcl-color-border) transparent;
@@ -204,18 +204,18 @@ function onPick(part: 'hour' | 'minute' | 'second', v: number) {
   top: 0;
   z-index: 1;
   text-align: center;
-  font-size: calc(11px * var(--vcl-scale));
+  font-size: var(--vcl-font-11);
   line-height: var(--vcl-text-caption-line);
   color: var(--vcl-color-text-muted);
   font-weight: 600;
-  padding: var(--vcl-space-1) 0;
+  padding: var(--vcl-space-4px) 0;
   background: var(--vcl-color-surface);
-  border-bottom: 1px solid var(--vcl-color-border-light);
+  border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
 }
 .tp-cell {
-  padding: calc(6px * var(--vcl-scale)) 0;
+  padding: var(--vcl-space-6px) 0;
   text-align: center;
-  font-size: calc(12px * var(--vcl-scale));
+  font-size: var(--vcl-font-12);
   line-height: var(--vcl-text-label-line);
   color: var(--vcl-color-text);
   cursor: pointer;
@@ -231,7 +231,7 @@ function onPick(part: 'hour' | 'minute' | 'second', v: number) {
 }
 .tp-cell.selected {
   background: var(--vcl-color-primary);
-  color: #fff;
+  color: var(--vcl-color-text-inverse);
   font-weight: 600;
 }
 </style>

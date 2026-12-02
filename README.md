@@ -205,14 +205,14 @@ const handleClick = () => console.log('clicked')
 
 ## 📱 移动端与浏览器适配
 
-组件库按「**1:1 渲染 + 布局适配**」设计：手机上看到的不是缩小版桌面，而是按窄屏重新排过的界面。
+组件库按「**等比缩放（0.55~0.9）+ 布局适配**」设计：手机上看到的不是缩小版桌面，而是按窄屏重新排过的界面。
 
 ### 尺寸体系
 
 | 令牌 | 值 | 用途 |
 | --- | --- | --- |
-| `--vcl-scale` | **恒为 1** | 全站等比缩放因子已取消（2026-11-25）。此前地板 0.75 会把手机上的正文压到 9.75px、按钮压到 24px —— 字和按钮一起缩，谁也没变小。现在全站 1:1，靠布局适配而不是靠缩小 |
-| `--vcl-touch-target` | 桌面 **32px**；窄屏（≤767px）或粗指针设备（`pointer: coarse`）**44px** | 触控热区下限。**不与 `--vcl-scale` 相乘** —— 热区是实际渲染值（WCAG 2.5.8 要的是量出来的尺寸）。用法：`min-width` / `min-height: var(--vcl-touch-target)`（min-\* 优先级高于 width/height，桌面视觉尺寸不变） |
+| `--vcl-scale` | `clamp(0.55, calc(0.9 * 100vw / 1920px), 0.9)`；触屏（`pointer: coarse`）固定 **0.9** | 全站等比缩放因子（2026-11-30 恢复纯等比曲线）：1920px 视口 = 0.9，其余宽度按比例线性缩，1024px 及以下取地板 0.55；触屏不参与桌面窗口缩放，保持 0.9。想让整体再大/再小，只改本行的乘数 0.9 |
+| `--vcl-touch-target` | 桌面 **24px**；粗指针设备（`pointer: coarse`，触屏）**44px** | 触控热区下限。**不与 `--vcl-scale` 相乘** —— 热区是实际渲染值（WCAG 2.5.8 要的是量出来的尺寸）。用法：`min-width` / `min-height: var(--vcl-touch-target)`（min-\* 优先级高于 width/height，桌面视觉尺寸不变） |
 
 ### 响应式的口径
 
@@ -384,7 +384,7 @@ API 表「说明」列不允许空缺（`check:doc-completeness` 闸口）：pro
 
 12. **原生 `<button>` 必须显式声明 `type`**：HTML 里 `<button>` 的默认 `type` 是 `submit`——宿主把库组件（表格工具栏、筛选面板、列设置、图片预览工具条……）放进自己的 `<form>` 里时，点其中任何一个按钮都会把**宿主表单**提交掉，症状（页面刷新、已填数据丢失）离"组件库"很远，排查成本极高。所以库面一律 `type="button"`，确需提交语义才写 `submit`（现库内只有 `StoreFormModal` 的保存按钮）。`check:constants` 第 [8] 项扫 `src/components` 下所有 `.vue` 的 `<button>` 标签（跨行标签算一个），缺 `type=` 即红并点名 `file:line`。与第 6/7/8 条同口径只管库代码：`src/App.vue` 与 `src/demos` 是演示壳、不随包发布，其中的裸 button 不构成该风险，扫它只会制造噪音。
 
-13. **可点的元素要有触控热区下限，窄屏要有窄屏分支**：`min-width` / `min-height: var(--vcl-touch-target)` 是触控热区的唯一写法（桌面 32px、窄屏/触屏 44px，且**不与 `--vcl-scale` 相乘** —— 热区是实际渲染值）。视觉尺寸很小、放大就会撑坏行高的图标（关闭 ×、展开箭头）用**伪元素扩热区**（仓库先例：`src/components/form/input-scoped.css` 的 `.f-toggle-pwd::before`），别把视觉放大。确实是装饰而非控件的，在声明前写 `/* touch-exempt: 理由 */` 豁免。窄屏布局走 `@container`（ADR-003），阈值只用 480/640/767/1023。`npm run check:responsive` 卡这四类（100vw 溢出源、无上限固定宽容器、<44px 热区、vh 无 dvh 回退、`:has()` 无兜底）；`npm run test:e2e:responsive` 在真实浏览器窄视口里断言「无横向静默裁切 / 无竖排文字 / 触控目标达标」。**注意「文档级横向溢出」这个判据不可信** —— 页面若设了 `overflow-x: hidden`，溢出是被裁掉而不是没有，用户看到的是内容凭空消失，所以要看裁切而不是看滚动条。
+13. **可点的元素要有触控热区下限，窄屏要有窄屏分支**：`min-width` / `min-height: var(--vcl-touch-target)` 是触控热区的唯一写法（桌面 24px、粗指针设备 44px，且**不与 `--vcl-scale` 相乘** —— 热区是实际渲染值）。视觉尺寸很小、放大就会撑坏行高的图标（关闭 ×、展开箭头）用**伪元素扩热区**（仓库先例：`src/components/form/input-scoped.css` 的 `.f-toggle-pwd::before`），别把视觉放大。确实是装饰而非控件的，在声明前写 `/* touch-exempt: 理由 */` 豁免。窄屏布局走 `@container`（ADR-003），阈值只用 480/640/767/1023。`npm run check:responsive` 卡这四类（100vw 溢出源、无上限固定宽容器、<44px 热区、vh 无 dvh 回退、`:has()` 无兜底）；`npm run test:e2e:responsive` 在真实浏览器窄视口里断言「无横向静默裁切 / 无竖排文字 / 触控目标达标」。**注意「文档级横向溢出」这个判据不可信** —— 页面若设了 `overflow-x: hidden`，溢出是被裁掉而不是没有，用户看到的是内容凭空消失，所以要看裁切而不是看滚动条。
 
 ### 闸口的本地执行者（2026-10-18 补）
 

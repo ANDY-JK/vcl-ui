@@ -178,14 +178,14 @@ function onPanelMousedown() {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: var(--vcl-z-modal, 1000);
+  z-index: var(--vcl-z-modal);
   display: flex;
   align-items: center;
   justify-content: center;
   /* 窄屏安全边距：弹窗不贴屏幕边，四周留出可抓握的余量。
      有了这层 padding，.modal-box 的 max-width:100% 才是「视口宽 − 两侧边距」，
      弹窗不会顶到屏幕边缘。 */
-  padding: var(--vcl-space-4);
+  padding: var(--vcl-space-16px);
   background: rgba(0, 0, 0, 0.5);
 }
 @supports (backdrop-filter: blur(4px)) {
@@ -195,6 +195,9 @@ function onPanelMousedown() {
 }
 
 .modal-box {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-modal-title-font-size  弹窗标题字号（24px，介于字阶 22/28 之间，随等比缩放） */
+  --vcl-modal-title-font-size: calc(24px * var(--vcl-scale));
   display: flex;
   flex-direction: column;
   background: var(--vcl-glass-bg-strong); /* 毛面保留：弹窗面板玻璃化（配色回退后仅弹层存续） */
@@ -230,14 +233,14 @@ function onPanelMousedown() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: calc(10px * var(--vcl-scale)) calc(12px * var(--vcl-scale));
-  border-bottom: 1px solid var(--vcl-color-border-light);
+  padding: var(--vcl-space-10px) var(--vcl-space-12px);
+  border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
 }
 
 .modal-title {
   /* 2026-09-30：原 36px 用户嫌「太大」、18px 又嫌「太小」，取中间档 24px
      （介于字阶 22/28 之间，随等比缩放；主屏 1912 @1536 基准 ≈ 30px 观感正常） */
-  font-size: calc(24px * var(--vcl-scale));
+  font-size: var(--vcl-modal-title-font-size);
   font-weight: 600;
   /* 长不可断串（URL / 长英文）在标题里也要能折行：flex 子项默认 min-width:auto
      会把标题撑出弹窗右边界，min-width:0 放开收缩，anywhere 允许在任意字符处折。 */
@@ -248,7 +251,7 @@ function onPanelMousedown() {
 .modal-close {
   position: relative;
   display: flex;
-  padding: var(--vcl-space-1);
+  padding: var(--vcl-space-4px);
   border: none;
   background: transparent;
   color: var(--vcl-color-text-muted);
@@ -271,6 +274,12 @@ function onPanelMousedown() {
     background: var(--vcl-color-bg-alt);
   }
 }
+.modal-close:active {
+  /* 按下比悬停（bg-alt）再压一档：与 Drawer 的 .drawer-close:active 同一套口径，
+     border 档在两套主题下都与 bg-alt 有明显差值。 */
+  background: var(--vcl-color-border);
+  color: var(--vcl-color-text);
+}
 
 .modal-body {
   flex: 1;
@@ -281,16 +290,16 @@ function onPanelMousedown() {
      普通长文本由 overflow-wrap 折行（两者并存，先折行后横滑）。 */
   overflow-x: auto;
   overflow-wrap: break-word;
-  padding: calc(10px * var(--vcl-scale));
+  padding: var(--vcl-space-10px);
 }
 .modal-footer {
   display: flex;
   /* 按钮多 / 文案长时换行，而不是把面板顶宽（窄屏下 footer 是横向溢出的主要出口） */
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: calc(8px * var(--vcl-scale));
-  padding: calc(16px * var(--vcl-scale)) calc(20px * var(--vcl-scale));
-  border-top: 1px solid var(--vcl-color-border-light);
+  gap: var(--vcl-space-8px);
+  padding: var(--vcl-space-16px) var(--vcl-space-20px);
+  border-top: var(--vcl-border-w) solid var(--vcl-color-border-light);
 }
 
 /* 过渡动画 */

@@ -265,6 +265,8 @@ describe('三个组件的样式约定（跨文件一致性）', () => {
         // .sr-only 整块剥掉（先剥注释，否则注释里的 `}` 会提前闭合匹配）
         .replace(/\/\*[\s\S]*?\*\//g, '')
         .replace(/\.sr-only\s*\{[^}]*\}/g, '')
+        // 令牌名里的像素值（--vcl-space-16px）不是裸 px：先剥掉引用名，再扫裸值
+        .replace(/--[a-z0-9-]*\d+px[a-z0-9-]*/g, '--token')
       const bare = stripped.match(/:\s*[^;:{}]*\b\d+px\b/g) ?? []
       expect(bare, `${name} 里有未走缩放的 px：${bare.join(' / ')}`).toHaveLength(0)
     }
@@ -275,8 +277,13 @@ describe('三个组件的样式约定（跨文件一致性）', () => {
     const declared = new Set(tokens.match(/--vcl-[a-z0-9-]+/g) ?? [])
     for (const [name, path] of sources) {
       const css = readFileSync(resolve(process.cwd(), path), 'utf8')
-      const used = new Set(css.match(/--vcl-[a-z0-9-]+/g) ?? [])
-      const missing = [...used].filter((t) => !declared.has(t))
+      // 组件级旋钮（契约 §6）是 L4 令牌，声明在组件自己的规则里 —— 同文件声明并入声明集。
+      // 断言强度不变：拼错或从未声明的引用依旧无主，照样红。注释先剥掉，
+      // 注释里的「--vcl-loading-* 族」这类族名说明不是引用。
+      const code = css.replace(/\/\*[\s\S]*?\*\//g, '')
+      const localDeclared = new Set([...code.matchAll(/(--vcl-[a-z0-9-]+)\s*:/g)].map((m) => m[1]))
+      const used = new Set(code.match(/--vcl-[a-z0-9-]+/g) ?? [])
+      const missing = [...used].filter((t) => !declared.has(t) && !localDeclared.has(t))
       expect(missing, `${name} 用了不存在的令牌：${missing.join(', ')}`).toEqual([])
     }
   })

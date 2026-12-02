@@ -2,9 +2,9 @@
 .ip-backdrop {
   position: fixed;
   inset: 0;
-  z-index: var(--vcl-z-lightbox, 10000);
+  z-index: var(--vcl-z-lightbox);
   background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(var(--vcl-space-1));
+  backdrop-filter: blur(var(--vcl-space-4px));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -20,7 +20,7 @@
   border-radius: clamp(var(--vcl-radius-md), 1.2cqw, 14px * var(--vcl-scale));
   overflow: hidden;
   box-shadow:
-    0 var(--vcl-space-2) clamp(28px, 5cqw, 40px) rgba(0, 0, 0, 0.5),
+    0 var(--vcl-space-8px) clamp(28px, 5cqw, 40px) rgba(0, 0, 0, 0.5),
     0 0 0 1px rgba(255, 255, 255, 0.08);
   outline: none;
   container-type: inline-size;
@@ -36,11 +36,11 @@
      （36px × 0.9 ≈ 32px），按钮会从 .ip-overlay 的 overflow:hidden 上下被裁掉。
      min-height 取「控件高 / 关闭钮热区」的较大值，保证顶栏一定容得下按钮。 */
   height: auto;
-  min-height: max(var(--vcl-ctrl-height), var(--vcl-touch-target, 0px));
-  padding: 0 var(--vcl-space-3) 0 var(--vcl-space-4);
+  min-height: max(var(--vcl-ctrl-height), var(--vcl-touch-target));
+  padding: 0 var(--vcl-space-12px) 0 var(--vcl-space-16px);
   flex-shrink: 0;
   background: rgba(255, 255, 255, 0.04);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: var(--vcl-border-w) solid rgba(255, 255, 255, 0.06);
 }
 .ip-title {
   font-size: var(--vcl-ctrl-font-size);
@@ -53,7 +53,7 @@
 .ip-header-right {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
   flex-shrink: 0;
 }
 .ip-counter-header {
@@ -68,17 +68,17 @@
   border-radius: var(--vcl-radius-md);
   background: transparent;
   color: rgba(255, 255, 255, 0.5);
-  font-size: calc(22px * var(--vcl-scale));
+  font-size: var(--vcl-font-22);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all var(--vcl-transition-fast);
+  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, width var(--vcl-duration-fast) ease, height var(--vcl-duration-fast) ease;
 }
 @media (hover: hover) {
   .ip-hdr-btn:hover,
   .ip-hdr-btn.active {
-    color: #fff;
+    color: var(--vcl-color-text-inverse);
     background: rgba(255, 255, 255, 0.12);
   }
 }
@@ -89,10 +89,10 @@
   min-width: var(--vcl-touch-target);
   min-height: var(--vcl-touch-target);
   border: none;
-  border-radius: 50%;
+  border-radius: var(--vcl-radius-circle);
   background: rgba(255, 255, 255, 0.15);
-  color: #fff;
-  font-size: calc(22px * var(--vcl-scale));
+  color: var(--vcl-color-text-inverse);
+  font-size: var(--vcl-font-22);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -159,13 +159,13 @@
 .ip-anno-tools {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-1);
+  gap: var(--vcl-space-4px);
 }
 .ip-color-dot {
   width: clamp(14px * var(--vcl-scale), 2cqw, 18px * var(--vcl-scale));
   height: clamp(14px * var(--vcl-scale), 2cqw, 18px * var(--vcl-scale));
-  border-radius: 50%;
-  border: 2px solid transparent;
+  border-radius: var(--vcl-radius-circle);
+  border: var(--vcl-border-w-strong) solid transparent;
   cursor: pointer;
   transition:
     transform var(--vcl-transition-fast),
@@ -186,7 +186,7 @@
   height: clamp(32px * var(--vcl-scale), 5cqw, 40px * var(--vcl-scale));
   border: calc(3px * var(--vcl-scale)) solid rgba(255, 255, 255, 0.2);
   border-top-color: #fff;
-  border-radius: 50%;
+  border-radius: var(--vcl-radius-circle);
   animation: ip-spin 0.8s linear infinite;
 }
 @keyframes ip-spin {
@@ -211,9 +211,9 @@
   min-width: var(--vcl-touch-target);
   min-height: var(--vcl-touch-target);
   border: none;
-  border-radius: 50%;
+  border-radius: var(--vcl-radius-circle);
   background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  color: var(--vcl-color-text-inverse);
   font-size: calc(26px * var(--vcl-scale));
   cursor: pointer;
   display: flex;
@@ -249,10 +249,10 @@
   cursor: default;
 }
 .ip-arrow-left {
-  left: var(--vcl-space-3);
+  left: var(--vcl-space-12px);
 }
 .ip-arrow-right {
-  right: var(--vcl-space-3);
+  right: var(--vcl-space-12px);
 }
 
 /* ===== 缩略图面板 ===== */
@@ -261,16 +261,16 @@
   flex-shrink: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: var(--vcl-space-2) var(--vcl-space-1);
+  padding: var(--vcl-space-8px) var(--vcl-space-4px);
   background: rgba(0, 0, 0, 0.35);
   display: flex;
   flex-direction: column;
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
 }
 .ip-thumbs::-webkit-scrollbar {
-  width: var(--vcl-space-1);
+  width: var(--vcl-space-4px);
 }
 .ip-thumbs::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.15);
@@ -286,7 +286,7 @@
   flex-shrink: 0;
   border-radius: var(--vcl-radius-md);
   overflow: hidden;
-  border: 2px solid transparent;
+  border: var(--vcl-border-w-strong) solid transparent;
   cursor: pointer;
   transition:
     border-color var(--vcl-transition-fast),
@@ -318,9 +318,9 @@
   flex-shrink: 0;
 }
 .ip-thumb-label {
-  font-size: calc(13px * var(--vcl-scale));
+  font-size: var(--vcl-font-13);
   color: rgba(255, 255, 255, 0.55);
-  padding: var(--vcl-space-1);
+  padding: var(--vcl-space-4px);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -342,12 +342,12 @@
      溢出内容左端仍会被推出可滚范围）。改用首尾 auto margin：富余空间由两侧 margin 均分 →
      视觉居中；内容溢出时 auto 解析为 0 → 从起始端开始排，两端都滚得到（全内核 flex 一致）。 */
   justify-content: flex-start;
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
   height: clamp(44px * var(--vcl-scale), 7cqw, 56px * var(--vcl-scale));
-  padding: 0 var(--vcl-space-4);
+  padding: 0 var(--vcl-space-16px);
   flex-shrink: 0;
   background: rgba(255, 255, 255, 0.04);
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: var(--vcl-border-w) solid rgba(255, 255, 255, 0.06);
   /* 按钮多、窄屏放不下：横向滚动而不是被裁掉（被裁掉的按钮点不到） */
   overflow-x: auto;
   scrollbar-width: none;
@@ -368,10 +368,10 @@
   /* 不许被压扁（压扁 = 触控目标缩水） */
   flex-shrink: 0;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--vcl-radius-circle);
   background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-  font-size: calc(15px * var(--vcl-scale));
+  color: var(--vcl-color-text-inverse);
+  font-size: var(--vcl-font-15);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -390,12 +390,12 @@
   width: 1px;
   height: clamp(16px * var(--vcl-scale), 3cqw, 20px * var(--vcl-scale));
   background: rgba(255, 255, 255, 0.15);
-  margin: 0 var(--vcl-space-1);
+  margin: 0 var(--vcl-space-4px);
 }
 .ip-counter {
   color: rgba(255, 255, 255, 0.45);
   font-size: var(--vcl-ctrl-font-size);
-  margin: 0 var(--vcl-space-2);
+  margin: 0 var(--vcl-space-8px);
 }
 
 /* ===== 移动端适配（窄视口） ===== */
@@ -414,8 +414,8 @@
   /* 顶栏单行：标题（封顶，让位给工具行）+ 工具（flex:1 拿剩余空间，色点按空间自适应裁减）+ 缩略图/关闭 */
   .ip-header {
     height: auto;
-    min-height: max(clamp(38px * var(--vcl-scale), 6cqw, 44px * var(--vcl-scale)), var(--vcl-touch-target, 0px));
-    padding: 0 var(--vcl-space-2) 0 var(--vcl-space-3);
+    min-height: max(clamp(38px * var(--vcl-scale), 6cqw, 44px * var(--vcl-scale)), var(--vcl-touch-target));
+    padding: 0 var(--vcl-space-8px) 0 var(--vcl-space-12px);
   }
   .ip-title {
     flex: 0 1 auto;
@@ -434,12 +434,12 @@
   .ip-anno-tools {
     flex: 1 1 auto;
     min-width: 0;
-    gap: var(--vcl-space-1);
+    gap: var(--vcl-space-4px);
     overflow: visible;
     justify-content: center;
   }
   .ip-anno-tools .ip-toolbar-sep {
-    margin: 0 var(--vcl-space-1);
+    margin: 0 var(--vcl-space-4px);
     flex-shrink: 0;
   }
   /* 工具/线宽按钮固定不压缩（保证可点尺寸）；色点可压缩但最小 14px，压缩到底仍放不下才由 fitAnnoColors 裁减 */
@@ -466,7 +466,7 @@
   }
   .ip-toolbar {
     height: var(--vcl-ctrl-height);
-    padding: 0 var(--vcl-space-2);
+    padding: 0 var(--vcl-space-8px);
   }
   .ip-toolbar > button {
     width: clamp(32px * var(--vcl-scale), 5cqw, 40px * var(--vcl-scale));
@@ -497,9 +497,9 @@
     overflow-x: auto;
     overflow-y: hidden;
     background: rgba(0, 0, 0, 0.55);
-    padding: var(--vcl-space-2);
-    gap: var(--vcl-space-2);
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    padding: var(--vcl-space-8px);
+    gap: var(--vcl-space-8px);
+    border-top: var(--vcl-border-w) solid rgba(255, 255, 255, 0.06);
   }
   .ip-thumb {
     width: clamp(64px * var(--vcl-scale), 8cqw, 84px * var(--vcl-scale));
@@ -508,7 +508,7 @@
     height: clamp(44px * var(--vcl-scale), 6cqw, 56px * var(--vcl-scale));
   }
   .ip-thumb-label {
-    padding: var(--vcl-space-1);
+    padding: var(--vcl-space-4px);
   }
 }
 
@@ -530,12 +530,12 @@
       'title right'
       'tools tools';
     align-items: center;
-    column-gap: var(--vcl-space-2);
-    row-gap: var(--vcl-space-1);
+    column-gap: var(--vcl-space-8px);
+    row-gap: var(--vcl-space-4px);
     height: auto;
     /* 44px 关闭钮热区是硬下限：行高/工具行再挤也不能把按钮裁掉（热区不缩） */
-    min-height: max(calc(34px * var(--vcl-scale)), var(--vcl-touch-target, 0px));
-    padding-block: calc(4px * var(--vcl-scale));
+    min-height: max(calc(34px * var(--vcl-scale)), var(--vcl-touch-target));
+    padding-block: var(--vcl-space-4px);
   }
   .ip-title {
     grid-area: title;
@@ -552,7 +552,7 @@
     min-width: 0;
     flex-wrap: wrap;
     justify-content: flex-start;
-    row-gap: var(--vcl-space-1);
+    row-gap: var(--vcl-space-4px);
   }
   /* a11y-target：图标钮热区固定 24px，不随 --vcl-scale 缩水 */
   .ip-anno-tools .ip-hdr-btn {
@@ -576,6 +576,6 @@
     /* a11y-target */
     height: 24px;
     transform: translate(-50%, -50%);
-    border-radius: 50%;
+    border-radius: var(--vcl-radius-circle);
   }
 }

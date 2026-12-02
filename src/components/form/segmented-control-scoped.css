@@ -9,7 +9,7 @@
   gap: calc(2px * var(--vcl-scale));
   padding: calc(2px * var(--vcl-scale));
   background: var(--vcl-color-bg-alt);
-  border: 1px solid var(--vcl-color-border-light);
+  border: var(--vcl-border-w) solid var(--vcl-color-border-light);
   border-radius: var(--vcl-radius-md);
   /* 选项溢出时横向滚动，绝不折行（折行 = 工具条高度翻倍，密排不可接受） */
   max-width: 100%;
@@ -55,13 +55,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: calc(4px * var(--vcl-scale));
+  gap: var(--vcl-space-4px);
   flex-shrink: 0;
   /* 与控件档同高：md 走控件高度的 76%（32/42），比输入框矮一档，内嵌工具条不抢版面 */
   height: calc(32px * var(--vcl-scale));
   min-height: var(--vcl-touch-target);
   min-width: calc(48px * var(--vcl-scale));
-  padding: 0 calc(10px * var(--vcl-scale));
+  padding: 0 var(--vcl-space-10px);
   border: none;
   border-radius: calc(6px * var(--vcl-scale));
   background: transparent;
@@ -86,7 +86,7 @@
   /* 视觉宽度 40 × scale；2026-11-30 加 max() 兜底：等比曲线降到 0.55 时
      40 × 0.55 = 22px，低于 WCAG 2.5.8 的 24px 下限。0.9 档仍是 36px，桌面视觉不变。 */
   min-width: max(var(--vcl-touch-target), calc(40px * var(--vcl-scale)));
-  padding: 0 calc(8px * var(--vcl-scale));
+  padding: 0 var(--vcl-space-8px);
   font-size: var(--vcl-text-label-size);
   line-height: var(--vcl-text-label-line);
   letter-spacing: var(--vcl-text-label-tracking);

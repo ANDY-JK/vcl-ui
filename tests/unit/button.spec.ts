@@ -68,11 +68,11 @@ describe('Button · 长文案样式契约', () => {
     expect(hasDecl(text, 'font-size', '[^;]+')).toBe(false)
   })
 
-  it('回归：三档尺寸高度未被改动（本轮不改按钮高度）', () => {
-    expect(ruleBody(CSS, '.btn-sm')).toContain('height: calc(32px * var(--vcl-scale))')
-    expect(ruleBody(CSS, '.btn-md')).toContain('height: var(--vcl-ctrl-height, calc(42px * var(--vcl-scale)))')
-    expect(ruleBody(CSS, '.btn-lg')).toContain(
-      'height: calc(var(--vcl-ctrl-height, calc(42px * var(--vcl-scale))) + 6px * var(--vcl-scale))',
-    )
+  it('回归：三档尺寸高度未被改动（本轮不改按钮高度；值由 style-contract 锁在令牌层）', () => {
+    // 三档高度改由 L4 旋钮承载（契约 §6），旋钮默认值与原字面量逐像素一致，
+    // 「旋钮默认值 = 原值」由 style-contract.spec.ts 锁住。
+    expect(ruleBody(CSS, '.btn-sm')).toContain('height: var(--vcl-btn-height-sm)')
+    expect(ruleBody(CSS, '.btn-md')).toContain('height: var(--vcl-btn-height-md)')
+    expect(ruleBody(CSS, '.btn-lg')).toContain('height: var(--vcl-btn-height-lg)')
   })
 })

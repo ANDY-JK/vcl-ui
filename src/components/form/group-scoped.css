@@ -14,12 +14,12 @@
 .group-radio,
 .group-checkbox {
   display: flex;
-  gap: var(--vcl-space-1);
+  gap: var(--vcl-space-4px);
 }
 .direction-horizontal {
   flex-direction: row;
   flex-wrap: wrap;
-  gap: calc(16px * var(--vcl-scale));
+  gap: var(--vcl-space-16px);
 }
 .direction-vertical {
   flex-direction: column;
@@ -27,9 +27,10 @@
 .choice-item {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-2);
-  font-size: calc(15px * var(--vcl-scale));
-  padding: var(--vcl-space-2) 0;
+  gap: var(--vcl-space-8px);
+  font-size: var(--vcl-font-15);
+  line-height: var(--vcl-text-subtitle-line);
+  padding: var(--vcl-space-8px) 0;
   cursor: pointer;
 }
 .choice-item.disabled {
@@ -40,7 +41,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all var(--vcl-transition-fast);
+  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease;
 }
 .is-radio {
   /* touch-exempt: 单选框的**视觉方块**（18px），真正的热区是包裹它的 label
@@ -48,8 +49,8 @@
   width: calc(18px * var(--vcl-scale));
   /* touch-exempt: 同上 */
   height: calc(18px * var(--vcl-scale));
-  border-radius: 50%;
-  border: 2px solid var(--vcl-color-border);
+  border-radius: var(--vcl-radius-circle);
+  border: var(--vcl-border-w-strong) solid var(--vcl-color-border);
 }
 .is-checkbox {
   /* touch-exempt: 复选框的**视觉方块**（18px），真正的热区是包裹它的 label */
@@ -57,7 +58,7 @@
   /* touch-exempt: 同上 */
   height: calc(18px * var(--vcl-scale));
   border-radius: var(--vcl-radius-sm);
-  border: 2px solid var(--vcl-color-border);
+  border: var(--vcl-border-w-strong) solid var(--vcl-color-border);
 }
 .choice-box.checked {
   border-color: var(--vcl-color-primary);
@@ -71,7 +72,7 @@
   width: calc(8px * var(--vcl-scale));
   /* touch-exempt: 同上 */
   height: calc(8px * var(--vcl-scale));
-  border-radius: 50%;
+  border-radius: var(--vcl-radius-circle);
   background: var(--vcl-color-primary);
 }
 .choice-label {
@@ -82,7 +83,7 @@
 .switch {
   display: inline-flex;
   align-items: center;
-  gap: var(--vcl-space-3);
+  gap: var(--vcl-space-12px);
   cursor: pointer;
 }
 .switch.disabled {
@@ -119,8 +120,8 @@
      2026-11-25：left → inset-inline-start —— 旋钮语义是「贴在阅读起始侧」，
      RTL 下必须从右边起（物理 left 会让开与关的方向整体反过来）。 */
   inset-inline-start: calc(2px * var(--vcl-scale));
-  border-radius: 50%;
-  background: white;
+  border-radius: var(--vcl-radius-circle);
+  background: var(--vcl-color-surface);
   transition: transform var(--vcl-transition-fast);
   box-shadow: var(--vcl-shadow-sm);
 }
@@ -150,7 +151,7 @@
   transform: translateX(calc(-14px * var(--vcl-scale)));
 }
 .switch-label {
-  font-size: calc(15px * var(--vcl-scale));
+  font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
   color: var(--vcl-color-text);
 }
@@ -158,7 +159,7 @@
 /* ===== rate ===== */
 .rate {
   display: inline-flex;
-  gap: var(--vcl-space-1);
+  gap: var(--vcl-space-4px);
 }
 .rate-btn {
   display: flex;
@@ -206,7 +207,7 @@
 .slider-root {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-3);
+  gap: var(--vcl-space-12px);
   width: 100%;
   --thumb-size: calc(16px * var(--vcl-scale));
   --track-height: calc(6px * var(--vcl-scale));
@@ -246,9 +247,9 @@
   width: var(--thumb-size);
   height: var(--thumb-size);
   transform: translate(-50%, -50%);
-  border-radius: 50%;
+  border-radius: var(--vcl-radius-circle);
   background: var(--vcl-color-surface);
-  border: 2px solid var(--vcl-color-primary);
+  border: var(--vcl-border-w-strong) solid var(--vcl-color-primary);
   box-shadow: var(--vcl-shadow-sm);
   cursor: grab;
   z-index: 2;
@@ -276,7 +277,7 @@
   flex-shrink: 0;
   min-width: calc(34px * var(--vcl-scale));
   text-align: right;
-  font-size: calc(15px * var(--vcl-scale));
+  font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
   font-variant-numeric: tabular-nums;
   font-weight: 500;

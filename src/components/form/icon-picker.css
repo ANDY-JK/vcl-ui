@@ -2,10 +2,10 @@
   width: calc(380px * var(--vcl-scale));
   /* 窄屏视口约束：面板 Teleport 到 body，380px 在 320/360px 屏上装不下，
      打开时整块溢出视口（页面被撑出横向滚动） */
-  max-width: calc(100vw - 2 * var(--vcl-space-4));
+  max-width: calc(100vw - 2 * var(--vcl-space-16px));
   max-height: calc(520px * var(--vcl-scale));
   background: var(--vcl-color-surface);
-  border: 1px solid var(--vcl-color-border);
+  border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-lg);
   box-shadow: var(--vcl-shadow-lg);
   display: flex;
@@ -16,9 +16,9 @@
 .picker-panel .panel-search {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-2);
-  padding: var(--vcl-space-2) var(--vcl-space-3);
-  border-bottom: 1px solid var(--vcl-color-border-light);
+  gap: var(--vcl-space-8px);
+  padding: var(--vcl-space-8px) var(--vcl-space-12px);
+  border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
   color: var(--vcl-color-text-muted);
   flex-shrink: 0;
 }
@@ -34,16 +34,16 @@
 .panel-colors {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-2);
-  padding: var(--vcl-space-2) var(--vcl-space-1);
-  border-bottom: 1px solid var(--vcl-color-border-light);
+  gap: var(--vcl-space-8px);
+  padding: var(--vcl-space-8px) var(--vcl-space-4px);
+  border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
   flex-shrink: 0;
 }
 .color-group {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-1);
-  padding: var(--vcl-space-1) var(--vcl-space-2);
+  gap: var(--vcl-space-4px);
+  padding: var(--vcl-space-4px) var(--vcl-space-8px);
   border-radius: var(--vcl-radius-sm);
   background: var(--vcl-color-bg);
   flex-shrink: 0;
@@ -66,16 +66,16 @@
   padding: 0;
 }
 .native-picker::-webkit-color-swatch {
-  border: 1px solid var(--vcl-color-border);
+  border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-sm);
 }
 .hex-input {
   width: calc(62px * var(--vcl-scale));
   height: calc(22px * var(--vcl-scale));
-  padding: var(--vcl-space-1) var(--vcl-space-1);
-  border: 1px solid var(--vcl-color-border);
+  padding: var(--vcl-space-4px) var(--vcl-space-4px);
+  border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-sm);
-  font-size: calc(13px * var(--vcl-scale));
+  font-size: var(--vcl-font-13);
   font-family: monospace;
   background: var(--vcl-color-surface);
   color: var(--vcl-color-text-secondary);
@@ -86,17 +86,17 @@
   align-items: center;
   justify-content: center;
   position: relative;
-  padding: 0 var(--vcl-space-2);
+  padding: 0 var(--vcl-space-8px);
   /* touch-exempt: 色板行里的小胶囊（22px 高），放大视觉会撑破色板行；
      可点区改由 ::before 扩到 24px（WCAG 2.5.8 下限） */
   height: calc(22px * var(--vcl-scale));
-  border: 1px solid var(--vcl-color-border);
+  border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-sm);
   background: transparent;
-  font-size: calc(13px * var(--vcl-scale));
+  font-size: var(--vcl-font-13);
   color: var(--vcl-color-text-muted);
   cursor: pointer;
-  transition: all var(--vcl-transition-fast);
+  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, height var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
 }
 /* a11y-target：热区固定 24px，不得随 --vcl-scale 缩水（伪元素不占布局） */
 .transparent-btn::before {
@@ -111,7 +111,7 @@
 /* 垂直光学对齐：不写死补偿值，引 --vcl-ink-dy（inkCenter.ts 运行期量字体墨迹算出，
    标准字体≈0、异常字体自适应）；未接入回落 0 = 纯 flex 居中基线 */
 .transparent-btn-text {
-  transform: translateY(var(--vcl-ink-dy, 0));
+  transform: translateY(var(--vcl-ink-dy));
 }
 @media (hover: hover) {
   .transparent-btn:hover {
@@ -129,9 +129,9 @@
 .panel-preview {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-3);
-  padding: var(--vcl-space-2) var(--vcl-space-3);
-  border-bottom: 1px solid var(--vcl-color-border-light);
+  gap: var(--vcl-space-12px);
+  padding: var(--vcl-space-8px) var(--vcl-space-12px);
+  border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
   flex-shrink: 0;
 }
 .preview-icon-bg {
@@ -162,7 +162,7 @@
 }
 .preset-colors {
   display: flex;
-  gap: var(--vcl-space-1);
+  gap: var(--vcl-space-4px);
   margin-inline-start: auto;
   flex-shrink: 0;
   align-items: center;
@@ -170,10 +170,10 @@
 .preset-dot {
   width: calc(16px * var(--vcl-scale));
   height: calc(16px * var(--vcl-scale));
-  border-radius: 50%;
-  border: 2px solid transparent;
+  border-radius: var(--vcl-radius-circle);
+  border: var(--vcl-border-w-strong) solid transparent;
   cursor: pointer;
-  transition: all var(--vcl-transition-fast);
+  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, width var(--vcl-duration-fast) ease, height var(--vcl-duration-fast) ease;
 }
 @media (hover: hover) {
   .preset-dot:hover {
@@ -185,14 +185,14 @@
   transform: scale(1.25);
 }
 .panel-preview .confirm-btn {
-  padding: var(--vcl-space-1) var(--vcl-space-3);
+  padding: var(--vcl-space-4px) var(--vcl-space-12px);
   /* 触控热区下限：预览行高 40px，按钮提到 44px 不会撑破行高 */
   min-height: var(--vcl-touch-target);
   border: none;
   border-radius: var(--vcl-radius-sm);
   background: var(--vcl-color-primary);
-  color: white;
-  font-size: calc(14px * var(--vcl-scale));
+  color: var(--vcl-color-text-inverse);
+  font-size: var(--vcl-font-14);
   white-space: nowrap;
   cursor: pointer;
   transition: opacity var(--vcl-transition-fast);
@@ -210,15 +210,15 @@
   background: var(--vcl-color-bg);
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(calc(54px * var(--vcl-scale)), 1fr));
-  gap: var(--vcl-space-1);
-  padding: var(--vcl-space-1);
+  gap: var(--vcl-space-4px);
+  padding: var(--vcl-space-4px);
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--vcl-color-border) transparent;
 }
 /* 自定义滚动条样式 */
 .panel-icons::-webkit-scrollbar {
-  width: var(--vcl-space-1);
+  width: var(--vcl-space-4px);
 }
 .panel-icons::-webkit-scrollbar-track {
   background: transparent;
@@ -245,15 +245,16 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--vcl-space-1);
-  padding: var(--vcl-space-1) var(--vcl-space-1);
-  border: 1px solid transparent;
+  gap: var(--vcl-space-4px);
+  padding: var(--vcl-space-4px) var(--vcl-space-4px);
+  border: var(--vcl-border-w) solid transparent;
   border-radius: var(--vcl-radius-md);
-  font-size: calc(13px * var(--vcl-scale));
+  font-size: var(--vcl-font-13);
+  line-height: var(--vcl-text-body-line);
   color: var(--vcl-color-text-secondary);
   background: transparent;
   cursor: pointer;
-  transition: all var(--vcl-transition-fast);
+  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
   font-family: inherit;
 }
 @media (hover: hover) {
@@ -270,7 +271,7 @@
   grid-column: 1 / -1;
   text-align: center;
   color: var(--vcl-color-text-muted);
-  padding: var(--vcl-space-5);
+  padding: var(--vcl-space-20px);
   font-size: var(--vcl-text-control-size);
   line-height: var(--vcl-text-control-line);
 }
@@ -288,16 +289,16 @@
 }
 .picker-panel.drop-enter-from {
   opacity: 0;
-  transform: translateY(calc(-1 * var(--vcl-space-2))) scale(0.97);
+  transform: translateY(calc(-1 * var(--vcl-space-8px))) scale(0.97);
 }
 .picker-panel.drop-leave-to {
   opacity: 0;
-  transform: translateY(calc(-1 * var(--vcl-space-1))) scale(0.97);
+  transform: translateY(calc(-1 * var(--vcl-space-4px))) scale(0.97);
 }
 /* 向上展开时动画方向反转 */
 .picker-panel.flip-up.drop-enter-from {
-  transform: translateY(var(--vcl-space-2)) scale(0.97);
+  transform: translateY(var(--vcl-space-8px)) scale(0.97);
 }
 .picker-panel.flip-up.drop-leave-to {
-  transform: translateY(var(--vcl-space-1)) scale(0.97);
+  transform: translateY(var(--vcl-space-4px)) scale(0.97);
 }

@@ -2,16 +2,16 @@
 .confirm-body {
   display: flex;
   align-items: flex-start;
-  gap: var(--vcl-space-3);
-  margin: var(--vcl-space-1) 0 0;
-  padding: var(--vcl-space-4) calc(16px * var(--vcl-scale));
+  gap: var(--vcl-space-12px);
+  margin: var(--vcl-space-4px) 0 0;
+  padding: var(--vcl-space-16px) var(--vcl-space-16px);
   border-radius: var(--vcl-radius-md);
   border-inline-start: 4px solid;
 }
 .confirm-msg {
   margin: 0;
-  line-height: 1.7;
-  font-size: calc(15px * var(--vcl-scale));
+  line-height: var(--vcl-leading-loose);
+  font-size: var(--vcl-font-15);
   color: var(--vcl-color-text);
   flex: 1;
 }
@@ -20,23 +20,24 @@
 .confirm-footer {
   display: flex;
   justify-content: flex-end;
-  gap: var(--vcl-space-3);
+  gap: var(--vcl-space-12px);
   width: 100%;
-  margin-top: var(--vcl-space-3);
-  padding: calc(16px * var(--vcl-scale)) 0 0;
-  border-top: 1px solid var(--vcl-color-border-light);
+  margin-top: var(--vcl-space-12px);
+  padding: var(--vcl-space-16px) 0 0;
+  border-top: var(--vcl-border-w) solid var(--vcl-color-border-light);
 }
 .confirm-btn {
   display: inline-flex;
   align-items: center;
-  gap: var(--vcl-space-2);
-  padding: var(--vcl-space-2) calc(22px * var(--vcl-scale));
+  gap: var(--vcl-space-8px);
+  padding: var(--vcl-space-8px) calc(22px * var(--vcl-scale));
   border-radius: var(--vcl-radius-md);
-  border: 1px solid var(--vcl-color-border);
-  font-size: calc(15px * var(--vcl-scale));
+  border: var(--vcl-border-w) solid var(--vcl-color-border);
+  font-size: var(--vcl-font-15);
+  line-height: var(--vcl-text-subtitle-line);
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease, filter var(--vcl-duration-fast) ease;
   background: var(--vcl-color-bg);
   color: var(--vcl-color-text);
 }
@@ -79,24 +80,24 @@
    压白字对比度仅 2.77 不达标）；本条优先级高于 Button 的 .btn-danger，必须同步 */
 .confirm-btn.btn-danger {
   border-color: var(--vcl-color-danger-border);
-  background: var(--vcl-color-danger-solid, var(--vcl-color-danger));
-  color: #fff;
+  background: var(--vcl-color-danger-solid);
+  color: var(--vcl-color-text-inverse);
 }
 @media (hover: hover) {
   .confirm-btn.btn-danger:hover {
-    background: var(--vcl-color-danger-solid-hover, var(--vcl-color-danger-hover));
+    background: var(--vcl-color-danger-solid-hover);
   }
 }
 
 /* warning —— 同上，实心底压白字用 solid 令牌 */
 .confirm-btn.btn-warning {
   border-color: var(--vcl-color-warning-border);
-  background: var(--vcl-color-warning-solid, var(--vcl-color-warning));
-  color: #fff;
+  background: var(--vcl-color-warning-solid);
+  color: var(--vcl-color-text-inverse);
 }
 @media (hover: hover) {
   .confirm-btn.btn-warning:hover {
-    background: var(--vcl-color-warning-solid-hover, var(--vcl-color-warning-text));
+    background: var(--vcl-color-warning-solid-hover);
   }
 }
 
@@ -104,7 +105,7 @@
 .confirm-btn.btn-primary {
   border-color: var(--vcl-color-info-border);
   background: var(--vcl-color-primary);
-  color: #fff;
+  color: var(--vcl-color-text-inverse);
 }
 @media (hover: hover) {
   .confirm-btn.btn-primary:hover {

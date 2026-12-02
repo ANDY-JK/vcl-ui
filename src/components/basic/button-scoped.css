@@ -1,18 +1,41 @@
+/* 可配置旋钮（L4，契约 §6）：
+   --vcl-btn-height-sm  小号按钮盒高
+   --vcl-btn-height-md  中号按钮盒高
+   --vcl-btn-height-lg  大号按钮盒高
+   --vcl-btn-pad-x-sm   小号按钮横向内距
+   --vcl-btn-pad-x-md   中号按钮横向内距
+   --vcl-btn-pad-x-lg   大号按钮横向内距
+   ⚠ 默认值以改造前的渲染值为准（契约 §8：本轮只改值的表达方式）：
+   lg 盒高 42px、sm 横向内距 12px 与 §4 的 44 / 10 不同，属既有设计，
+   本轮不借「对齐三档」之名改默认档；宿主需要对齐时覆盖这两个旋钮即可。 */
 .base-btn {
+  --vcl-btn-height-sm: var(--vcl-control-h-sm);
+  --vcl-btn-height-md: var(--vcl-control-h-md);
+  --vcl-btn-height-lg: calc(var(--vcl-ctrl-height) + 6px * var(--vcl-scale));
+  --vcl-btn-pad-x-sm: var(--vcl-space-12px);
+  --vcl-btn-pad-x-md: var(--vcl-control-px-md);
+  --vcl-btn-pad-x-lg: var(--vcl-control-px-lg);
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
   /* 触控热区下限：文字钮（如「确定」）宽度随内容走，这里给宽度也兜一个下限
      （桌面 32px = 现状多数按钮的宽度，窄屏/触屏 44px） */
   min-width: var(--vcl-touch-target);
-  border: 1.5px solid transparent;
+  border: var(--vcl-border-w-control) solid transparent;
   border-radius: var(--vcl-radius-md);
   font-weight: 500;
   cursor: pointer;
   user-select: none;
   white-space: nowrap;
-  transition: all var(--vcl-transition-fast);
+  transition:
+    color var(--vcl-duration-fast) ease,
+    background-color var(--vcl-duration-fast) ease,
+    border-color var(--vcl-duration-fast) ease,
+    box-shadow var(--vcl-duration-fast) ease,
+    opacity var(--vcl-duration-fast) ease,
+    transform var(--vcl-duration-fast) ease;
 }
 
 .base-btn:disabled {
@@ -22,30 +45,32 @@
 
 /* 尺寸 — 弹性高度，移动端不小于 44px 触控标准 */
 .btn-sm {
-  height: calc(32px * var(--vcl-scale));
-  /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px = 现状，窄屏/触屏 44px。
+  height: var(--vcl-btn-height-sm);
+  /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 24px 兜底，触屏 44px。
      热区尺寸是实际渲染值，不与 --vcl-scale 相乘。 */
   min-height: var(--vcl-touch-target);
-  padding: 0 calc(12px * var(--vcl-scale));
+  padding: 0 var(--vcl-btn-pad-x-sm);
   /* 2026-10-01：原 15px 与 btn-md 的 ctrl-font-size(14) 倒挂（小按钮字比中按钮大），
      档位递减正序 sm13 < md14 < lg15 */
-  font-size: var(--vcl-fs-13);
+  font-size: var(--vcl-control-font-sm);
+  /* 默认档不漂移：小号圆角保持改造前的 --vcl-radius-sm(4px)。
+     与 md/lg 的 8px 不同是既有设计（小盒配小圆角），本轮只改表达方式、不改值。 */
   border-radius: var(--vcl-radius-sm);
 }
 .btn-md {
-  height: var(--vcl-ctrl-height, calc(42px * var(--vcl-scale)));
-  /* 触控热区：桌面 32px（现状 42px 不变），窄屏/触屏 44px */
+  height: var(--vcl-btn-height-md);
+  /* 触控热区：桌面 24px 兜底（盒高 36px 高于它，不影响），触屏 44px */
   min-height: var(--vcl-touch-target);
-  padding: 0 var(--vcl-ctrl-padding-x, calc(14px * var(--vcl-scale)));
-  font-size: var(--vcl-ctrl-font-size, calc(14px * var(--vcl-scale)));
-  border-radius: var(--vcl-ctrl-radius, var(--vcl-radius-md));
+  padding: 0 var(--vcl-btn-pad-x-md);
+  font-size: var(--vcl-control-font-md);
+  border-radius: var(--vcl-ctrl-radius);
 }
 .btn-lg {
-  height: calc(var(--vcl-ctrl-height, calc(42px * var(--vcl-scale))) + 6px * var(--vcl-scale));
-  /* 触控热区：桌面 32px（现状 48px 不变），窄屏/触屏 44px */
+  height: var(--vcl-btn-height-lg);
+  /* 触控热区：桌面 24px 兜底（盒高 44px 高于它，不影响），触屏 44px */
   min-height: var(--vcl-touch-target);
-  padding: 0 calc(var(--vcl-ctrl-padding-x, calc(14px * var(--vcl-scale))) + 4px * var(--vcl-scale));
-  font-size: calc(var(--vcl-ctrl-font-size, calc(14px * var(--vcl-scale))) + 1px * var(--vcl-scale));
+  padding: 0 var(--vcl-btn-pad-x-lg);
+  font-size: var(--vcl-control-font-lg);
 }
 /* 触屏档 sm 盒体被 44px 热区撑高（28.8 → 44），字号同步提到控件正文档，
    否则 11.7px 小字悬在 44px 空盒中，视觉比例失衡 */
@@ -60,7 +85,7 @@
   /* 同 btn-danger 口径：实心底用 -solid 令牌而非基色。
      主色基色压白字实测 4.28，低于 AA 4.5；solid 档 5.84 达标。 */
   background: var(--vcl-color-primary-solid);
-  color: white;
+  color: var(--vcl-color-text-inverse);
   border-color: var(--vcl-color-primary-solid);
 }
 /* 按下态（第三档）：不用 :hover 顶替 —— 触屏没有 hover，按下必须有独立反馈 */
@@ -85,6 +110,10 @@
     background: var(--vcl-color-border);
   }
 }
+/* 按下态：触屏没有 hover，按下必须有独立反馈（比 hover 再深一档，只动底色） */
+.btn-secondary:active:not(:disabled) {
+  background: var(--vcl-color-border-dark);
+}
 
 .btn-outline {
   /* 描边按钮的文字用主题自适应主色：亮色压白底 5.84、暗色压暗底 4.83，两端都过 AA。
@@ -100,23 +129,28 @@
     background: var(--vcl-color-primary-light);
   }
 }
+/* 按下态：描边按钮没有更深一档的底色令牌（亮/暗两套 primary-light 在暗色下同值），
+   改用 transform 压一下，两套主题都能看见，且不动布局 */
+.btn-outline:active:not(:disabled) {
+  transform: scale(0.97);
+}
 
 .btn-danger {
   /* 用 --vcl-color-danger-solid（实心底色专用）而非 --vcl-color-danger：
      后者在暗色下会被提亮为 #f87171，压白字实测对比度仅 2.77（不达标） */
-  background: var(--vcl-color-danger-solid, var(--vcl-color-danger));
-  color: white;
-  border-color: var(--vcl-color-danger-solid, var(--vcl-color-danger));
+  background: var(--vcl-color-danger-solid);
+  color: var(--vcl-color-text-inverse);
+  border-color: var(--vcl-color-danger-solid);
 }
 @media (hover: hover) {
   .btn-danger:hover:not(:disabled) {
-    background: var(--vcl-color-danger-solid-hover, var(--vcl-color-danger-hover));
-    border-color: var(--vcl-color-danger-solid-hover, var(--vcl-color-danger-hover));
+    background: var(--vcl-color-danger-solid-hover);
+    border-color: var(--vcl-color-danger-solid-hover);
   }
 }
 .btn-danger:active:not(:disabled) {
-  background: var(--vcl-color-danger-solid-active, var(--vcl-color-danger-hover));
-  border-color: var(--vcl-color-danger-solid-active, var(--vcl-color-danger-hover));
+  background: var(--vcl-color-danger-solid-active);
+  border-color: var(--vcl-color-danger-solid-active);
 }
 
 .btn-ghost {
@@ -129,6 +163,11 @@
     background: var(--vcl-color-bg-alt);
     color: var(--vcl-color-text);
   }
+}
+/* 按下态：比 hover 的 bg-alt 再深一档（border 色），触屏也能看见反馈 */
+.btn-ghost:active:not(:disabled) {
+  background: var(--vcl-color-border);
+  color: var(--vcl-color-text);
 }
 
 /* 通栏 */

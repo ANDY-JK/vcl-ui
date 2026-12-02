@@ -19,7 +19,7 @@
      此前 RTL 下浮动标签仍贴左（实测 #/input 路由 label 在左侧、被侧栏遮挡），
      因为这条**基类**规则覆盖了组件级的同名逻辑属性（同优先级、基类更晚生效）。
      改这一处，Input / Select 等所有用浮动标签的组件一并生效。 */
-  inset-inline-start: var(--vcl-ctrl-padding-x, calc(14px * var(--vcl-scale)));
+  inset-inline-start: var(--vcl-ctrl-padding-x);
   top: 50%;
   transform: translateY(-50%);
   /* 字号保 12px 可读下限：1024（scale=0.55）下原 7.7px 比输入正文还小，
@@ -28,7 +28,7 @@
   font-size: max(12px, calc(14px * var(--vcl-scale)));
   color: var(--vcl-color-text-muted);
   pointer-events: none;
-  transition: all var(--vcl-transition-fast);
+  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, max-width var(--vcl-duration-fast) ease, inset var(--vcl-duration-fast) ease;
   /* 只加字号不加行高时 12px 字上下各被裁约 1px（1.35 才容得下下伸墨迹） */
   line-height: 1.35;
   white-space: nowrap;
@@ -46,7 +46,7 @@
   line-height: 1.35;
   color: var(--vcl-color-primary-on-surface);
   background: var(--fl-label-bg, var(--vcl-color-surface));
-  padding: 0 var(--vcl-space-1);
-  inset-inline-start: calc(var(--vcl-ctrl-padding-x, calc(14px * var(--vcl-scale))) - 4px * var(--vcl-scale));
+  padding: 0 var(--vcl-space-4px);
+  inset-inline-start: calc(var(--vcl-ctrl-padding-x) - 4px * var(--vcl-scale));
   z-index: 2;
 }

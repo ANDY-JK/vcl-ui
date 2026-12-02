@@ -107,17 +107,17 @@ async function handleSubmit(data: Record<string, unknown>): Promise<void> {
   min-height: calc(200px * var(--vcl-scale));
 }
 .frv-state {
-  padding: calc(40px * var(--vcl-scale)) 0;
+  padding: var(--vcl-space-40px) 0;
   text-align: center;
-  color: var(--vcl-color-text-muted, #94a3b8);
+  color: var(--vcl-color-text-muted);
 }
 .frv-error {
   color: var(--vcl-color-danger-on-surface);
 }
 .frv-done {
-  font-size: var(--vcl-fs-16);
-  line-height: 1.4;
+  font-size: var(--vcl-font-16);
+  line-height: var(--vcl-leading-snug);
   font-weight: 600;
-  color: var(--vcl-color-success, #059669);
+  color: var(--vcl-color-success);
 }
 </style>

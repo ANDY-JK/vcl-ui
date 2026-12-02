@@ -370,7 +370,7 @@ function isExpanded(key: string | number) {
 const levelStyle = computed(() => {
   const fontSize = `calc(${Math.max(10, 14 * Math.pow(0.85, props.level)).toFixed(1)}px * var(--vcl-scale))`
   const opacity = Math.max(0.4, 1 - 0.12 * props.level)
-  const paddingLeft = `calc(${props.level} * var(--vcl-space-4))`
+  const paddingLeft = `calc(${props.level} * var(--vcl-space-16px))`
   return { fontSize, opacity, paddingLeft }
 })
 </script>

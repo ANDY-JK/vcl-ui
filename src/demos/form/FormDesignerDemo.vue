@@ -104,22 +104,22 @@ const configPreview = computed(() => {
 /* 尺寸一律走设计令牌或 calc(Npx * var(--vcl-scale)) —— 闸口 check:css-scale 会拦硬编码 px。
    这里用令牌优先（间距/圆角），字号用 calc 缩放（令牌里没有对应字号档）。 */
 .fd-demo {
-  padding: var(--vcl-space-4);
+  padding: var(--vcl-space-16px);
 }
 .fd-demo-tip {
   color: var(--vcl-color-text-secondary, #666);
   line-height: 1.7;
-  margin-bottom: var(--vcl-space-4);
+  margin-bottom: var(--vcl-space-16px);
 }
 .fd-demo-note {
   color: var(--vcl-color-text-secondary, #666);
   font-size: calc(13px * var(--vcl-scale));
-  margin: var(--vcl-space-2) 0;
+  margin: var(--vcl-space-8px) 0;
 }
 .fd-demo-json {
   max-height: calc(260px * var(--vcl-scale));
   overflow: auto;
-  padding: var(--vcl-space-3);
+  padding: var(--vcl-space-12px);
   border-radius: calc(6px * var(--vcl-scale));
   background: var(--vcl-color-fill-quaternary, #f6f8fa);
   border: 1px solid var(--vcl-color-border, #e5e7eb);
@@ -129,14 +129,14 @@ const configPreview = computed(() => {
   word-break: break-all;
 }
 .fd-demo-render {
-  margin-top: var(--vcl-space-3);
-  padding: var(--vcl-space-4);
+  margin-top: var(--vcl-space-12px);
+  padding: var(--vcl-space-16px);
   border: 1px dashed var(--vcl-color-border, #e5e7eb);
   border-radius: calc(8px * var(--vcl-scale));
 }
 h2.fd-demo-sub {
-  margin-top: var(--vcl-space-6);
-  margin-bottom: var(--vcl-space-2);
+  margin-top: var(--vcl-space-20px);
+  margin-bottom: var(--vcl-space-8px);
   font-size: calc(15px * var(--vcl-scale));
 }
 </style>

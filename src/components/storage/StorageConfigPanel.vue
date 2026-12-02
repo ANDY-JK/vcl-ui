@@ -141,23 +141,23 @@ function save(): void {
 .scp-panel {
   display: flex;
   flex-direction: column;
-  gap: var(--vcl-space-2);
-  padding: var(--vcl-space-4);
-  border: 1px solid var(--vcl-color-border);
+  gap: var(--vcl-space-8px);
+  padding: var(--vcl-space-16px);
+  border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-md);
   background: var(--vcl-color-surface);
-  margin: var(--vcl-space-2) 0;
+  margin: var(--vcl-space-8px) 0;
 }
 .scp-row {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-3);
+  gap: var(--vcl-space-12px);
   flex-wrap: wrap;
 }
 .scp-label {
   flex-shrink: 0;
   width: calc(88px * var(--vcl-scale));
-  font-size: calc(14px * var(--vcl-scale));
+  font-size: var(--vcl-font-14);
   line-height: var(--vcl-text-control-line);
   color: var(--vcl-color-text-secondary);
   text-align: right;
@@ -165,8 +165,9 @@ function save(): void {
 .scp-option {
   display: inline-flex;
   align-items: center;
-  gap: var(--vcl-space-1);
-  font-size: calc(14px * var(--vcl-scale));
+  gap: var(--vcl-space-4px);
+  font-size: var(--vcl-font-14);
+  line-height: var(--vcl-text-control-line);
   cursor: pointer;
 }
 .scp-input {
@@ -175,17 +176,17 @@ function save(): void {
 }
 .scp-tip {
   margin: 0;
-  font-size: calc(13px * var(--vcl-scale));
+  font-size: var(--vcl-font-13);
   color: var(--vcl-color-text-muted);
-  line-height: 1.5;
+  line-height: var(--vcl-leading-normal);
 }
 .scp-error {
   color: var(--vcl-color-danger-on-surface);
-  font-size: calc(14px * var(--vcl-scale));
+  font-size: var(--vcl-font-14);
   line-height: var(--vcl-text-control-line);
 }
 .scp-actions {
   display: flex;
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
 }
 </style>

@@ -273,30 +273,31 @@ const canFillAgain = computed(() => formSchema.value?.submitMode === 'multiple')
   /* 与 FormBuilder 的 1080 成品上限同口径（此前 720 双重收窄，宽屏只剩中间一条） */
   max-width: calc(1080px * var(--vcl-scale));
   margin: 0 auto;
-  padding: calc(24px * var(--vcl-scale)) calc(16px * var(--vcl-scale));
+  padding: var(--vcl-space-24px) var(--vcl-space-16px);
 }
 .fsv-state {
-  padding: calc(48px * var(--vcl-scale)) 0;
+  padding: var(--vcl-space-48px) 0;
 }
 .fsv-title {
-  margin: 0 0 calc(4px * var(--vcl-scale));
-  font-size: var(--vcl-fs-20);
+  margin: 0 0 var(--vcl-space-4px);
+  font-size: var(--vcl-font-20);
   line-height: var(--vcl-text-heading-line);
   font-weight: 700;
-  color: var(--vcl-color-text, #1e293b);
+  color: var(--vcl-color-text);
 }
 .fsv-desc {
-  margin: 0 0 calc(20px * var(--vcl-scale));
-  font-size: var(--vcl-fs-13);
-  line-height: 1.7;
-  color: var(--vcl-color-text-secondary, #64748b);
+  margin: 0 0 var(--vcl-space-20px);
+  font-size: var(--vcl-font-13);
+  line-height: var(--vcl-leading-loose);
+  color: var(--vcl-color-text-secondary);
 }
 .fsv-error {
-  margin: 0 0 calc(12px * var(--vcl-scale));
-  padding: calc(8px * var(--vcl-scale)) calc(12px * var(--vcl-scale));
-  border-radius: var(--vcl-radius-sm, calc(6px * var(--vcl-scale)));
-  background: var(--vcl-color-danger-light, #fef2f2);
+  margin: 0 0 var(--vcl-space-12px);
+  padding: var(--vcl-space-8px) var(--vcl-space-12px);
+  border-radius: var(--vcl-radius-sm);
+  background: var(--vcl-color-danger-light);
   color: var(--vcl-color-danger-on-surface);
-  font-size: var(--vcl-fs-13);
+  font-size: var(--vcl-font-13);
+  line-height: var(--vcl-text-body-line);
 }
 </style>

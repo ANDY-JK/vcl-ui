@@ -107,7 +107,7 @@ function pushOne() {
 .nc-demo-bar {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-3);
+  gap: var(--vcl-space-12px);
   /* 窄屏换行：横向 flex 行不换行时，文字项会被压到 min-content（中文 1 字宽 → 竖排） */
   flex-wrap: wrap;
 }
@@ -117,7 +117,7 @@ function pushOne() {
   color: var(--vcl-color-text-muted);
 }
 .nc-demo-btn {
-  padding: 0 var(--vcl-space-3);
+  padding: 0 var(--vcl-space-12px);
   height: calc(28px * var(--vcl-scale));
   /* 触控热区（WCAG 2.5.8）：28 × scale 在窄屏会掉到 22px，min-height 托住下限 */
   min-height: var(--vcl-touch-target);

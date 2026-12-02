@@ -74,16 +74,17 @@
      写 0 为默认：未接入 inkCenter 的宿主维持基线，不静默偏移。 */
   --vcl-ink-dy: 0;
 
-  /* 间距 — 全站同尺：--vcl-scale 驱动，100vw/1920px 纯连续等比，≥1920 与旧版逐像素一致 */
-  --vcl-space-1: calc(4px * var(--vcl-scale));
-  --vcl-space-2: calc(8px * var(--vcl-scale));
-  --vcl-space-3: calc(12px * var(--vcl-scale));
-  --vcl-space-4: calc(16px * var(--vcl-scale));
-  --vcl-space-5: calc(20px * var(--vcl-scale));
-  --vcl-space-6: calc(20px * var(--vcl-scale));
-  --vcl-space-8: calc(24px * var(--vcl-scale));
-  --vcl-space-10: calc(32px * var(--vcl-scale));
-  --vcl-space-12: calc(40px * var(--vcl-scale));
+  /* ===== 密度档（L3，2026-12-01，契约 §5）=====
+     默认档 = 不写属性或 data-vcl-density="default"，均取 1。
+     密度只影响间距与控件盒高/横向内距；字号、圆角、边框宽度、断点、z-index、
+     --vcl-touch-target 一律不乘（WCAG 2.5.8 量的是实际渲染值）。
+     间距/控件令牌本身声明在下方 ":root, [data-vcl-density]" 组里（属性挂哪个元素，
+     令牌就在哪个元素重算），此处只给因子。 */
+  --vcl-density: 1;
+
+  /* 间距标尺（L3）——名字里的数字 = 像素值，不是序号；像素值进名字才能让迁移幂等。
+     0 / 1px / 2px / 4px+ 与控件度量统一下沉到下方 ":root, [data-vcl-density]" 组，
+     旧的序号式间距名已按契约 §9.2 一次性改名（不留别名）。 */
   /* 主色调 — 稳重蓝 */
   --vcl-color-primary: #4f6ef7;
   --vcl-color-primary-rgb: 79, 110, 247;
@@ -189,29 +190,42 @@
      CSS 同级声明后者胜出，它把上方 --vcl-scale 驱动的间距整段架空了一轮——
      上一轮「间距跟着视口缩放」的改造实际从未生效，这正是「看不出变化」的隐形原因之一。 */
 
-  /* 圆角 — 与盒子同尺：盒子缩小而圆角不变会让小视口控件显得「圆头圆脑」 */
-  --vcl-radius-sm: calc(4px * var(--vcl-scale));
+  /* 圆角 — 与盒子同尺：盒子缩小而圆角不变会让小视口控件显得「圆头圆脑」。
+     [2026-12-01] 补齐 pill / circle：药丸与圆形一律引令牌，不再裸写 999px / 50%。 */
+  --vcl-radius-xs: calc(4px * var(--vcl-scale));
+  --vcl-radius-sm: calc(4px * var(--vcl-scale)); /* 与 xs 同值；新代码用 xs */
   --vcl-radius-md: calc(8px * var(--vcl-scale));
   --vcl-radius-lg: calc(12px * var(--vcl-scale));
   --vcl-radius-xl: calc(16px * var(--vcl-scale));
+  --vcl-radius-pill: 999px;
+  --vcl-radius-circle: 50%;
 
-  /* ===== 字体档位族（2026-09-29 新增）=====
-     与全站同尺：--vcl-scale 驱动，100vw/1280px 纯连续等比，无固定段。
-     恒定原则：N≤10 已是可读性边缘，恒定不缩（等比收小后不足 9px 会糊）；
-     1280 基准下桌面区间（≥1024 宽，scale≥0.8）恒定档与缩放档无层级倒挂。
-     组件字号一律引 var(--fs-N) 或 calc(Npx * var(--vcl-scale))，不要再写 font-size: Npx。 */
-  --vcl-fs-9: 9px;
-  --vcl-fs-10: 10px;
-  --vcl-fs-11: calc(11px * var(--vcl-scale));
-  --vcl-fs-12: calc(12px * var(--vcl-scale));
-  --vcl-fs-13: calc(13px * var(--vcl-scale));
-  --vcl-fs-14: calc(14px * var(--vcl-scale));
-  --vcl-fs-15: calc(15px * var(--vcl-scale));
-  --vcl-fs-16: calc(16px * var(--vcl-scale));
-  --vcl-fs-18: calc(18px * var(--vcl-scale));
-  --vcl-fs-20: calc(20px * var(--vcl-scale));
-  --vcl-fs-22: calc(22px * var(--vcl-scale));
-  --vcl-fs-28: calc(28px * var(--vcl-scale));
+  /* 边框宽度 — 固定值，不参与缩放（2px 以内缩放只会亚像素糊）。
+     3px / 5px 属装饰（进度条内高、下划线），不用这组令牌。 */
+  --vcl-border-w: 1px;
+  --vcl-border-w-control: 1.5px;
+  --vcl-border-w-strong: 2px;
+  --vcl-border-w-focus: 2px;
+
+  /* ===== 字体档位族（L3，2026-12-01 由 --fs-* 改名）=====
+     与全站同尺：--vcl-font-scale 驱动（文字只有**一个**旋钮，改一行全身跟随）。
+     恒定原则：9 / 10px 是**可读性下限**（见 docs/字体标尺方案.md），恒定不缩
+     —— 等比收小后不足 9px 会糊；其余档位乘 --vcl-font-scale。
+     旧的 --fs-* 序号名已按契约 §9.1 一次性改名，不留别名。
+     组件字号一律引 var(--vcl-font-N) 或 calc(Npx * var(--vcl-font-scale))，不要再写 font-size: Npx。 */
+  --vcl-font-scale: var(--vcl-scale);
+  --vcl-font-9: 9px;
+  --vcl-font-10: 10px;
+  --vcl-font-11: calc(11px * var(--vcl-font-scale));
+  --vcl-font-12: calc(12px * var(--vcl-font-scale));
+  --vcl-font-13: calc(13px * var(--vcl-font-scale));
+  --vcl-font-14: calc(14px * var(--vcl-font-scale));
+  --vcl-font-15: calc(15px * var(--vcl-font-scale));
+  --vcl-font-16: calc(16px * var(--vcl-font-scale));
+  --vcl-font-18: calc(18px * var(--vcl-font-scale));
+  --vcl-font-20: calc(20px * var(--vcl-font-scale));
+  --vcl-font-22: calc(22px * var(--vcl-font-scale));
+  --vcl-font-28: calc(28px * var(--vcl-font-scale));
 
   /* ===== 复合字体标尺（2026-11-07 新增，经确认）=====
      一条「档位」= 字号 + 行高 + 字距 成组声明，配套 src/components/type-scale.css 的
@@ -230,92 +244,75 @@
 
      小字加正字距、大字归零（低字号下字距过紧会糊成一团）。
 
-     ⚠ 刻意不设 64/56/48/40/32 的 Display 档：`grep -ro "var(--vcl-fs-N)" src` 实测
+     ⚠ 刻意不设 64/56/48/40/32 的 Display 档：`grep -ro "var(--fs-N)" src` 实测
      全库最大用量 28px 仅 1 处、22px 4 处、18px 6 处 —— 设了就是没人用的死档位。
      要加新档位必须有真实引用计数撑着，不许「为完整性」预先铺满。 */
-  --vcl-text-caption-size: var(--vcl-fs-11);
-  --vcl-text-caption-line: calc(15px * var(--vcl-scale));
+  --vcl-text-caption-size: var(--vcl-font-11);
+  --vcl-text-caption-line: calc(15px * var(--vcl-font-scale));
   --vcl-text-caption-tracking: 0.2px;
-  --vcl-text-label-size: var(--vcl-fs-12);
-  --vcl-text-label-line: calc(16px * var(--vcl-scale));
+  --vcl-text-label-size: var(--vcl-font-12);
+  --vcl-text-label-line: calc(16px * var(--vcl-font-scale));
   --vcl-text-label-tracking: 0.1px;
-  --vcl-text-body-size: var(--vcl-fs-13);
-  --vcl-text-body-line: calc(20px * var(--vcl-scale));
+  --vcl-text-body-size: var(--vcl-font-13);
+  --vcl-text-body-line: calc(20px * var(--vcl-font-scale));
   --vcl-text-body-tracking: 0;
   --vcl-text-control-size: var(--vcl-ctrl-font-size);
-  --vcl-text-control-line: calc(20px * var(--vcl-scale));
+  --vcl-text-control-line: calc(20px * var(--vcl-font-scale));
   --vcl-text-control-tracking: 0;
-  --vcl-text-heading-size: var(--vcl-fs-20);
-  --vcl-text-heading-line: calc(28px * var(--vcl-scale));
+  --vcl-text-heading-size: var(--vcl-font-20);
+  --vcl-text-heading-line: calc(28px * var(--vcl-font-scale));
   --vcl-text-heading-tracking: 0;
   /* 2026-11-07 补两档：15 与 18 有真实用量（实测 5 处 / 6 处，跨 5 / 4 个文件），
      且原先是「有字号无行高」的重灾区之一 —— 没有对应档位就只能继续手写飘忽的行高。
      22 与 28 暂不铺：各 4 处 / 1 处，且 28 只有页标题在用，等真出现第二批用法再加。 */
-  --vcl-text-subtitle-size: var(--vcl-fs-15);
-  --vcl-text-subtitle-line: calc(22px * var(--vcl-scale));
+  --vcl-text-subtitle-size: var(--vcl-font-15);
+  --vcl-text-subtitle-line: calc(22px * var(--vcl-font-scale));
   --vcl-text-subtitle-tracking: 0;
-  --vcl-text-title-size: var(--vcl-fs-18);
-  --vcl-text-title-line: calc(26px * var(--vcl-scale));
+  --vcl-text-title-size: var(--vcl-font-18);
+  --vcl-text-title-line: calc(26px * var(--vcl-font-scale));
   --vcl-text-title-tracking: 0;
+
+  /* ===== 行高比例标尺（L3，契约 §3.2）=====
+     非角色文本（没走 --vcl-text-* 成组声明）一律从这五档取值；
+     裸写 1.25 / 1.3 / 1.35 / 1.55 属违规，迁移器记为 offGrid 由域组判断。 */
+  --vcl-leading-tight: 1.2;
+  --vcl-leading-snug: 1.4;
+  --vcl-leading-normal: 1.5;
+  --vcl-leading-relaxed: 1.6;
+  --vcl-leading-loose: 1.7;
 
   /* 控件统一尺寸 — 覆盖这些变量可全局调整所有表单控件。
      [2026-11-26 用户复判「控件太占地方」]：42px 高在信息密集的管理后台里偏松
      （Element/Ant Design 的默认控件高 32，Arco 36），收一档到 36；
-     触屏档另有 --vcl-touch-target(44px) 兜底，手指目标不受此档影响。 */
-  --vcl-ctrl-height: calc(36px * var(--vcl-scale));
-  --vcl-ctrl-font-size: calc(14px * var(--vcl-scale));
+     触屏档另有 --vcl-touch-target(44px) 兜底，手指目标不受此档影响。
+     盒高 / 横向内距随密度变化，故与 --vcl-control-* 一起声明在下方密度组；
+     字号与圆角不乘密度，留在这里。控件字号同样走 --vcl-font-scale（文字只有一个旋钮，
+     与 --vcl-text-control-line 同源，避免改 font-scale 时字号不跟、行高跟导致的排版失真）。 */
+  --vcl-ctrl-font-size: calc(14px * var(--vcl-font-scale));
   --vcl-ctrl-radius: var(--vcl-radius-md);
-  --vcl-ctrl-padding-x: calc(12px * var(--vcl-scale));
 
   /* 阴影 */
   --vcl-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
   --vcl-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
   --vcl-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
 
-  /* 动效 */
-  --vcl-transition-fast: 150ms ease;
-  --vcl-transition-normal: 200ms ease;
-  --vcl-transition-slow: 300ms ease;
+  /* 动效（L3）— 时长单列，供 transition/animation 的时间位单独引用；
+     --vcl-transition-* 继续存在，但收敛为「时长 + 默认缓动」的组合。 */
+  --vcl-duration-fast: 150ms;
+  --vcl-duration-normal: 200ms;
+  --vcl-duration-slow: 300ms;
+  --vcl-transition-fast: var(--vcl-duration-fast) ease;
+  --vcl-transition-normal: var(--vcl-duration-normal) ease;
+  --vcl-transition-slow: var(--vcl-duration-slow) ease;
 
-  /* ===== 减弱动效（F7，2026-09-30）=====
-     两条触发通道：① 宿主在 <html> 显式声明 data-vcl-motion="reduced"（投屏/晕动症等场景，
-     开关由宿主 UI 自行提供）；② 用户系统开启「减弱动态效果」且未声明 data-vcl-motion="full"
-     逃生口（full = 宿主明确要全动效，压过系统偏好）。不声明时库内动效照常。
-     覆盖两族：transition 走上方 --transition-* 令牌的域内重定义（组件全走令牌，零散改零收益）；
-     关键帧动画（spinner/shimmer/stripe/fade-in 等 15 处，多为 scoped 类）用通用选择器 + !important
-     压成 0.01ms 单次——scoped 编译选择器与外部选择器同特异性且源序在后，!important 是唯一能
-     稳定压过 scoped 样式的写法（仓内既有 48 处 !important 先例）。只收时长与次数，
-     不碰布局与终态透明度；取代 Loading/Skeleton 各自的本地 reduced 块（单一真源）。 */
-  :root[data-vcl-motion='reduced'] {
-    --vcl-transition-fast: 0.01ms;
-    --vcl-transition-normal: 0.01ms;
-    --vcl-transition-slow: 0.01ms;
-  }
-  :root[data-vcl-motion='reduced'] *,
-  :root[data-vcl-motion='reduced'] *::before,
-  :root[data-vcl-motion='reduced'] *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :root:not([data-vcl-motion='full']) {
-      --vcl-transition-fast: 0.01ms;
-      --vcl-transition-normal: 0.01ms;
-      --vcl-transition-slow: 0.01ms;
-    }
-    :root:not([data-vcl-motion='full']) *,
-    :root:not([data-vcl-motion='full']) *::before,
-    :root:not([data-vcl-motion='full']) *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
+  /* ===== 减弱动效（F7）=====
+     两条触发通道（显式 data-vcl-motion="reduced" 与系统 prefers-reduced-motion）
+     已移到 :root 规则**之外**的顶层块（见下方「减弱动效」段）——写在 :root 内部会被
+     CSS Nesting 编译成后代选择器 `:root :root[...]`，永不命中。 */
 
   /* 键盘焦点环 — 组件要覆写时引这两个值，不要再各写一套 outline/box-shadow */
   --vcl-focus-ring-color: var(--vcl-color-primary);
-  --vcl-focus-ring: 2px solid var(--vcl-focus-ring-color);
+  --vcl-focus-ring: var(--vcl-border-w-focus) solid var(--vcl-focus-ring-color);
   --vcl-focus-ring-offset: 2px;
 
   /* 禁用态统一淡出度 — 核心交互控件（按钮/输入/选择/分页/开关/树）统一引此值，
@@ -347,8 +344,6 @@
   /* ===== 补录令牌（2026-09-05 审计：组件引用但此前未声明，值与既有色板对齐） =====
      背景：var() 引用未声明令牌时属性整体失效——有兜底的暗色下露出静态亮色，
      无兜底的直接归零（如相机底栏贴边）。rgb 三元组用逗号式，rgba(var(--x), a) 才合法 */
-  --vcl-space-0: 0px;
-  --vcl-radius-xs: calc(4px * var(--vcl-scale));
   --vcl-bg-secondary: var(--vcl-color-bg);
   --vcl-color-bg-soft: #f1f5f9;
   --vcl-color-bg-hover: #f5f7fa;
@@ -380,6 +375,109 @@
      引用方必须同时写 background 与 backdrop-filter，缺 blur 会文字穿帮。 */
   --vcl-glass-bg-strong: rgba(255, 255, 255, 0.8);
   --vcl-glass-blur: calc(20px * var(--vcl-scale));
+}
+
+/* ===== 减弱动效（F7，2026-09-30；2026-12-01 移出 :root）=====
+   两条触发通道：① 宿主在 <html> 显式声明 data-vcl-motion="reduced"（投屏/晕动症等场景，
+   开关由宿主 UI 自行提供）；② 用户系统开启「减弱动态效果」且未声明 data-vcl-motion="full"
+   逃生口（full = 宿主明确要全动效，压过系统偏好）。不声明时库内动效照常。
+   覆盖两族：transition 走 --vcl-transition-* / --vcl-duration-* 令牌的域内重定义；
+   关键帧动画（spinner/shimmer/stripe/fade-in 等）用通用选择器 + !important 压成 0.01ms 单次。
+   ⚠ 必须在 :root 规则**之外**：写在 :root 内部会被 CSS Nesting 编译成后代选择器
+   `:root :root[...]`，永不命中（2026-12-01 复核实测）。 */
+:root[data-vcl-motion='reduced'] {
+  --vcl-duration-fast: 0.01ms;
+  --vcl-duration-normal: 0.01ms;
+  --vcl-duration-slow: 0.01ms;
+  --vcl-transition-fast: 0.01ms;
+  --vcl-transition-normal: 0.01ms;
+  --vcl-transition-slow: 0.01ms;
+}
+:root[data-vcl-motion='reduced'] *,
+:root[data-vcl-motion='reduced'] *::before,
+:root[data-vcl-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-vcl-motion='full']) {
+    --vcl-duration-fast: 0.01ms;
+    --vcl-duration-normal: 0.01ms;
+    --vcl-duration-slow: 0.01ms;
+    --vcl-transition-fast: 0.01ms;
+    --vcl-transition-normal: 0.01ms;
+    --vcl-transition-slow: 0.01ms;
+  }
+  :root:not([data-vcl-motion='full']) *,
+  :root:not([data-vcl-motion='full']) *::before,
+  :root:not([data-vcl-motion='full']) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ===== L3 间距 / 控件度量（2026-12-01，契约 §2 / §4 控件三档 / §5）=====
+   声明在 ":root, [data-vcl-density]" 选择器组里：属性挂在哪个元素，令牌就在那个元素
+   按该元素的 --vcl-scale / --vcl-density 重算一次 —— 根级切换与子树局部切换都成立。
+   （自定义属性继承的是**计算值**：只改后代元素上的 --vcl-density，不会让祖先的
+   --vcl-space-Npx 重新求值，所以在消费侧重算这一组是必须的。）
+
+   乘因子顺序固定为 Npx * var(--vcl-scale) * var(--vcl-density)：
+     · 1 / 2px 恒定不缩（亚像素线，缩放只会糊边）；
+     · 4 / 6px 只乘 scale，不乘密度（微观节奏在紧凑档不消失）；
+     · 8px 及以上同时乘 scale 与密度（确实收紧块间留白）。
+   密度只乘间距与控件盒高/横向内距；字号、圆角、边框宽、断点、z-index、
+   --vcl-touch-target 一律不乘。 */
+:root,
+[data-vcl-density] {
+  --vcl-space-0: 0px;
+  --vcl-space-1px: 1px;
+  --vcl-space-2px: 2px;
+  --vcl-space-4px: calc(4px * var(--vcl-scale));
+  --vcl-space-6px: calc(6px * var(--vcl-scale));
+  --vcl-space-8px: calc(8px * var(--vcl-scale) * var(--vcl-density));
+  --vcl-space-10px: calc(10px * var(--vcl-scale) * var(--vcl-density));
+  --vcl-space-12px: calc(12px * var(--vcl-scale) * var(--vcl-density));
+  --vcl-space-14px: calc(14px * var(--vcl-scale) * var(--vcl-density));
+  --vcl-space-16px: calc(16px * var(--vcl-scale) * var(--vcl-density));
+  --vcl-space-20px: calc(20px * var(--vcl-scale) * var(--vcl-density));
+  --vcl-space-24px: calc(24px * var(--vcl-scale) * var(--vcl-density));
+  --vcl-space-28px: calc(28px * var(--vcl-scale) * var(--vcl-density));
+  --vcl-space-32px: calc(32px * var(--vcl-scale) * var(--vcl-density));
+  --vcl-space-40px: calc(40px * var(--vcl-scale) * var(--vcl-density));
+  --vcl-space-48px: calc(48px * var(--vcl-scale) * var(--vcl-density));
+  --vcl-space-64px: calc(64px * var(--vcl-scale) * var(--vcl-density));
+
+  /* 控件三档（按钮 / 输入 / 选择共用）— 高度固定 32 / 36 / 44，不新增「比 sm 小一点」的档；
+     md 档指回 --vcl-ctrl-*，不复制值。 */
+  --vcl-ctrl-height: calc(36px * var(--vcl-scale) * var(--vcl-density));
+  --vcl-ctrl-padding-x: calc(12px * var(--vcl-scale) * var(--vcl-density));
+  --vcl-control-h-sm: calc(32px * var(--vcl-scale) * var(--vcl-density));
+  --vcl-control-h-md: var(--vcl-ctrl-height);
+  --vcl-control-h-lg: calc(44px * var(--vcl-scale) * var(--vcl-density));
+  --vcl-control-px-sm: calc(10px * var(--vcl-scale) * var(--vcl-density));
+  --vcl-control-px-md: var(--vcl-ctrl-padding-x);
+  --vcl-control-px-lg: calc(16px * var(--vcl-scale) * var(--vcl-density));
+  --vcl-control-font-sm: var(--vcl-font-13);
+  --vcl-control-font-md: var(--vcl-ctrl-font-size);
+  --vcl-control-font-lg: var(--vcl-font-15);
+  --vcl-ctrl-gap: calc(8px * var(--vcl-scale) * var(--vcl-density));
+}
+
+/* ===== 密度档（契约 §5）=====
+   只改 --vcl-density：字号、圆角、边框宽、断点、z-index、触控热区都不随密度变化。
+   推荐挂 <html>（全站一档）；挂在子树上只影响该子树（令牌会在该元素重算）。
+   实现用属性选择器而非 @container style()：后者 Safari 18 / Firefox 151 才支持，
+   低于本库 browserslist 的 Safari 16 / Firefox 121 下限。 */
+:root[data-vcl-density='compact'],
+[data-vcl-density='compact'] {
+  --vcl-density: 0.875;
+}
+:root[data-vcl-density='comfortable'],
+[data-vcl-density='comfortable'] {
+  --vcl-density: 1.125;
 }
 
 /* ===== 触屏设备不参与桌面缩放曲线（2026-11-30）=====

@@ -2,30 +2,31 @@
 
 /* 表体留白：外壳 .modal-body 自带 10px 内边距之上再叠原表单的 20px 留白 */
 .store-form {
-  padding: var(--vcl-space-5) calc(20px * var(--vcl-scale));
+  padding: var(--vcl-space-20px) var(--vcl-space-20px);
 }
 
 .form-row {
-  margin-bottom: var(--vcl-space-3);
+  margin-bottom: var(--vcl-space-12px);
 }
 
 .form-row label {
   display: block;
-  font-size: calc(15px * var(--vcl-scale));
+  font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
   font-weight: 500;
   color: var(--vcl-color-text-secondary);
-  margin-bottom: var(--vcl-space-1);
+  margin-bottom: var(--vcl-space-4px);
 }
 
 .form-row input {
   width: 100%;
-  padding: var(--vcl-space-2) calc(12px * var(--vcl-scale));
-  border: 1px solid var(--vcl-color-border-light);
+  padding: var(--vcl-space-8px) var(--vcl-space-12px);
+  border: var(--vcl-border-w) solid var(--vcl-color-border-light);
   border-radius: var(--vcl-radius-md);
-  font-size: calc(15px * var(--vcl-scale));
+  font-size: var(--vcl-font-15);
+  line-height: var(--vcl-text-subtitle-line);
   outline: none;
-  transition: border-color 0.2s;
+  transition: border-color var(--vcl-duration-normal);
 }
 
 .form-row input:focus {
@@ -35,7 +36,7 @@
 .form-grid-2,
 .form-grid-4 {
   display: grid;
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
 }
 
 .form-grid-2 {
@@ -47,20 +48,21 @@
 }
 
 .form-hint {
-  font-size: calc(15px * var(--vcl-scale));
+  font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
   color: var(--vcl-color-text-muted);
-  margin: var(--vcl-space-2) 0 0;
+  margin: var(--vcl-space-8px) 0 0;
 }
 
 .btn-cancel,
 .btn-save {
-  padding: var(--vcl-space-2) calc(20px * var(--vcl-scale));
+  padding: var(--vcl-space-8px) var(--vcl-space-20px);
   border-radius: var(--vcl-radius-md);
-  font-size: calc(15px * var(--vcl-scale));
+  font-size: var(--vcl-font-15);
+  line-height: var(--vcl-text-subtitle-line);
   cursor: pointer;
-  border: 1px solid;
-  transition: all 0.2s;
+  border: var(--vcl-border-w) solid;
+  transition: color var(--vcl-duration-normal) ease, background-color var(--vcl-duration-normal) ease, border-color var(--vcl-duration-normal) ease, box-shadow var(--vcl-duration-normal) ease, opacity var(--vcl-duration-normal) ease, transform var(--vcl-duration-normal) ease, padding var(--vcl-duration-normal) ease;
 }
 
 .btn-cancel {
@@ -97,8 +99,8 @@
 }
 
 .form-error {
-  font-size: calc(15px * var(--vcl-scale));
+  font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
   color: var(--vcl-color-danger-on-surface);
-  margin: var(--vcl-space-1) 0 0;
+  margin: var(--vcl-space-4px) 0 0;
 }

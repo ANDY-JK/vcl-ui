@@ -61,8 +61,9 @@ function isExternalHttp(p: string) {
 .breadcrumb {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-2);
-  font-size: calc(15px * var(--vcl-scale));
+  gap: var(--vcl-space-8px);
+  font-size: var(--vcl-font-15);
+  line-height: var(--vcl-text-subtitle-line);
   flex-wrap: wrap;
 }
 

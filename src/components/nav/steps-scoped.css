@@ -10,7 +10,7 @@
   overflow-y: hidden;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  scroll-padding-inline: var(--vcl-space-2);
+  scroll-padding-inline: var(--vcl-space-8px);
 }
 .steps-horizontal::-webkit-scrollbar {
   display: none;
@@ -35,7 +35,7 @@
 .step {
   display: flex;
   align-items: flex-start;
-  gap: calc(10px * var(--vcl-scale));
+  gap: var(--vcl-space-10px);
   position: relative;
   flex: 1;
 }
@@ -53,17 +53,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
-  font-size: calc(15px * var(--vcl-scale));
+  border-radius: var(--vcl-radius-circle);
+  font-size: var(--vcl-font-15);
   font-weight: 600;
   background: var(--vcl-color-bg-alt);
   color: var(--vcl-color-text-muted);
-  border: 2px solid var(--vcl-color-border);
-  transition: all var(--vcl-transition-fast);
+  border: var(--vcl-border-w-strong) solid var(--vcl-color-border);
+  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, width var(--vcl-duration-fast) ease, height var(--vcl-duration-fast) ease;
 }
 .step.active .step-num {
   background: var(--vcl-color-primary);
-  color: white;
+  color: var(--vcl-color-text-inverse);
   border-color: var(--vcl-color-primary);
 }
 .step.done .step-num {
@@ -76,10 +76,10 @@
   /* 标题/描述的宽度下限：窄屏下 flex 收缩会把文字压成逐字折行的竖条，
      72px ≈ 4.8 个 15px 汉字 —— 至少能横着放下 4 个字，不再竖排。 */
   min-width: calc(72px * var(--vcl-scale));
-  padding-top: var(--vcl-space-1);
+  padding-top: var(--vcl-space-4px);
 }
 .step-label {
-  font-size: calc(15px * var(--vcl-scale));
+  font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
   font-weight: 500;
   color: var(--vcl-color-text-muted);
@@ -92,10 +92,10 @@
 }
 
 .step-desc {
-  font-size: calc(15px * var(--vcl-scale));
+  font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
   color: var(--vcl-color-text-muted);
-  margin-top: var(--vcl-space-1);
+  margin-top: var(--vcl-space-4px);
 }
 
 .step-line {
@@ -131,7 +131,7 @@
 .steps-vertical .step-line {
   position: absolute;
   left: calc(13px * var(--vcl-scale));
-  top: calc(32px * var(--vcl-scale));
+  top: var(--vcl-space-32px);
   bottom: 0;
   width: 2px;
   min-width: 2px;

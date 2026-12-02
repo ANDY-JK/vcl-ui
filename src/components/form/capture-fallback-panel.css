@@ -1,12 +1,12 @@
 .capfb-panel {
   display: flex;
   flex-direction: column;
-  gap: var(--vcl-space-3);
+  gap: var(--vcl-space-12px);
 }
 .capfb-hint {
   margin: 0;
-  font-size: var(--vcl-fs-13);
-  line-height: 1.6;
+  font-size: var(--vcl-font-13);
+  line-height: var(--vcl-leading-relaxed);
   color: var(--vcl-color-text-muted);
 }
 /* 上传条：整宽自适应高度，替代 card 变体的固定方块 */
@@ -15,18 +15,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
   min-height: calc(72px * var(--vcl-scale));
-  padding: var(--vcl-space-4);
-  border: 2px dashed var(--vcl-color-border);
+  padding: var(--vcl-space-16px);
+  border: var(--vcl-border-w-strong) dashed var(--vcl-color-border);
   border-radius: var(--vcl-radius-lg);
   background: var(--vcl-color-bg);
   color: var(--vcl-color-primary-on-surface);
-  font-size: var(--vcl-fs-14);
+  font-size: var(--vcl-font-14);
   font-weight: 500;
   font-family: inherit;
   cursor: pointer;
-  transition: all var(--vcl-transition-fast);
+  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, width var(--vcl-duration-fast) ease, min-height var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
 }
 @media (hover: hover) {
   .capfb-pick:hover:not(:disabled) {
@@ -41,9 +41,10 @@
 .capfb-or {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
   color: var(--vcl-color-text-muted);
-  font-size: var(--vcl-fs-12);
+  font-size: var(--vcl-font-12);
+  line-height: var(--vcl-text-label-line);
 }
 .capfb-or::before,
 .capfb-or::after {
@@ -55,7 +56,7 @@
 .capfb-input {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
 }
 .capfb-input > :first-child {
   flex: 1;
@@ -63,7 +64,7 @@
 }
 .capfb-err {
   margin: 0;
-  font-size: var(--vcl-fs-12);
+  font-size: var(--vcl-font-12);
   line-height: var(--vcl-text-label-line);
   color: var(--vcl-color-danger-on-surface);
 }
@@ -71,16 +72,17 @@
   margin: 0;
   display: flex;
   align-items: center;
-  gap: calc(6px * var(--vcl-scale));
-  font-size: var(--vcl-fs-12);
+  gap: var(--vcl-space-6px);
+  font-size: var(--vcl-font-12);
+  line-height: var(--vcl-text-label-line);
   color: var(--vcl-color-text-muted);
 }
 .capfb-spinner {
   width: calc(14px * var(--vcl-scale));
   height: calc(14px * var(--vcl-scale));
-  border: 2px solid var(--vcl-color-border-light);
+  border: var(--vcl-border-w-strong) solid var(--vcl-color-border-light);
   border-top-color: var(--vcl-color-primary);
-  border-radius: 50%;
+  border-radius: var(--vcl-radius-circle);
   animation: capfb-spin 0.7s linear infinite;
 }
 @keyframes capfb-spin {

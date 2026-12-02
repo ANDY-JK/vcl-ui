@@ -288,7 +288,7 @@ const stats = [
 
 <style scoped>
 .demo-title {
-  font-size: var(--vcl-fs-20);
+  font-size: var(--vcl-font-20);
   font-weight: 700;
   margin-bottom: calc(4px * var(--vcl-scale));
 }
@@ -310,7 +310,7 @@ code {
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(300px * var(--vcl-scale))), 1fr));
-  gap: var(--vcl-space-5);
+  gap: var(--vcl-space-20px);
   margin-bottom: calc(32px * var(--vcl-scale));
 }
 /* 装不下 4 列时切 2 列，避免 auto-fill 排成 3+1 的孤行。

@@ -104,7 +104,11 @@ describe('ModalShell · 长串样式契约', () => {
 
   it('回归：窄屏封顶 max-width:100% 仍在，且标题字号未被改动', () => {
     expect(hasDecl(ruleBody(CSS, '.modal-box'), 'max-width', '100%')).toBe(true)
-    expect(hasDecl(ruleBody(CSS, '.modal-title'), 'font-size', 'calc\\(24px \\* var\\(--vcl-scale\\)\\)')).toBe(true)
+    // 字号改由 L4 旋钮承载；旋钮默认值 = 原 24px（值锁在 style-contract.spec.ts）
+    expect(
+      hasDecl(ruleBody(CSS, '.modal-box'), '--vcl-modal-title-font-size', 'calc\\(24px \\* var\\(--vcl-scale\\)\\)'),
+    ).toBe(true)
+    expect(hasDecl(ruleBody(CSS, '.modal-title'), 'font-size', 'var\\(--vcl-modal-title-font-size\\)')).toBe(true)
   })
 
   it('样式块注释成对闭合（插入注释没有把既有注释提前闭合）', () => {
@@ -119,5 +123,11 @@ describe('ModalShell · 长串样式契约', () => {
     expect(w.find('.modal-title').text()).toBe(LONG_WORD)
     expect(hasDecl(ruleBody(CSS, '.modal-title'), 'overflow-wrap', 'anywhere')).toBe(true)
     w.unmount()
+  })
+
+  it('关闭钮有按下态，且与 Drawer 同一套底色（桌面指针按下必须有反馈）', () => {
+    const active = ruleBody(CSS, '.modal-close:active')
+    expect(hasDecl(active, 'background', 'var\\(--vcl-color-border\\)')).toBe(true)
+    expect(hasDecl(active, 'color', 'var\\(--vcl-color-text\\)')).toBe(true)
   })
 })

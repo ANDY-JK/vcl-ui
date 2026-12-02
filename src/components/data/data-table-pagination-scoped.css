@@ -10,12 +10,12 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  column-gap: var(--vcl-space-1);
-  row-gap: var(--vcl-space-2);
+  column-gap: var(--vcl-space-4px);
+  row-gap: var(--vcl-space-8px);
   container-type: inline-size;
   container-name: table-pagination;
-  padding: var(--vcl-space-2) var(--vcl-space-3);
-  border-top: 1px solid var(--vcl-color-border-light);
+  padding: var(--vcl-space-8px) var(--vcl-space-12px);
+  border-top: var(--vcl-border-w) solid var(--vcl-color-border-light);
   background: var(--vcl-color-bg);
   border-radius: 0 0 var(--vcl-radius-lg) var(--vcl-radius-lg);
 }
@@ -29,7 +29,7 @@
   min-width: 0;
   overflow: hidden;
   overflow-wrap: anywhere;
-  font-size: var(--vcl-fs-12);
+  font-size: var(--vcl-font-12);
   line-height: var(--vcl-text-label-line);
   color: var(--vcl-color-text-muted);
 }
@@ -44,7 +44,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: var(--vcl-space-1);
+  gap: var(--vcl-space-4px);
   min-width: 0;
 }
 
@@ -89,14 +89,14 @@
      热区是实际渲染值，不与 --vcl-scale 相乘；页码文字尺寸不变。 */
   min-width: var(--vcl-touch-target);
   min-height: var(--vcl-touch-target);
-  padding: 0 var(--vcl-space-1);
-  font-size: var(--vcl-fs-12);
-  border: 1px solid var(--vcl-color-border);
+  padding: 0 var(--vcl-space-4px);
+  font-size: var(--vcl-font-12);
+  border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-sm);
   background: var(--vcl-color-surface);
   color: var(--vcl-color-text-secondary);
   cursor: pointer;
-  transition: all var(--vcl-transition-fast);
+  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, height var(--vcl-duration-fast) ease, min-height var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
 }
 @media (hover: hover) {
   .page-btn:hover:not(:disabled):not(.active) {
@@ -108,7 +108,7 @@
   /* 2026-10-01：实心底压白字用 solid 档（primary 压白仅 4.28，solid 5.84 达标），与 Pagination 组件对齐 */
   background: var(--vcl-color-primary-solid);
   border-color: var(--vcl-color-primary-solid);
-  color: #fff;
+  color: var(--vcl-color-text-inverse);
 }
 .page-btn:disabled {
   opacity: var(--vcl-disabled-opacity);

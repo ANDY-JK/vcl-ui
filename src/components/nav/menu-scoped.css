@@ -15,13 +15,13 @@
 .menu-item {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-2);
-  padding: var(--vcl-space-2) var(--vcl-space-3);
+  gap: var(--vcl-space-8px);
+  padding: var(--vcl-space-8px) var(--vcl-space-12px);
   border-radius: var(--vcl-radius-md);
   cursor: pointer;
   color: var(--vcl-color-text);
-  font-size: calc(15px * var(--vcl-scale));
-  line-height: 1.5;
+  font-size: var(--vcl-font-15);
+  line-height: var(--vcl-leading-normal);
   transition:
     background var(--vcl-transition-fast),
     color var(--vcl-transition-fast);
@@ -71,14 +71,14 @@
 /* ====== DIVIDER ====== */
 .menu-divider {
   height: 1px;
-  margin: var(--vcl-space-1) var(--vcl-space-3);
+  margin: var(--vcl-space-4px) var(--vcl-space-12px);
   background: var(--vcl-color-border-light);
 }
 
 /* ====== SUBMENU — INLINE (vertical click-expand) ====== */
 .menu-submenu--inline {
   overflow: hidden;
-  padding-inline-start: var(--vcl-space-4);
+  padding-inline-start: var(--vcl-space-16px);
 }
 
 /* ====== SUBMENU — OVERLAY (horizontal dropdown / collapsed floating) ======
@@ -90,13 +90,13 @@
   /* 兜底原点：真实坐标由行内 top/left 覆盖（首帧/未定位时也不会跑到文档末尾） */
   top: 0;
   left: 0;
-  z-index: var(--vcl-z-dropdown, 2000); /* 下拉层：高于弹窗(modal 1000)，不被 Modal 遮挡 */
+  z-index: var(--vcl-z-dropdown); /* 下拉层：高于弹窗(modal 1000)，不被 Modal 遮挡 */
   min-width: calc(200px * var(--vcl-scale));
   /* 内容再宽也不许超出视口（行内 top/left 已夹取，这里兜住"浮层自身太宽"） */
-  max-width: calc(100vw - var(--vcl-space-4));
-  padding: var(--vcl-space-1);
+  max-width: calc(100vw - var(--vcl-space-16px));
+  padding: var(--vcl-space-4px);
   background: var(--vcl-color-surface);
-  border: 1px solid var(--vcl-color-border);
+  border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-lg);
   box-shadow: var(--vcl-shadow-lg);
   /* 上下都放不下时由行内 max-height 限高，浮层内部滚动而不是溢出视口 */
@@ -123,7 +123,7 @@
 .menu--vertical {
   display: flex;
   flex-direction: column;
-  gap: var(--vcl-space-1);
+  gap: var(--vcl-space-4px);
   width: 100%;
 }
 .menu--vertical > .menu-item-wrap > .menu-item {
@@ -134,14 +134,14 @@
    （浮层已传送出本层 DOM，定位由 Menu.vue 的 fixed 坐标负责，这里不再写 left/top） */
 .menu--vertical.menu--collapsed > .menu-item-wrap > .menu-item {
   justify-content: center;
-  padding: var(--vcl-space-2);
+  padding: var(--vcl-space-8px);
 }
 
 /* ====== HORIZONTAL MODE ====== */
 .menu--horizontal {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-1);
+  gap: var(--vcl-space-4px);
   /* 窄屏横向菜单放不下时换行，而不是撑破容器。
      注：子菜单浮层已 Teleport 到 body（fixed 定位），不再受本层 overflow 影响；
      这里保持换行是为了菜单自身的排版（旧版因浮层是 absolute 子节点而刻意避开
@@ -153,7 +153,7 @@
   min-width: 0;
 }
 .menu--horizontal > .menu-item-wrap > .menu-item {
-  padding: var(--vcl-space-2) var(--vcl-space-3);
+  padding: var(--vcl-space-8px) var(--vcl-space-12px);
   border-radius: var(--vcl-radius-md);
 }
 
@@ -164,7 +164,7 @@
 @media (hover: hover) {
   .menu--dark .menu-item:hover {
     background: var(--vcl-color-sidebar-hover);
-    color: #fff;
+    color: var(--vcl-color-text-inverse);
   }
 }
 .menu--dark .menu-item--active {

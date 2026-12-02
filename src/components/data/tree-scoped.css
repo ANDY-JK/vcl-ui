@@ -5,8 +5,8 @@
 .tree-node {
   display: flex;
   align-items: center;
-  gap: var(--vcl-space-1);
-  padding: var(--vcl-space-1) var(--vcl-space-2);
+  gap: var(--vcl-space-4px);
+  padding: var(--vcl-space-4px) var(--vcl-space-8px);
   cursor: pointer;
   border-radius: var(--vcl-radius-sm);
   transition: background var(--vcl-transition-fast);
@@ -38,8 +38,8 @@
   content: '';
   position: absolute;
   left: 0;
-  top: calc(4px * var(--vcl-scale));
-  bottom: calc(4px * var(--vcl-scale));
+  top: var(--vcl-space-4px);
+  bottom: var(--vcl-space-4px);
   width: 2px;
   border-radius: var(--vcl-radius-sm);
   background: var(--vcl-color-primary);
@@ -98,12 +98,12 @@
 .tree-check-box {
   width: calc(16px * var(--vcl-scale));
   height: calc(16px * var(--vcl-scale));
-  border: 1.5px solid var(--vcl-color-border);
+  border: var(--vcl-border-w-control) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all var(--vcl-transition-fast);
+  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, width var(--vcl-duration-fast) ease, height var(--vcl-duration-fast) ease;
   position: relative;
 }
 .tree-check-input:checked + .tree-check-box {
@@ -115,7 +115,7 @@
   width: calc(4px * var(--vcl-scale));
   height: calc(8px * var(--vcl-scale));
   border: solid #fff;
-  border-width: 0 1.5px 1.5px 0;
+  border-width: 0 var(--vcl-border-w-control) var(--vcl-border-w-control) 0;
   transform: rotate(45deg) translate(-1px, -1px);
   position: absolute;
   top: 50%;
@@ -131,7 +131,7 @@
   content: '';
   width: calc(8px * var(--vcl-scale));
   height: 2px;
-  background: #fff;
+  background: var(--vcl-color-surface);
   border-radius: 1px;
   position: absolute;
   top: 50%;

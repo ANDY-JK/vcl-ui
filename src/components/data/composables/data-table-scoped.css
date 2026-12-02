@@ -54,7 +54,7 @@
 /* 全屏模式：fixed 定位到内容区边界，不受父容器滚动影响 */
 .table-wrap.fullscreen {
   position: fixed;
-  z-index: var(--vcl-z-overlay, 1500);
+  z-index: var(--vcl-z-overlay);
   display: flex;
   flex-direction: column;
   background: var(--vcl-color-surface);
@@ -159,7 +159,7 @@
   border-spacing: 0;
   font-family: SimSun, '宋体', serif;
   /* 缩放字体带下限：缩小到 50% 时仍可读（max 取保底 12px） */
-  font-size: max(12px * var(--vcl-scale), calc(calc(14px * var(--vcl-scale)) * var(--dt-zoom-y, 1)));
+  font-size: max(12px * var(--vcl-scale), calc(var(--vcl-font-14) * var(--dt-zoom-y, 1)));
   table-layout: auto;
 }
 
@@ -169,11 +169,11 @@ thead th {
   top: 0;
   z-index: 10;
   will-change: scroll-position;
-  padding: calc(10px * var(--vcl-scale)) calc(10px * var(--vcl-scale));
+  padding: var(--vcl-space-10px) var(--vcl-space-10px);
   font-weight: 600;
   color: var(--vcl-color-text-secondary);
   background: var(--vcl-color-bg-alt);
-  border-bottom: 2px solid var(--vcl-color-border);
+  border-bottom: var(--vcl-border-w-strong) solid var(--vcl-color-border);
   white-space: nowrap;
   /* user-select 移入 .th-inner，避免 Firefox 阻止 th 上 draggable 拖拽启动 */
   text-align: left;
@@ -188,7 +188,7 @@ thead th {
   display: flex;
   align-items: center;
   min-width: 0;
-  gap: var(--vcl-space-1);
+  gap: var(--vcl-space-4px);
   user-select: none;
 }
 
@@ -242,7 +242,7 @@ th.sortable {
   }
 }
 th.sortable:active {
-  background: rgba(var(--vcl-color-primary-rgb, 59 130 246), 0.08);
+  background: rgba(var(--vcl-color-primary-rgb), 0.08);
 }
 th.filter-active {
   color: var(--vcl-color-primary-on-surface);
@@ -264,13 +264,13 @@ th.filter-active {
   opacity: 0.35;
   transition: opacity var(--vcl-transition-fast);
   /* padding/border-radius 常驻，避免激活态宽度突变导致列内容偏移 */
-  padding: var(--vcl-space-1) calc(4px * var(--vcl-scale));
+  padding: var(--vcl-space-4px) var(--vcl-space-4px);
   border-radius: var(--vcl-radius-sm);
 }
 th.sort-active .sort-arrows {
   opacity: 1;
   /* 激活态加强：背景微亮，一眼看出排序列 */
-  background: var(--vcl-color-primary-bg, rgba(var(--vcl-color-primary-rgb, 59 130 246), 0.08));
+  background: var(--vcl-color-primary-bg);
 }
 th.sort-active {
   /* 列头文字加粗着色 + 醒目背景，不透明避免 sticky 滚动时下方内容穿透 */
@@ -301,7 +301,7 @@ th.sort-active {
 .th-filter-icon {
   display: inline-flex;
   align-items: center;
-  padding: var(--vcl-space-1) calc(4px * var(--vcl-scale));
+  padding: var(--vcl-space-4px) var(--vcl-space-4px);
   /* 触控热区（WCAG 2.5.8）：视觉只有 13~16px，窄窗（scale 0.55）下会掉到 13px。
      热区是实际渲染值，不与 --vcl-scale 相乘；min-* 撑到 24px 后表头不过高。 */
   min-width: var(--vcl-touch-target);
@@ -310,7 +310,7 @@ th.sort-active {
   border-radius: var(--vcl-radius-sm);
   cursor: pointer;
   opacity: 0.45;
-  transition: all var(--vcl-transition-fast);
+  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, min-height var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
   position: relative;
 }
 @media (hover: hover) {
@@ -331,26 +331,26 @@ th.sort-active {
   right: 2px;
   width: calc(6px * var(--vcl-scale));
   height: calc(6px * var(--vcl-scale));
-  border-radius: 50%;
+  border-radius: var(--vcl-radius-circle);
   background: var(--vcl-color-danger);
 }
 
 /* ==================== 单元格 ==================== */
 tbody td {
-  padding: calc(8px * var(--vcl-scale)) calc(10px * var(--vcl-scale));
-  border-bottom: 1px solid var(--vcl-color-border-light);
+  padding: var(--vcl-space-8px) var(--vcl-space-10px);
+  border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
   color: var(--vcl-color-text);
 }
 
 /* 紧凑模式 */
 .data-table.dense thead th {
-  padding-top: var(--vcl-space-2);
-  padding-bottom: var(--vcl-space-2);
+  padding-top: var(--vcl-space-8px);
+  padding-bottom: var(--vcl-space-8px);
 }
 .data-table.dense tbody td {
-  padding-top: var(--vcl-space-1);
-  padding-bottom: var(--vcl-space-1);
-  font-size: max(11px * var(--vcl-scale), calc(var(--vcl-fs-13) * var(--dt-zoom-y, 1)));
+  padding-top: var(--vcl-space-4px);
+  padding-bottom: var(--vcl-space-4px);
+  font-size: max(11px * var(--vcl-scale), calc(var(--vcl-font-13) * var(--dt-zoom-y, 1)));
 }
 
 /* ==================== 汇总行 ==================== */
@@ -358,11 +358,11 @@ tfoot th {
   position: sticky;
   bottom: 0;
   z-index: 10;
-  padding: calc(10px * var(--vcl-scale)) calc(10px * var(--vcl-scale));
+  padding: var(--vcl-space-10px) var(--vcl-space-10px);
   font-weight: 600;
   color: var(--vcl-color-text);
   background: var(--vcl-color-bg-alt);
-  border-top: 2px solid var(--vcl-color-border);
+  border-top: var(--vcl-border-w-strong) solid var(--vcl-color-border);
   white-space: nowrap;
 }
 tfoot th.col-fixed-left,
@@ -370,8 +370,8 @@ tfoot th.col-fixed-right {
   background: var(--vcl-color-bg-alt);
 }
 .data-table.dense tfoot th {
-  padding-top: var(--vcl-space-1);
-  padding-bottom: var(--vcl-space-1);
+  padding-top: var(--vcl-space-4px);
+  padding-bottom: var(--vcl-space-4px);
 }
 
 /* 文本截断：单行省略 */
@@ -406,7 +406,7 @@ tfoot th.col-fixed-right {
 /* 编辑模式 */
 .cell-edit-input {
   width: 100%;
-  padding: var(--vcl-space-1) calc(6px * var(--vcl-scale));
+  padding: var(--vcl-space-4px) var(--vcl-space-6px);
   font-size: inherit;
   line-height: inherit;
   font-family: inherit;
@@ -417,11 +417,11 @@ tfoot th.col-fixed-right {
   box-sizing: border-box;
 }
 td.cell-editing {
-  padding: var(--vcl-space-1) calc(4px * var(--vcl-scale));
+  padding: var(--vcl-space-4px) var(--vcl-space-4px);
   /* 编辑中：补上视觉标识（此前只有 padding，编辑态无颜色提示）——
      用选中紫的虚线内描边，与「已选中」的实线区分 */
-  box-shadow: inset 0 0 0 2px var(--vcl-dt-select, #7c5cf0);
-  background: rgba(var(--vcl-dt-select-rgb, 124 92 240), 0.1);
+  box-shadow: inset 0 0 0 2px var(--vcl-dt-select);
+  background: rgba(var(--vcl-dt-select-rgb), 0.1);
   /* 归一化失败气泡绝对定位在格内；提 z-index 保证气泡盖住下一行内容 */
   position: relative;
   z-index: 4;
@@ -438,11 +438,11 @@ td.cell-editing.cell-edit-invalid {
   top: 100%;
   transform: translateX(-50%);
   margin-top: 2px;
-  padding: 2px calc(8px * var(--vcl-scale));
+  padding: 2px var(--vcl-space-8px);
   border-radius: var(--vcl-radius-sm);
   background: var(--vcl-color-danger-solid);
-  color: #fff;
-  font-size: var(--vcl-fs-12);
+  color: var(--vcl-color-text-inverse);
+  font-size: var(--vcl-font-12);
   line-height: calc(16px * var(--vcl-scale));
   white-space: nowrap;
   z-index: 6;
@@ -477,12 +477,12 @@ td.cell-numeric .cell-edit-input {
 td.cell-selected {
   outline: 2px solid var(--vcl-color-primary);
   outline-offset: -2px;
-  background: rgba(var(--vcl-color-primary-rgb, 79 110 247), 0.06) !important;
+  background: rgba(var(--vcl-color-primary-rgb), 0.06) !important;
 }
 /* 可编辑单元格选中 → 紫色 */
 td.cell-selected:not(.cell-readonly) {
-  outline-color: var(--vcl-dt-select, #7c5cf0);
-  background: rgba(var(--vcl-dt-select-rgb, 124 92 240), 0.08) !important;
+  outline-color: var(--vcl-dt-select);
+  background: rgba(var(--vcl-dt-select-rgb), 0.08) !important;
 }
 /* @patch 2026-08-09 拖选期间禁止文本选择 */
 .dt-range-selecting,
@@ -492,10 +492,10 @@ td.cell-selected:not(.cell-readonly) {
 /* @patch 2026-08-09 矩形选区锚点格（Excel 风格视觉区分）
    锚点格同样按「能否编辑」分色：可编辑列紫、不可编辑列蓝（与 cell-selected 一致） */
 td.cell-range-anchor {
-  background: rgba(var(--vcl-color-primary-rgb, 79 110 247), 0.16) !important;
+  background: rgba(var(--vcl-color-primary-rgb), 0.16) !important;
 }
 td.cell-range-anchor:not(.cell-readonly) {
-  background: rgba(var(--vcl-dt-select-rgb, 124 92 240), 0.18) !important;
+  background: rgba(var(--vcl-dt-select-rgb), 0.18) !important;
 }
 
 /* ==================== 填充柄（拖拽批量填充） ==================== */
@@ -510,9 +510,9 @@ td.cell-fill-corner {
      批量填充），不是点按目标；触屏上本来就用不了 HTML5 拖拽，撑大只会挡住相邻单元格。 */
   width: calc(8px * var(--vcl-scale));
   height: calc(8px * var(--vcl-scale));
-  border-radius: 50%;
-  background: var(--vcl-dt-select, #7c5cf0);
-  border: 1px solid var(--vcl-color-surface);
+  border-radius: var(--vcl-radius-circle);
+  background: var(--vcl-dt-select);
+  border: var(--vcl-border-w) solid var(--vcl-color-surface);
   box-sizing: border-box;
   cursor: crosshair;
   z-index: 4;
@@ -532,8 +532,8 @@ td.col-fixed-right.cell-fill-corner .cell-fill-handle {
 }
 /* 拖拽中的目标区域预览：虚线框提示将写入的范围（不改数据，松手才落库） */
 td.cell-fill-preview {
-  background: rgba(var(--vcl-dt-select-rgb, 124 92 240), 0.12) !important;
-  box-shadow: inset 0 0 0 1px var(--vcl-dt-select, #7c5cf0);
+  background: rgba(var(--vcl-dt-select-rgb), 0.12) !important;
+  box-shadow: inset 0 0 0 1px var(--vcl-dt-select);
 }
 /* 填充拖拽期间禁止文本选择（与拖选同一策略） */
 .dt-fill-dragging,
@@ -556,7 +556,7 @@ td.cell-modified::after {
   border-style: solid;
   border-width: 0 calc(7px * var(--vcl-scale)) calc(7px * var(--vcl-scale)) 0;
   /* 已修改角标：走 warning 令牌，暗色下自动换色（此前硬编码橙在暗色底上偏暗） */
-  border-color: transparent var(--vcl-color-warning, #f59e0b) transparent transparent;
+  border-color: transparent var(--vcl-color-warning) transparent transparent;
 }
 
 /* 图片列 */
@@ -579,7 +579,7 @@ td.cell-modified::after {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px dashed var(--vcl-color-border);
+  border: var(--vcl-border-w) dashed var(--vcl-color-border);
   border-radius: var(--vcl-radius-sm);
   color: var(--vcl-color-text-muted);
   cursor: pointer;
@@ -587,13 +587,13 @@ td.cell-modified::after {
 }
 @media (hover: hover) {
   .cell-image-placeholder:hover {
-    border-color: var(--vcl-dt-select, #7c5cf0);
-    color: var(--vcl-dt-select, #7c5cf0);
+    border-color: var(--vcl-dt-select);
+    color: var(--vcl-dt-select);
   }
 }
 td.drag-over-image {
   /* 拖入目标格：属选中/放置语义 → --vcl-dt-select */
-  outline: 2px dashed var(--vcl-dt-select, #7c5cf0);
+  outline: 2px dashed var(--vcl-dt-select);
   outline-offset: -2px;
 }
 
@@ -606,7 +606,7 @@ td.drag-over-image {
   height: 0;
   border-style: solid;
   border-width: 0 8px 8px 0;
-  border-color: transparent var(--vcl-color-warning, #f5a623) transparent transparent;
+  border-color: transparent var(--vcl-color-warning) transparent transparent;
   cursor: pointer;
   z-index: 1;
 }
@@ -617,12 +617,12 @@ td.cell-has-note {
 /* 备注浮窗 */
 .note-tooltip {
   max-width: min(280px * var(--vcl-scale), 85vw);
-  padding: var(--vcl-space-2) calc(12px * var(--vcl-scale));
-  background: var(--vcl-color-bg-inverse, #333);
-  color: var(--vcl-color-text-inverse, #fff);
+  padding: var(--vcl-space-8px) var(--vcl-space-12px);
+  background: var(--vcl-color-bg-inverse);
+  color: var(--vcl-color-text-inverse);
   border-radius: var(--vcl-radius-sm);
-  font-size: var(--vcl-fs-13);
-  line-height: 1.5;
+  font-size: var(--vcl-font-13);
+  line-height: var(--vcl-leading-normal);
   box-shadow: var(--vcl-shadow-lg);
   pointer-events: none;
   white-space: pre-wrap;
@@ -634,13 +634,13 @@ td.cell-has-note {
    暗色下会变成「亮黄卡片」，与整表暗色风格割裂（同文件的 .note-tooltip 已用令牌，此处对齐） */
 .original-tooltip {
   max-width: min(320px * var(--vcl-scale), 85vw);
-  padding: var(--vcl-space-2) calc(10px * var(--vcl-scale));
-  background: var(--vcl-color-warning-bg, #fffbeb);
-  color: var(--vcl-color-warning-text, #d97706);
-  border: 1px solid var(--vcl-color-warning-border, #fde68a);
+  padding: var(--vcl-space-8px) var(--vcl-space-10px);
+  background: var(--vcl-color-warning-bg);
+  color: var(--vcl-color-warning-text);
+  border: var(--vcl-border-w) solid var(--vcl-color-warning-border);
   border-radius: var(--vcl-radius-sm);
-  font-size: var(--vcl-fs-12);
-  line-height: 1.4;
+  font-size: var(--vcl-font-12);
+  line-height: var(--vcl-leading-snug);
   box-shadow: var(--vcl-shadow-md);
   pointer-events: none;
   white-space: pre-wrap;
@@ -649,20 +649,20 @@ td.cell-has-note {
 .original-tooltip-label {
   font-weight: 600;
   /* 标签需比正文更强调：用主状态色而非正文色 */
-  color: var(--vcl-color-warning, #f59e0b);
+  color: var(--vcl-color-warning);
 }
 
 /* 备注编辑弹窗 */
 .note-editor {
   width: min(360px * var(--vcl-scale), 90vw);
   background: var(--vcl-color-surface);
-  border: 1px solid var(--vcl-color-border);
+  border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-md);
   box-shadow: var(--vcl-shadow-xl);
-  padding: var(--vcl-space-4);
+  padding: var(--vcl-space-16px);
   display: flex;
   flex-direction: column;
-  gap: var(--vcl-space-3);
+  gap: var(--vcl-space-12px);
 }
 /* 备注/批量弹窗的输入控件：批量弹窗是子组件（DataTableBatchDialog），
    它的内部元素拿不到父组件的 scope id，普通选择器在这里永远不匹配
@@ -676,10 +676,10 @@ td.cell-has-note {
 }
 .note-editor :deep(.note-editor-input) {
   width: 100%;
-  padding: var(--vcl-space-2) calc(12px * var(--vcl-scale));
+  padding: var(--vcl-space-8px) var(--vcl-space-12px);
   font-size: var(--vcl-text-control-size);
   line-height: var(--vcl-text-control-line);
-  border: 1px solid var(--vcl-color-border);
+  border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-sm);
   outline: none;
   box-sizing: border-box;
@@ -690,7 +690,7 @@ td.cell-has-note {
 .note-editor :deep(.note-editor-actions) {
   display: flex;
   justify-content: flex-end;
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
 }
 
 /* 条纹 */
@@ -706,12 +706,12 @@ td.cell-has-note {
 
 /* 边框 */
 .data-table.bordered {
-  border: 1px solid var(--vcl-color-border);
+  border: var(--vcl-border-w) solid var(--vcl-color-border);
 }
 .data-table.bordered td,
 .data-table.bordered th {
-  border-inline-end: 1px solid var(--vcl-color-border);
-  border-bottom: 1px solid var(--vcl-color-border);
+  border-inline-end: var(--vcl-border-w) solid var(--vcl-color-border);
+  border-bottom: var(--vcl-border-w) solid var(--vcl-color-border);
 }
 /* 首列不画左边框（表格已有外框） */
 .data-table.bordered td:first-child,
@@ -735,7 +735,7 @@ td.cell-has-note {
 
 /* 行点击高亮（Ctrl+点击标记，再次取消） */
 .data-table tbody tr.row-clicked td {
-  background: rgba(var(--vcl-color-primary-rgb, 79 110 247), 0.22) !important;
+  background: rgba(var(--vcl-color-primary-rgb), 0.22) !important;
 }
 .data-table tbody tr.row-clicked {
   box-shadow: inset calc(4px * var(--vcl-scale)) 0 0 0 var(--vcl-color-primary);
@@ -857,7 +857,7 @@ thead .col-fixed-right {
 }
 .data-table tbody tr.row-clicked .col-fixed-left,
 .data-table tbody tr.row-clicked .col-fixed-right {
-  background: rgba(var(--vcl-color-primary-rgb, 79 110 247), 0.22) !important;
+  background: rgba(var(--vcl-color-primary-rgb), 0.22) !important;
 }
 
 /* ==================== 列宽拖拽手柄 ==================== */
@@ -909,8 +909,8 @@ th.drag-over {
 .card-view-scroll {
   display: flex;
   flex-direction: column;
-  gap: var(--vcl-space-3);
-  padding: var(--vcl-space-3);
+  gap: var(--vcl-space-12px);
+  padding: var(--vcl-space-12px);
   overflow-y: auto;
   scrollbar-width: auto;
   /* 卡片视图按**容器**宽排版（ADR-003）：窄卡片竖排「标签在上、值在下」，
@@ -940,12 +940,12 @@ th.drag-over {
   content-visibility: auto;
   contain-intrinsic-size: auto 120px;
   background: var(--vcl-color-surface);
-  border: 1px solid var(--vcl-color-border-light);
+  border: var(--vcl-border-w) solid var(--vcl-color-border-light);
   border-radius: var(--vcl-radius-md);
-  padding: var(--vcl-space-3) var(--vcl-space-4);
+  padding: var(--vcl-space-12px) var(--vcl-space-16px);
   display: flex;
   flex-direction: column;
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
 }
 .card-view-item.card-selected {
   /* 整卡片选中＝行级选中语义，与「能否编辑」无关 → 品牌蓝 */
@@ -957,17 +957,17 @@ th.drag-over {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: var(--vcl-space-2);
-  font-size: var(--vcl-fs-13);
+  gap: var(--vcl-space-8px);
+  font-size: var(--vcl-font-13);
   line-height: var(--vcl-text-body-line);
   position: relative;
 }
 .card-field.card-field-editing {
   /* 编辑态与桌面表 cell-editing 同色（--vcl-dt-select） */
-  background: var(--vcl-dt-select-soft, #f1ecfe);
-  box-shadow: inset 0 0 0 2px var(--vcl-dt-select, #7c5cf0);
+  background: var(--vcl-dt-select-soft);
+  box-shadow: inset 0 0 0 2px var(--vcl-dt-select);
   margin: calc(-4px * var(--vcl-scale));
-  padding: var(--vcl-space-1);
+  padding: var(--vcl-space-4px);
   border-radius: var(--vcl-radius-sm);
 }
 .card-field-label {
@@ -976,7 +976,7 @@ th.drag-over {
   font-weight: 500;
   display: inline-flex;
   align-items: center;
-  gap: var(--vcl-space-1);
+  gap: var(--vcl-space-4px);
   cursor: default;
   user-select: none;
 }
@@ -1016,7 +1016,7 @@ th.drag-over {
 .card-filter-icon .filter-dot {
   width: calc(5px * var(--vcl-scale));
   height: calc(5px * var(--vcl-scale));
-  border-radius: 50%;
+  border-radius: var(--vcl-radius-circle);
   background: var(--vcl-color-primary);
   position: absolute;
   top: 2px;
@@ -1042,17 +1042,17 @@ th.drag-over {
   width: 0;
   height: 0;
   border-inline-start: calc(5px * var(--vcl-scale)) solid transparent;
-  border-bottom: calc(5px * var(--vcl-scale)) solid var(--vcl-color-warning, #f59e0b);
+  border-bottom: calc(5px * var(--vcl-scale)) solid var(--vcl-color-warning);
   vertical-align: super;
-  margin-inline-start: var(--vcl-space-1);
+  margin-inline-start: var(--vcl-space-4px);
 }
 .card-edit-input,
 .card-edit-select {
   width: 100%;
-  padding: var(--vcl-space-1) calc(6px * var(--vcl-scale));
+  padding: var(--vcl-space-4px) var(--vcl-space-6px);
   font-size: var(--vcl-text-body-size);
   line-height: var(--vcl-text-body-line);
-  border: 1px solid var(--vcl-color-primary);
+  border: var(--vcl-border-w) solid var(--vcl-color-primary);
   border-radius: var(--vcl-radius-sm);
   background: var(--vcl-color-surface);
   color: var(--vcl-color-text);
@@ -1066,7 +1066,7 @@ th.drag-over {
 .card-checkbox {
   display: flex;
   justify-content: flex-end;
-  margin-bottom: var(--vcl-space-1);
+  margin-bottom: var(--vcl-space-4px);
 }
 /* touch-exempt: 热区由外层 .dt-check-wrap（24×24）承担，本元素只是视觉盒。
    （此前 min-* 直接加在 input 上，卡片视图的勾选框同样被撑到 24px。） */
@@ -1080,7 +1080,7 @@ th.drag-over {
 }
 
 .card-view-empty {
-  padding: var(--vcl-space-8) 0;
+  padding: var(--vcl-space-24px) 0;
 }
 
 /* ==================== 操作按钮列 ==================== */
@@ -1094,25 +1094,25 @@ th.drag-over {
 .td-actions {
   text-align: center;
   white-space: nowrap;
-  padding: calc(8px * var(--vcl-scale)) calc(8px * var(--vcl-scale)) !important;
+  padding: var(--vcl-space-8px) var(--vcl-space-8px) !important;
 }
 
 .row-action-btn {
   display: inline-flex;
   align-items: center;
-  gap: var(--vcl-space-1);
-  padding: var(--vcl-space-1) calc(10px * var(--vcl-scale));
+  gap: var(--vcl-space-4px);
+  padding: var(--vcl-space-4px) var(--vcl-space-10px);
   /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px，窄屏/触屏 44px */
   min-height: var(--vcl-touch-target);
   margin: 0 calc(3px * var(--vcl-scale));
-  font-size: var(--vcl-fs-12);
+  font-size: var(--vcl-font-12);
   line-height: 1;
   border: none;
   border-radius: var(--vcl-radius-sm);
   background: transparent;
   color: var(--vcl-color-text-muted);
   cursor: pointer;
-  transition: all var(--vcl-transition-fast);
+  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, min-height var(--vcl-duration-fast) ease, margin var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
   white-space: nowrap;
 }
 @media (hover: hover) {
@@ -1129,7 +1129,7 @@ th.drag-over {
 }
 @media (hover: hover) {
   .row-action-primary:hover {
-    background: rgba(var(--vcl-color-primary-rgb, 64 158 255), 0.12);
+    background: rgba(var(--vcl-color-primary-rgb), 0.12);
   }
 }
 .row-action-danger {
@@ -1138,7 +1138,7 @@ th.drag-over {
 @media (hover: hover) {
   .row-action-danger:hover {
     color: var(--vcl-color-danger-on-surface);
-    background: rgba(var(--vcl-color-danger-rgb, 239 68 68), 0.08);
+    background: rgba(var(--vcl-color-danger-rgb), 0.08);
   }
 }
 .row-action-success {
@@ -1146,7 +1146,7 @@ th.drag-over {
 }
 @media (hover: hover) {
   .row-action-success:hover {
-    background: rgba(var(--vcl-color-success-rgb, 34 197 94), 0.08);
+    background: rgba(var(--vcl-color-success-rgb), 0.08);
   }
 }
 .row-action-warning {
@@ -1154,28 +1154,28 @@ th.drag-over {
 }
 @media (hover: hover) {
   .row-action-warning:hover {
-    background: rgba(var(--vcl-color-warning-rgb, 245 158 11), 0.08);
+    background: rgba(var(--vcl-color-warning-rgb), 0.08);
   }
 }
 
 /* 紧凑模式操作按钮 */
 .data-table.dense .td-actions {
-  padding: var(--vcl-space-1) calc(6px * var(--vcl-scale)) !important;
+  padding: var(--vcl-space-4px) var(--vcl-space-6px) !important;
 }
 .data-table.dense .row-action-btn {
-  padding: var(--vcl-space-1) calc(8px * var(--vcl-scale));
-  font-size: var(--vcl-fs-11);
+  padding: var(--vcl-space-4px) var(--vcl-space-8px);
+  font-size: var(--vcl-font-11);
   line-height: var(--vcl-text-caption-line);
 }
 
 /* 卡片视图操作按钮 */
 .card-actions {
   display: flex;
-  gap: var(--vcl-space-2);
+  gap: var(--vcl-space-8px);
   flex-wrap: wrap;
-  padding-top: var(--vcl-space-2);
-  border-top: 1px solid var(--vcl-color-border-light);
-  margin-top: var(--vcl-space-1);
+  padding-top: var(--vcl-space-8px);
+  border-top: var(--vcl-border-w) solid var(--vcl-color-border-light);
+  margin-top: var(--vcl-space-4px);
 }
 
 /* 可下拉的选项列单元格 — 视觉提示可下拉。
@@ -1188,7 +1188,7 @@ td.cell-has-options {
 }
 .cell-options-arrow {
   position: absolute;
-  right: calc(6px * var(--vcl-scale));
+  right: var(--vcl-space-6px);
   top: 50%;
   transform: translateY(-50%);
   color: var(--vcl-color-text-muted);
@@ -1219,7 +1219,7 @@ td.cell-has-options {
   cursor: pointer;
   display: flex;
   align-items: center;
-  padding: var(--vcl-space-1) calc(3px * var(--vcl-scale));
+  padding: var(--vcl-space-4px) calc(3px * var(--vcl-scale));
   border-radius: var(--vcl-radius-sm);
   background: var(--vcl-color-surface);
   transition: opacity var(--vcl-transition-fast);
@@ -1240,8 +1240,8 @@ td.cell-has-options {
   margin: 0;
   white-space: pre-wrap;
   word-break: break-word;
-  font-size: var(--vcl-fs-14);
-  line-height: 1.7;
+  font-size: var(--vcl-font-14);
+  line-height: var(--vcl-leading-loose);
   color: var(--vcl-color-text);
   max-height: 65vh;
   overflow-y: auto;
@@ -1250,19 +1250,20 @@ td.cell-has-options {
 /* 选项列自定义下拉面板 */
 .opt-drop-panel {
   background: var(--vcl-color-surface);
-  border: 1px solid var(--vcl-color-border);
+  border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-md);
   box-shadow: var(--vcl-shadow-lg);
   max-height: clamp(180px * var(--vcl-scale), 36vh, 360px * var(--vcl-scale));
   overflow-y: auto;
-  padding: var(--vcl-space-1) 0;
+  padding: var(--vcl-space-4px) 0;
 }
 .opt-drop-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: calc(7px * var(--vcl-scale)) var(--vcl-space-3);
-  font-size: var(--vcl-fs-13);
+  padding: calc(7px * var(--vcl-scale)) var(--vcl-space-12px);
+  font-size: var(--vcl-font-13);
+  line-height: var(--vcl-text-body-line);
   color: var(--vcl-color-text);
   cursor: pointer;
   transition: background var(--vcl-transition-fast);
@@ -1275,7 +1276,7 @@ td.cell-has-options {
   }
 }
 .opt-drop-item.active {
-  background: rgba(var(--vcl-color-primary-rgb, 64 158 255), 0.08);
+  background: rgba(var(--vcl-color-primary-rgb), 0.08);
   color: var(--vcl-color-primary-on-surface);
   font-weight: 500;
 }
@@ -1284,30 +1285,30 @@ td.cell-has-options {
 }
 /* 选中+焦点重叠时：用 active 的浅蓝背景，不被 focused 灰色覆盖 */
 .opt-drop-item.active.focused {
-  background: rgba(var(--vcl-color-primary-rgb, 64 158 255), 0.08);
+  background: rgba(var(--vcl-color-primary-rgb), 0.08);
 }
 .opt-drop-check {
   color: var(--vcl-color-primary-on-surface);
   flex-shrink: 0;
-  margin-inline-start: var(--vcl-space-2);
+  margin-inline-start: var(--vcl-space-8px);
 }
 
 /* ImagePreview 中的下载/复制按钮 */
 .lightbox-action {
   display: inline-flex;
   align-items: center;
-  gap: var(--vcl-space-2);
-  padding: 0 var(--vcl-space-4);
+  gap: var(--vcl-space-8px);
+  padding: 0 var(--vcl-space-16px);
   height: calc(36px * var(--vcl-scale));
   border: none;
   border-radius: calc(20px * var(--vcl-scale));
   background: rgba(255, 255, 255, 0.18);
-  color: #fff;
-  font-size: var(--vcl-fs-13);
+  color: var(--vcl-color-text-inverse);
+  font-size: var(--vcl-font-13);
   cursor: pointer;
   white-space: nowrap;
   transition: background var(--vcl-transition-fast);
-  margin-inline-start: var(--vcl-space-2);
+  margin-inline-start: var(--vcl-space-8px);
 }
 @media (hover: hover) {
   .lightbox-action:hover {
@@ -1315,7 +1316,7 @@ td.cell-has-options {
   }
 }
 .lightbox-action:first-child {
-  margin-inline-start: var(--vcl-space-1);
+  margin-inline-start: var(--vcl-space-4px);
 }
 
 /* 窄卡片：字段竖排（标签一行、值一行），标签与值都拿到整行宽度，谁都不用截断 */
@@ -1323,7 +1324,7 @@ td.cell-has-options {
   .card-field {
     flex-direction: column;
     align-items: stretch;
-    gap: var(--vcl-space-1);
+    gap: var(--vcl-space-4px);
   }
   .card-field-label {
     /* 标签独占一行后按行宽正常折行（block 布局不会把 CJK 压成一字一行） */

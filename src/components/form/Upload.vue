@@ -496,7 +496,7 @@ onUnmounted(() => {
               :percent="f.progress"
               :show-text="false"
               :height="4"
-              style="margin-top: var(--vcl-space-1)"
+              style="margin-top: var(--vcl-space-4px)"
             />
           </div>
           <button

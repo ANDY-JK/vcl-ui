@@ -140,11 +140,13 @@ describe('面包屑：外壳与无障碍', () => {
     // 只扫 <style> 段：脚本里的**保护注释**本身写着"禁止：clamp() → px"，
     // 拿整文件做 not.toMatch 会把注释当成违规（第一版用例就栽在这里）
     const styleBlock = css.slice(css.indexOf('<style'))
-    expect(styleBlock, '字号必须走缩放').toMatch(/font-size:\s*calc\(15px \* var\(--vcl-scale\)\)/)
+    expect(styleBlock, '字号必须走缩放').toMatch(/font-size:\s*var\(--vcl-font-15\)/)
     expect(styleBlock, '样式里不该出现 clamp()').not.toMatch(/clamp\(/)
     // 顺带钉住"尺寸不出现裸 px"（分隔符 gap/字号都要走令牌）
     // 口径与第 119 轮一致：calc(Npx * var(--vcl-scale)) **内部**的 px 不算裸值
-    const stripped = styleBlock.replace(/calc\([^)]*var\(--vcl-scale\)[^)]*\)/g, '')
+    const stripped = styleBlock
+      .replace(/calc\([^)]*var\(--vcl-scale\)[^)]*\)/g, '')
+      .replace(/--[a-z0-9-]*\d+px[a-z0-9-]*/g, '--token')
     const bare = stripped.match(/:\s*[^;:{}]*\b\d+px\b/g) ?? []
     expect(bare, `样式里有裸 px：${bare.join(' / ')}`).toHaveLength(0)
   })

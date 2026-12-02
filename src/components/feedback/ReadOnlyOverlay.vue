@@ -110,13 +110,25 @@ onUnmounted(detach)
 
 <style scoped>
 .readonly-overlay {
+  /* 可配置旋钮（--vcl-overlay-* 族，本域共享前缀；只读遮罩用 readonly 子键，
+     与离线横幅的 --vcl-overlay-offline-* 区分，宿主可分别覆盖）：
+     --vcl-overlay-readonly-scrim     只读遮罩底色（半透明黑；原 0.7 刻意压暗到能读清「只读」提示，
+                                      不要与抽屉/加载遮罩的 0.4/0.45 合并）
+     --vcl-overlay-readonly-pad       提示内容四周内边距
+     --vcl-overlay-readonly-gap       锁图标与文案之间间距
+     --vcl-overlay-readonly-font-size 提示文案字号（36px 无 L3 档位，保留 calc 形态） */
+  --vcl-overlay-readonly-scrim: rgba(0, 0, 0, 0.7);
+  --vcl-overlay-readonly-pad: var(--vcl-space-20px);
+  --vcl-overlay-readonly-gap: var(--vcl-space-12px);
+  --vcl-overlay-readonly-font-size: calc(36px * var(--vcl-scale));
+
   position: fixed;
   inset: 0;
-  z-index: var(--vcl-z-readonly, 2500);
+  z-index: var(--vcl-z-readonly);
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.7);
+  background: var(--vcl-overlay-readonly-scrim);
   backdrop-filter: blur(8px);
   /* 持焦容器是整屏遮罩，画出焦点环既无意义又难看 */
   outline: none;
@@ -126,11 +138,11 @@ onUnmounted(detach)
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(12px * var(--vcl-scale));
-  color: white;
-  font-size: calc(36px * var(--vcl-scale));
+  gap: var(--vcl-overlay-readonly-gap);
+  color: var(--vcl-color-text-inverse);
+  font-size: var(--vcl-overlay-readonly-font-size);
   text-align: center;
-  padding: calc(20px * var(--vcl-scale));
+  padding: var(--vcl-overlay-readonly-pad);
 }
 
 .fade-enter-active,

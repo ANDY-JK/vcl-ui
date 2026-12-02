@@ -14,14 +14,14 @@
 .ldp-panel::-webkit-scrollbar-thumb,
 .ldp-props::-webkit-scrollbar-thumb,
 .ldc-canvas-content::-webkit-scrollbar-thumb {
-  background: var(--vcl-color-border, #e5e7eb);
+  background: var(--vcl-color-border);
   border-radius: 2px;
 }
 @media (hover: hover) {
   .ldp-panel::-webkit-scrollbar-thumb:hover,
   .ldp-props::-webkit-scrollbar-thumb:hover,
   .ldc-canvas-content::-webkit-scrollbar-thumb:hover {
-    background: var(--vcl-color-text-muted, #9ca3af);
+    background: var(--vcl-color-text-muted);
   }
 }
 
@@ -36,40 +36,41 @@
    步骤编辑器
    ================================ */
 .ld-settings-steps {
-  border: 1px solid var(--vcl-color-border-light, #f1f5f9);
-  border-radius: var(--vcl-radius-md, calc(8px * var(--vcl-scale)));
-  padding: calc(12px * var(--vcl-scale));
-  background: var(--vcl-color-bg-alt, #fafbfc);
+  border: var(--vcl-border-w) solid var(--vcl-color-border-light);
+  border-radius: var(--vcl-radius-md);
+  padding: var(--vcl-space-12px);
+  background: var(--vcl-color-bg-alt);
 }
 .ld-steps-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: calc(10px * var(--vcl-scale));
+  margin-bottom: var(--vcl-space-10px);
 }
 .ld-steps-header label {
   font-weight: 600;
   font-size: var(--vcl-text-body-size);
   line-height: var(--vcl-text-body-line);
-  color: var(--vcl-color-text, #1e293b);
+  color: var(--vcl-color-text);
 }
 .ld-btn-sm {
-  padding: calc(3px * var(--vcl-scale)) calc(8px * var(--vcl-scale)) !important;
-  font-size: var(--vcl-fs-11) !important;
+  padding: calc(3px * var(--vcl-scale)) var(--vcl-space-8px) !important;
+  font-size: var(--vcl-font-11) !important;
+  line-height: var(--vcl-text-caption-line);
   border-radius: calc(5px * var(--vcl-scale)) !important;
 }
 .ld-step-item {
-  border: 1px solid var(--vcl-color-border-light, #f1f5f9);
-  border-radius: var(--vcl-radius-sm, calc(6px * var(--vcl-scale)));
-  padding: calc(10px * var(--vcl-scale));
-  background: var(--vcl-color-bg, #fff);
-  margin-bottom: calc(8px * var(--vcl-scale));
+  border: var(--vcl-border-w) solid var(--vcl-color-border-light);
+  border-radius: var(--vcl-radius-sm);
+  padding: var(--vcl-space-10px);
+  background: var(--vcl-color-bg);
+  margin-bottom: var(--vcl-space-8px);
 }
 .ld-step-head {
   display: flex;
   align-items: center;
-  gap: calc(6px * var(--vcl-scale));
-  margin-bottom: calc(8px * var(--vcl-scale));
+  gap: var(--vcl-space-6px);
+  margin-bottom: var(--vcl-space-8px);
 }
 .ld-step-title {
   flex: 1;
@@ -86,45 +87,46 @@
 }
 .ld-step-fields-label {
   display: block;
-  margin-bottom: calc(6px * var(--vcl-scale));
-  color: var(--vcl-color-text-muted, #64748b);
+  margin-bottom: var(--vcl-space-6px);
+  color: var(--vcl-color-text-muted);
   font-weight: 500;
 }
 .ld-step-field-list {
   display: flex;
   flex-wrap: wrap;
-  gap: calc(6px * var(--vcl-scale));
+  gap: var(--vcl-space-6px);
 }
 .ld-step-field-chk {
   display: inline-flex;
   align-items: center;
-  gap: calc(4px * var(--vcl-scale));
-  padding: calc(3px * var(--vcl-scale)) calc(8px * var(--vcl-scale));
-  border: 1px solid var(--vcl-color-border-light, #e2e8f0);
-  border-radius: calc(12px * var(--vcl-scale));
-  font-size: var(--vcl-fs-11);
+  gap: var(--vcl-space-4px);
+  padding: calc(3px * var(--vcl-scale)) var(--vcl-space-8px);
+  border: var(--vcl-border-w) solid var(--vcl-color-border-light);
+  border-radius: var(--vcl-radius-lg);
+  font-size: var(--vcl-font-11);
+  line-height: var(--vcl-text-caption-line);
   cursor: pointer;
-  transition: all 0.15s;
+  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
   user-select: none;
 }
 @media (hover: hover) {
   .ld-step-field-chk:hover {
-    border-color: var(--vcl-color-primary, #4f6ef7);
+    border-color: var(--vcl-color-primary);
   }
 }
 .ld-step-field-chk.checked {
   background: rgba(79, 110, 247, 0.08);
-  border-color: var(--vcl-color-primary, #4f6ef7);
-  color: var(--vcl-color-primary, #4f6ef7);
+  border-color: var(--vcl-color-primary);
+  color: var(--vcl-color-primary);
 }
 .ld-step-field-chk input {
   width: calc(12px * var(--vcl-scale));
   height: calc(12px * var(--vcl-scale));
   margin: 0;
-  accent-color: var(--vcl-color-primary, #4f6ef7);
+  accent-color: var(--vcl-color-primary);
 }
 .ld-step-empty {
-  color: var(--vcl-color-text-muted, #94a3b8);
+  color: var(--vcl-color-text-muted);
   font-size: var(--vcl-text-label-size);
   line-height: var(--vcl-text-label-line);
   font-style: italic;
@@ -136,21 +138,21 @@
 
 /* ── 高级表单设置 ── */
 .ld-settings-advanced {
-  border-top: 1px solid var(--vcl-color-border-light, #f1f5f9);
-  background: var(--vcl-color-bg, #fff);
-  padding-top: calc(10px * var(--vcl-scale));
+  border-top: var(--vcl-border-w) solid var(--vcl-color-border-light);
+  background: var(--vcl-color-bg);
+  padding-top: var(--vcl-space-10px);
 }
 .ld-settings-switch-row {
   display: flex;
   align-items: center;
-  gap: calc(8px * var(--vcl-scale));
+  gap: var(--vcl-space-8px);
   min-width: calc(140px * var(--vcl-scale));
 }
 .ld-settings-switch-row label {
   font-size: var(--vcl-text-caption-size);
   line-height: var(--vcl-text-caption-line);
   font-weight: 600;
-  color: var(--vcl-color-text-secondary, #475569);
+  color: var(--vcl-color-text-secondary);
   white-space: nowrap;
   text-transform: none;
   letter-spacing: 0;
@@ -160,34 +162,34 @@
 /* ── 设备切换 ── */
 .ld-device-switch {
   display: inline-flex;
-  border: 1px solid var(--vcl-color-border, #e5e7eb);
-  border-radius: var(--vcl-radius-sm, calc(6px * var(--vcl-scale)));
+  border: var(--vcl-border-w) solid var(--vcl-color-border);
+  border-radius: var(--vcl-radius-sm);
   overflow: hidden;
 }
 .ld-device-btn {
-  padding: calc(5px * var(--vcl-scale)) calc(10px * var(--vcl-scale));
+  padding: calc(5px * var(--vcl-scale)) var(--vcl-space-10px);
   /* 触控热区下限：高度靠 padding 撑，窄屏下只有 22px → 补 min-height。
      2026-11-30 再补 min-width：等比曲线 0.55 档宽度会掉到 18px。 */
   min-height: var(--vcl-touch-target);
   min-width: var(--vcl-touch-target);
   border: none;
-  background: var(--vcl-color-bg, #fff);
-  color: var(--vcl-color-text-muted, #9ca3af);
+  background: var(--vcl-color-bg);
+  color: var(--vcl-color-text-muted);
   cursor: pointer;
-  font-size: var(--vcl-fs-12);
+  font-size: var(--vcl-font-12);
   display: inline-flex;
   align-items: center;
-  gap: calc(4px * var(--vcl-scale));
-  transition: all 0.15s;
+  gap: var(--vcl-space-4px);
+  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, min-height var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
 }
 @media (hover: hover) {
   .ld-device-btn:hover {
-    background: var(--vcl-color-bg-alt, #f8fafc);
+    background: var(--vcl-color-bg-alt);
   }
 }
 .ld-device-btn.active {
-  background: var(--vcl-color-primary, #4f6ef7);
-  color: #fff;
+  background: var(--vcl-color-primary);
+  color: var(--vcl-color-text-inverse);
 }
 
 /* ── 字段面板：容器项特殊样式 ── */
@@ -212,10 +214,10 @@
   }
 }
 .ldp-group-cnt {
-  margin-inline-start: calc(4px * var(--vcl-scale));
-  font-size: var(--vcl-fs-9);
-  background: var(--vcl-color-bg-soft, #f1f5f9);
+  margin-inline-start: var(--vcl-space-4px);
+  font-size: var(--vcl-font-9);
+  background: var(--vcl-color-bg-soft);
   padding: 1px calc(5px * var(--vcl-scale));
-  border-radius: calc(8px * var(--vcl-scale));
+  border-radius: var(--vcl-radius-md);
   font-weight: 600;
 }
