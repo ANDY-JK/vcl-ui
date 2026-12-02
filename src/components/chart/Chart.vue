@@ -410,8 +410,12 @@ defineExpose({
   min-height: 0;
 }
 .chart-canvas-area {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-chart-canvas-min-h 画布最小高度（默认 120px） */
+  --vcl-chart-canvas-min-h: calc(120px * var(--vcl-scale));
+
   flex: 1;
-  min-height: calc(120px * var(--vcl-scale));
+  min-height: var(--vcl-chart-canvas-min-h);
   min-width: 0;
 }
 </style>

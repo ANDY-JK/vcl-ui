@@ -804,3 +804,62 @@ describe('导航域 L4 旋钮（§6）', () => {
     expect(ruleBodies(stepsCss).some((b) => b.selector === '.step.clickable:active .step-num')).toBe(true)
   })
 })
+
+// ── 图表域 L4 旋钮（§6）─────────────────────────────────────────────────────
+// 本域无 regex 依赖（避免反斜杠转义），用 ruleBodies + 字符串切分取声明值。
+describe('图表域 L4 旋钮（§6）', () => {
+  const C = join(COMPONENTS, 'chart')
+  const read = (name: string) => readFileSync(join(C, name), 'utf8')
+
+  const baseCss = read('base-chart-scoped.css')
+  const legendCss = read('chart-legend-scoped.css')
+  const tableCss = read('chart-table-scoped.css')
+  const chartVue = read('Chart.vue')
+
+  /** 取某规则体里 prop 的声明值（单行值） */
+  function knobVal(css: string, selector: string, prop: string): string {
+    const rule = ruleBodies(css).find((b) => b.selector === selector)
+    expect(rule, `找不到规则 ${selector}`).toBeTruthy()
+    const line = rule!.body
+      .split(';')
+      .map((x) => x.trim())
+      .find((x) => x.startsWith(prop + ':'))
+    expect(line, `${selector} 未声明旋钮 ${prop}`).toBeTruthy()
+    return line!.slice(prop.length + 1).trim()
+  }
+
+  it('BaseChart 工具钮/间距/空态圆角旋钮 = 改造前原值', () => {
+    expect(knobVal(baseCss, '.base-chart-frame', '--vcl-chart-tool-btn-size')).toBe('calc(28px * var(--vcl-scale))')
+    expect(knobVal(baseCss, '.base-chart-frame', '--vcl-chart-toolbar-gap')).toBe('var(--vcl-space-6px)')
+    expect(knobVal(baseCss, '.base-chart-frame', '--vcl-chart-empty-radius')).toBe('var(--vcl-radius-md)')
+    expect(knobVal(baseCss, '.chart-tool-btn', 'width')).toBe('var(--vcl-chart-tool-btn-size)')
+  })
+
+  it('图例旋钮 = 改造前的 200 高 / 10 色块 / 220 文字 / 4 圆角', () => {
+    expect(knobVal(legendCss, '.cl-root', '--vcl-legend-max-h')).toBe('calc(200px * var(--vcl-scale))')
+    expect(knobVal(legendCss, '.cl-root', '--vcl-legend-dot-size')).toBe('calc(10px * var(--vcl-scale))')
+    expect(knobVal(legendCss, '.cl-root', '--vcl-legend-text-max-w')).toBe('calc(220px * var(--vcl-scale))')
+    expect(knobVal(legendCss, '.cl-root', '--vcl-legend-radius')).toBe('var(--vcl-radius-sm)')
+    expect(knobVal(legendCss, '.cl-dot', 'width')).toBe('var(--vcl-legend-dot-size)')
+  })
+
+  it('ChartTable 旋钮 = 改造前的 240 高 / 200 画布 / 180 表格 / 12 圆角', () => {
+    expect(knobVal(tableCss, '.ct-root', '--vcl-ct-min-h')).toBe('calc(240px * var(--vcl-scale))')
+    expect(knobVal(tableCss, '.ct-root', '--vcl-ct-chart-min')).toBe('calc(200px * var(--vcl-scale))')
+    expect(knobVal(tableCss, '.ct-root', '--vcl-ct-table-min-w')).toBe('calc(180px * var(--vcl-scale))')
+    expect(knobVal(tableCss, '.ct-root', '--vcl-ct-toggle-radius')).toBe('var(--vcl-radius-lg)')
+    expect(knobVal(tableCss, '.ct-toggle', 'border-radius')).toBe('var(--vcl-ct-toggle-radius)')
+  })
+
+  it('Chart 画布最小高度旋钮 = 改造前 120px', () => {
+    expect(knobVal(chartVue, '.chart-canvas-area', '--vcl-chart-canvas-min-h')).toBe('calc(120px * var(--vcl-scale))')
+    expect(knobVal(chartVue, '.chart-canvas-area', 'min-height')).toBe('var(--vcl-chart-canvas-min-h)')
+  })
+
+  it('图表域交互控件有按下态（工具钮/图例项/全选/切换）', () => {
+    expect(ruleBodies(baseCss).some((b) => b.selector === '.chart-tool-btn:active')).toBe(true)
+    expect(ruleBodies(legendCss).some((b) => b.selector === '.cl-item:active')).toBe(true)
+    expect(ruleBodies(legendCss).some((b) => b.selector === '.cl-toggle-all:active')).toBe(true)
+    expect(ruleBodies(tableCss).some((b) => b.selector === '.ct-toggle:active')).toBe(true)
+  })
+})

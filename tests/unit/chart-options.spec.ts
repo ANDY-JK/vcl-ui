@@ -211,7 +211,9 @@ describe('ChartLegend · 图例区可收缩 + 窄屏滚动的 CSS 契约', () =>
 
   it('图例区限高 + 内部滚动，避免把画布压到 58px', () => {
     // 绝对上限（不用 min(40%, …)：父高不定时 min() 会整条失效，2026-11-29 复核实测）
-    expect(root).toMatch(/max-height:\s*calc\(200px \* var\(--vcl-scale\)\)/)
+    // 上限值收进 L4 旋钮（默认 200px 由 style-contract.spec.ts 锁定），这里锁「用旋钮」+ 旋钮值
+    expect(root).toMatch(/--vcl-legend-max-h:\s*calc\(200px \* var\(--vcl-scale\)\)/)
+    expect(root).toMatch(/max-height:\s*var\(--vcl-legend-max-h\)/)
     expect(root).not.toMatch(/min\(40%/)
     expect(root).toMatch(/overflow-y:\s*auto/)
     // 宿主无全局 box-sizing 重置时，padding/border 不能算在 max-height 之外
@@ -221,7 +223,9 @@ describe('ChartLegend · 图例区可收缩 + 窄屏滚动的 CSS 契约', () =>
   })
 
   it('长名称 max-width 放宽（220px × scale / 60cqw），触屏允许两行', () => {
-    expect(text).toMatch(/max-width:\s*min\(calc\(220px \* var\(--vcl-scale\)\),\s*60cqw\)/)
+    // 宽度上限收进旋钮 --vcl-legend-text-max-w（默认 220px 由 style-contract 锁），这里锁旋钮值 + 60cqw 组合
+    expect(root).toMatch(/--vcl-legend-text-max-w:\s*calc\(220px \* var\(--vcl-scale\)\)/)
+    expect(text).toMatch(/max-width:\s*min\(var\(--vcl-legend-text-max-w\),\s*60cqw\)/)
     expect(text).not.toMatch(/140px/)
     // 60cqw 需要图例自身作为容器查询基准，否则会退回视口宽度
     expect(root).toMatch(/container-type:\s*inline-size/)

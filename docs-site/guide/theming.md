@@ -179,6 +179,10 @@ L3 是「组件直接消费」的一层：组件只引令牌，不写裸值。�
 | 导航 | Steps（`.steps`） | `--vcl-steps-num-size/gap/line-min/text-min-w` |
 | 导航 | Menu（`.menu`） | `--vcl-menu-item-pad-x/pad-y/gap/radius/submenu-min-w` |
 | 导航 | Breadcrumb（`.breadcrumb`） | `--vcl-breadcrumb-gap/font-size` |
+| 图表 | BaseChart（`.base-chart-frame`） | `--vcl-chart-tool-btn-size/toolbar-gap/empty-radius` |
+| 图表 | Chart（`.chart-canvas-area`） | `--vcl-chart-canvas-min-h` |
+| 图表 | ChartLegend（`.cl-root`） | `--vcl-legend-max-h/dot-size/text-max-w/radius` |
+| 图表 | ChartTable（`.ct-root`） | `--vcl-ct-min-h/chart-min/table-min-w/toggle-radius` |
 
 > 面板类组件（Select / IconPicker / Upload 面板）会 Teleport 到 `body`，吃不到触发器上的旋钮，
 > 所以在面板自己的根规则里单独声明一组 —— 覆盖时挂在面板选择器上，不要挂在触发器上。

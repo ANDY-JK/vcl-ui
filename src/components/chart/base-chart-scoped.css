@@ -1,4 +1,12 @@
 .base-chart-frame {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-chart-tool-btn-size  工具钮边长（默认 28px，触控热区另托底）
+     --vcl-chart-toolbar-gap    工具钮间距（默认 6px）
+     --vcl-chart-empty-radius   空态遮罩圆角（默认 8px） */
+  --vcl-chart-tool-btn-size: calc(28px * var(--vcl-scale));
+  --vcl-chart-toolbar-gap: var(--vcl-space-6px);
+  --vcl-chart-empty-radius: var(--vcl-radius-md);
+
   position: relative;
   display: flex;
   flex-direction: column;
@@ -11,7 +19,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--vcl-space-6px);
+  gap: var(--vcl-chart-toolbar-gap);
   padding: 0 var(--vcl-space-4px) var(--vcl-space-6px);
 }
 .chart-tool-btn {
@@ -19,8 +27,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: calc(28px * var(--vcl-scale));
-  height: calc(28px * var(--vcl-scale));
+  width: var(--vcl-chart-tool-btn-size);
+  height: var(--vcl-chart-tool-btn-size);
   /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px，窄屏/触屏 44px。
      热区是实际渲染值，不与 --vcl-scale 相乘；图标本身尺寸不变，不画大。 */
   min-width: var(--vcl-touch-target);
@@ -38,6 +46,11 @@
     border-color: var(--vcl-color-primary);
     color: var(--vcl-color-primary-on-surface);
   }
+}
+.chart-tool-btn:active {
+  border-color: var(--vcl-color-primary);
+  background: var(--vcl-color-primary-light);
+  color: var(--vcl-color-primary-on-surface);
 }
 .chart-tool-btn svg {
   flex-shrink: 0;
@@ -58,7 +71,7 @@
   justify-content: center;
   background: var(--vcl-color-bg);
   opacity: 0.85;
-  border-radius: var(--vcl-radius-md);
+  border-radius: var(--vcl-chart-empty-radius);
   z-index: 1;
 }
 

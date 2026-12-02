@@ -1,4 +1,14 @@
 .cl-root {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-legend-max-h       图例区最大高度（默认 200px）
+     --vcl-legend-dot-size    色块边长（默认 10px）
+     --vcl-legend-text-max-w  名称最大宽（默认 220px）
+     --vcl-legend-radius      图例项/全选钮圆角（默认 4px） */
+  --vcl-legend-max-h: calc(200px * var(--vcl-scale));
+  --vcl-legend-dot-size: calc(10px * var(--vcl-scale));
+  --vcl-legend-text-max-w: calc(220px * var(--vcl-scale));
+  --vcl-legend-radius: var(--vcl-radius-sm);
+
   /* 图例是可收缩的次级区域：原 flex-shrink:0 让长图例永不退让，窄屏会把画布挤到 58px。
      flex 项的 min-height 默认是 auto（内容高度），必须显式 0 才真正收得下去。 */
   flex-shrink: 1;
@@ -7,7 +17,7 @@
      （画布自身 min-height: 120px × scale 见 Chart.vue）。
      不用 min(40%, …)：父容器高度不确定时百分比封顶会失效（Chromium 实测 min() 整条不生效），
      矮容器里的让位交给 flex-shrink + 画布 min-height 兜底。 */
-  max-height: calc(200px * var(--vcl-scale));
+  max-height: var(--vcl-legend-max-h);
   overflow-y: auto;
   /* 宿主没有全局 box-sizing 重置时，max-height 默认按 content-box 算，padding/border 会外扩 */
   box-sizing: border-box;
@@ -30,7 +40,7 @@
   color: var(--vcl-color-text-secondary);
   font-size: var(--vcl-font-14);
   padding: var(--vcl-space-0) var(--vcl-space-8px);
-  border-radius: var(--vcl-radius-sm);
+  border-radius: var(--vcl-legend-radius);
   cursor: pointer;
   transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, min-height var(--vcl-duration-fast) ease, margin var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
   line-height: var(--vcl-leading-normal);
@@ -47,6 +57,9 @@
     color: var(--vcl-color-primary-on-surface);
   }
 }
+.cl-toggle-all:active {
+  background: var(--vcl-color-primary-light);
+}
 .cl-toggle-all--active {
   border-color: var(--vcl-color-primary);
   color: var(--vcl-color-primary-on-surface); /* AA：浅主色底上基色 3.8 不达标 */
@@ -60,7 +73,7 @@
   border: none;
   background: none;
   cursor: pointer;
-  border-radius: var(--vcl-radius-sm);
+  border-radius: var(--vcl-legend-radius);
   font-size: var(--vcl-font-15);
   color: var(--vcl-color-text);
   transition:
@@ -78,13 +91,16 @@
     background: var(--vcl-color-bg-alt);
   }
 }
+.cl-item:active {
+  background: var(--vcl-color-border);
+}
 .cl-item.off {
   opacity: 0.3;
 }
 .cl-dot {
-  width: calc(10px * var(--vcl-scale));
-  height: calc(10px * var(--vcl-scale));
-  border-radius: var(--vcl-radius-sm);
+  width: var(--vcl-legend-dot-size);
+  height: var(--vcl-legend-dot-size);
+  border-radius: var(--vcl-legend-radius);
   flex-shrink: 0;
 }
 .cl-text {
@@ -94,8 +110,8 @@
   min-width: 0;
   /* 原 140px × scale（0.9 下 126px）太窄，8 个字就被截。放宽到 220px × scale，
      同时不超过图例区宽度的 60%（300px 图例上 60cqw = 180px；40cqw 只有 120px，反而更窄）。 */
-  max-width: calc(220px * var(--vcl-scale));
-  max-width: min(calc(220px * var(--vcl-scale)), 60cqw);
+  max-width: var(--vcl-legend-text-max-w);
+  max-width: min(var(--vcl-legend-text-max-w), 60cqw);
 }
 
 /* 触屏（粗指针）：长名称允许折两行，桌面仍保持单行省略以免行高跳动 */

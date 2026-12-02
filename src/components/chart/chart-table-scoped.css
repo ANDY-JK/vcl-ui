@@ -1,8 +1,18 @@
 .ct-root {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-ct-min-h        表格区最小高度（默认 240px）
+     --vcl-ct-chart-min    画布最小边（默认 200px）
+     --vcl-ct-table-min-w  表格最小宽（默认 180px）
+     --vcl-ct-toggle-radius 切换钮圆角（默认 12px） */
+  --vcl-ct-min-h: calc(240px * var(--vcl-scale));
+  --vcl-ct-chart-min: calc(200px * var(--vcl-scale));
+  --vcl-ct-table-min-w: calc(180px * var(--vcl-scale));
+  --vcl-ct-toggle-radius: var(--vcl-radius-lg);
+
   display: flex;
   flex-direction: column;
   height: 100%;
-  min-height: calc(240px * var(--vcl-scale));
+  min-height: var(--vcl-ct-min-h);
   width: 100%;
   container-type: inline-size;
   container-name: chart-table;
@@ -71,7 +81,7 @@
   padding: var(--vcl-space-4px) var(--vcl-space-8px);
   /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px，窄屏/触屏 44px */
   min-height: var(--vcl-touch-target);
-  border-radius: var(--vcl-radius-lg);
+  border-radius: var(--vcl-ct-toggle-radius);
   border: var(--vcl-border-w) solid var(--vcl-color-border);
   background: var(--vcl-color-bg);
   font-size: var(--vcl-font-14);
@@ -82,6 +92,9 @@
   .ct-toggle:hover {
     border-color: var(--vcl-color-primary);
   }
+}
+.ct-toggle:active {
+  background: var(--vcl-color-border);
 }
 .ct-toggle.off {
   opacity: 0.4;
@@ -95,13 +108,13 @@
 }
 .ct-chart {
   height: 100%;
-  min-height: calc(200px * var(--vcl-scale));
-  min-width: calc(200px * var(--vcl-scale));
+  min-height: var(--vcl-ct-chart-min);
+  min-width: var(--vcl-ct-chart-min);
 }
 .ct-table {
   height: 100%;
-  min-height: calc(200px * var(--vcl-scale));
-  min-width: calc(180px * var(--vcl-scale));
+  min-height: var(--vcl-ct-chart-min);
+  min-width: var(--vcl-ct-table-min-w);
   overflow: auto;
   padding-inline-start: var(--vcl-space-4px);
 }
