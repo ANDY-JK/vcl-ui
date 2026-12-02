@@ -2,11 +2,21 @@
 
 /* 表体留白：外壳 .modal-body 自带 10px 内边距之上再叠原表单的 20px 留白 */
 .store-form {
-  padding: var(--vcl-space-20px) var(--vcl-space-20px);
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-storeform-pad        表体留白（默认 20px）
+     --vcl-storeform-row-gap    表单行间距（默认 12px）
+     --vcl-storeform-input-radius 输入框圆角（默认 8px）
+     --vcl-storeform-btn-pad-x  底部按钮横向内距（默认 20px） */
+  --vcl-storeform-pad: var(--vcl-space-20px);
+  --vcl-storeform-row-gap: var(--vcl-space-12px);
+  --vcl-storeform-input-radius: var(--vcl-radius-md);
+  --vcl-storeform-btn-pad-x: var(--vcl-space-20px);
+
+  padding: var(--vcl-storeform-pad) var(--vcl-storeform-pad);
 }
 
 .form-row {
-  margin-bottom: var(--vcl-space-12px);
+  margin-bottom: var(--vcl-storeform-row-gap);
 }
 
 .form-row label {
@@ -22,7 +32,7 @@
   width: 100%;
   padding: var(--vcl-space-8px) var(--vcl-space-12px);
   border: var(--vcl-border-w) solid var(--vcl-color-border-light);
-  border-radius: var(--vcl-radius-md);
+  border-radius: var(--vcl-storeform-input-radius);
   font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
   outline: none;
@@ -56,8 +66,8 @@
 
 .btn-cancel,
 .btn-save {
-  padding: var(--vcl-space-8px) var(--vcl-space-20px);
-  border-radius: var(--vcl-radius-md);
+  padding: var(--vcl-space-8px) var(--vcl-storeform-btn-pad-x);
+  border-radius: var(--vcl-storeform-input-radius);
   font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
   cursor: pointer;
@@ -103,4 +113,12 @@
   line-height: var(--vcl-text-subtitle-line);
   color: var(--vcl-color-danger-on-surface);
   margin: var(--vcl-space-4px) 0 0;
+}
+
+/* 按下态（契约 §7） */
+.btn-cancel:active {
+  background: var(--vcl-color-bg-alt);
+}
+.btn-save:active {
+  filter: brightness(0.92);
 }

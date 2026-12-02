@@ -1,4 +1,10 @@
 .route-result {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-routeresult-spinner-size 加载圈直径（默认 32px）
+     --vcl-routeresult-hint-gap    空态提示上间距（默认 4px） */
+  --vcl-routeresult-spinner-size: calc(32px * var(--vcl-scale));
+  --vcl-routeresult-hint-gap: var(--vcl-space-4px);
+
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -17,8 +23,8 @@
 }
 
 .spinner {
-  width: calc(32px * var(--vcl-scale));
-  height: calc(32px * var(--vcl-scale));
+  width: var(--vcl-routeresult-spinner-size);
+  height: var(--vcl-routeresult-spinner-size);
   border: calc(3px * var(--vcl-scale)) solid var(--vcl-color-border-light);
   border-top-color: var(--vcl-color-primary);
   border-radius: var(--vcl-radius-circle);
@@ -36,7 +42,7 @@
   font-size: var(--vcl-text-subtitle-size);
   line-height: var(--vcl-text-subtitle-line);
   letter-spacing: var(--vcl-text-subtitle-tracking);
-  margin-top: var(--vcl-space-4px);
+  margin-top: var(--vcl-routeresult-hint-gap);
 }
 
 .empty-steps {
@@ -516,4 +522,12 @@
   line-height: var(--vcl-text-body-line);
   color: var(--vcl-color-warning-text);
   margin: var(--vcl-space-4px) 0 0;
+}
+
+/* 按下态（契约 §7）：比悬停再压一档 */
+.day-header:active,
+.btn-nav-day:active,
+.store-item:active,
+.btn-nav-mini:active {
+  background: var(--vcl-color-border);
 }

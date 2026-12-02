@@ -1,4 +1,14 @@
 .route-map {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-routemap-spinner-size   加载圈直径（默认 28px）
+     --vcl-routemap-legend-max-w   图例最大宽（默认 220px）
+     --vcl-routemap-legend-dot     图例色块边长（默认 10px）
+     --vcl-routemap-empty-surface  空数据引导遮罩底（私有颜色令牌） */
+  --vcl-routemap-spinner-size: calc(28px * var(--vcl-scale));
+  --vcl-routemap-legend-max-w: calc(220px * var(--vcl-scale));
+  --vcl-routemap-legend-dot: calc(10px * var(--vcl-scale));
+  --vcl-routemap-empty-surface: rgba(248, 250, 252, 0.9);
+
   position: relative;
   width: 100%;
   height: 100%;
@@ -23,8 +33,8 @@
 }
 
 .spinner {
-  width: calc(28px * var(--vcl-scale));
-  height: calc(28px * var(--vcl-scale));
+  width: var(--vcl-routemap-spinner-size);
+  height: var(--vcl-routemap-spinner-size);
   border: calc(3px * var(--vcl-scale)) solid var(--vcl-color-border-light);
   border-top-color: var(--vcl-color-primary);
   border-radius: var(--vcl-radius-circle);
@@ -66,7 +76,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: rgba(248, 250, 252, 0.9);
+  background: var(--vcl-routemap-empty-surface);
   color: var(--vcl-color-text-muted);
   font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
@@ -91,7 +101,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--vcl-space-4px) var(--vcl-space-8px);
-  max-width: calc(220px * var(--vcl-scale));
+  max-width: var(--vcl-routemap-legend-max-w);
   box-shadow: var(--vcl-shadow-sm);
 }
 
@@ -102,8 +112,8 @@
 }
 
 .legend-color {
-  width: calc(10px * var(--vcl-scale));
-  height: calc(10px * var(--vcl-scale));
+  width: var(--vcl-routemap-legend-dot);
+  height: var(--vcl-routemap-legend-dot);
   border-radius: var(--vcl-radius-sm);
 }
 
@@ -111,4 +121,10 @@
   font-size: var(--vcl-font-13);
   line-height: var(--vcl-text-body-line);
   color: var(--vcl-color-text-secondary);
+}
+
+/* 按下：比悬停再压一档（契约 §7） */
+.map-retry-btn:active {
+  border-color: var(--vcl-color-primary);
+  background: var(--vcl-color-primary-light);
 }

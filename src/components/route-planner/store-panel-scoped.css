@@ -1,4 +1,10 @@
 .store-panel {
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-storepanel-actions-pad 操作条内距（默认 12px）
+     --vcl-storepanel-add-pad-x   新增按钮横向内距（默认 14px） */
+  --vcl-storepanel-actions-pad: var(--vcl-space-12px);
+  --vcl-storepanel-add-pad-x: var(--vcl-space-14px);
+
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -9,13 +15,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--vcl-space-12px) var(--vcl-space-12px);
+  padding: var(--vcl-storepanel-actions-pad) var(--vcl-storepanel-actions-pad);
   border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
   flex-shrink: 0;
 }
 
 .btn-add {
-  padding: var(--vcl-space-4px) var(--vcl-space-14px);
+  padding: var(--vcl-space-4px) var(--vcl-storepanel-add-pad-x);
   /* 触控热区（WCAG 2.5.8）：仅靠 padding 撑高，窄屏缩放后会掉到 21px */
   min-height: var(--vcl-touch-target);
   background: var(--vcl-color-primary);
@@ -362,4 +368,17 @@
   .btn-confirm-delete:hover {
     background: var(--vcl-color-danger-hover);
   }
+}
+
+/* 按下态（契约 §7）：比悬停再压一档 */
+.btn-add:active,
+.search-clear:active,
+.group-header:active,
+.btn-batch:active,
+.store-item:active,
+.btn-icon:active {
+  background: var(--vcl-color-border);
+}
+.btn-batch-danger:active {
+  background: var(--vcl-color-danger-bg);
 }

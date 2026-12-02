@@ -968,3 +968,73 @@ describe('布局·登录·地图·存储 L4 旋钮（§6）', () => {
     expect(knobVal(storageCss, '.scp-panel', '--vcl-storage-input-min-w')).toBe('calc(200px * var(--vcl-scale))')
   })
 })
+
+// ── 路线规划域 L4 旋钮（§6）─────────────────────────────────────────────────
+describe('路线规划域 L4 旋钮（§6）', () => {
+  const R = join(COMPONENTS, 'route-planner')
+  const read = (n: string) => readFileSync(join(R, n), 'utf8')
+  const routeMapCss = read('route-map-scoped.css')
+  const routeResultCss = read('route-result.css')
+  const storeFormCss = read('store-form-modal-scoped.css')
+  const storePanelCss = read('store-panel-scoped.css')
+  const importVue = read('ImportProgress.vue')
+
+  const styleOf = (src: string): string => {
+    const open = src.indexOf('<style')
+    const gt = src.indexOf('>', open)
+    const close = src.indexOf('</style>', gt)
+    return src.slice(gt + 1, close)
+  }
+
+  function knobVal(css: string, selector: string, prop: string): string {
+    const rule = ruleBodies(css).find((b) => b.selector === selector)
+    expect(rule, `找不到规则 ${selector}`).toBeTruthy()
+    const line = rule!.body
+      .split(';')
+      .map((x) => x.trim())
+      .find((x) => x.startsWith(prop + ':'))
+    expect(line, `${selector} 未声明旋钮 ${prop}`).toBeTruthy()
+    return line!.slice(prop.length + 1).trim()
+  }
+
+  it('RouteMap 旋钮 = 改造前的 28 加载圈 / 220 图例 / 10 色块 / 私有遮罩色', () => {
+    expect(knobVal(routeMapCss, '.route-map', '--vcl-routemap-spinner-size')).toBe('calc(28px * var(--vcl-scale))')
+    expect(knobVal(routeMapCss, '.route-map', '--vcl-routemap-legend-max-w')).toBe('calc(220px * var(--vcl-scale))')
+    expect(knobVal(routeMapCss, '.route-map', '--vcl-routemap-legend-dot')).toBe('calc(10px * var(--vcl-scale))')
+    expect(knobVal(routeMapCss, '.route-map', '--vcl-routemap-empty-surface')).toBe('rgba(248, 250, 252, 0.9)')
+    expect(knobVal(routeMapCss, '.spinner', 'width')).toBe('var(--vcl-routemap-spinner-size)')
+  })
+
+  it('RouteResult 旋钮 = 改造前的 32 加载圈 / 4 提示间距', () => {
+    expect(knobVal(routeResultCss, '.route-result', '--vcl-routeresult-spinner-size')).toBe('calc(32px * var(--vcl-scale))')
+    expect(knobVal(routeResultCss, '.route-result', '--vcl-routeresult-hint-gap')).toBe('var(--vcl-space-4px)')
+    expect(knobVal(routeResultCss, '.spinner', 'width')).toBe('var(--vcl-routeresult-spinner-size)')
+  })
+
+  it('StoreForm / StorePanel / ImportProgress 旋钮 = 改造前原值', () => {
+    expect(knobVal(storeFormCss, '.store-form', '--vcl-storeform-pad')).toBe('var(--vcl-space-20px)')
+    expect(knobVal(storeFormCss, '.store-form', '--vcl-storeform-row-gap')).toBe('var(--vcl-space-12px)')
+    expect(knobVal(storeFormCss, '.store-form', '--vcl-storeform-input-radius')).toBe('var(--vcl-radius-md)')
+    expect(knobVal(storeFormCss, '.store-form', '--vcl-storeform-btn-pad-x')).toBe('var(--vcl-space-20px)')
+    expect(knobVal(storePanelCss, '.store-panel', '--vcl-storepanel-actions-pad')).toBe('var(--vcl-space-12px)')
+    expect(knobVal(storePanelCss, '.store-panel', '--vcl-storepanel-add-pad-x')).toBe('var(--vcl-space-14px)')
+    const importCss = styleOf(importVue)
+    expect(knobVal(importCss, '.import-progress', '--vcl-import-progress-pad')).toBe('var(--vcl-space-12px)')
+    expect(knobVal(importCss, '.import-progress', '--vcl-import-progress-radius')).toBe('var(--vcl-radius-md)')
+    expect(knobVal(importCss, '.import-progress', '--vcl-import-progress-bar-h')).toBe('calc(6px * var(--vcl-scale))')
+    expect(knobVal(importCss, '.import-progress', '--vcl-import-progress-bar-radius')).toBe(
+      'calc(3px * var(--vcl-scale))',
+    )
+    expect(knobVal(importCss, '.progress-bar', 'height')).toBe('var(--vcl-import-progress-bar-h)')
+  })
+
+  it('路线规划域交互控件有按下态', () => {
+    expect(ruleBodies(routeMapCss).some((b) => b.selector === '.map-retry-btn:active')).toBe(true)
+    expect(ruleBodies(storeFormCss).some((b) => b.selector === '.btn-save:active')).toBe(true)
+    // 组合选择器分开断言（不用多行字符串字面量，避免转义问题）
+    const panelSelectors = ruleBodies(storePanelCss).map((b) => b.selector)
+    expect(panelSelectors.some((s) => s.includes('.btn-add:active'))).toBe(true)
+    expect(panelSelectors.some((s) => s.includes('.btn-icon:active'))).toBe(true)
+    expect(panelSelectors.some((s) => s === '.btn-batch-danger:active')).toBe(true)
+  })
+})

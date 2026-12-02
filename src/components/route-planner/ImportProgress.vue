@@ -42,9 +42,19 @@ const percent = (current: number, total: number): number => {
 
 <style scoped>
 .import-progress {
-  padding: var(--vcl-space-12px);
+  /* 可配置旋钮（L4，契约 §6）：
+     --vcl-import-progress-pad        面板内距（默认 12px）
+     --vcl-import-progress-radius     面板圆角（默认 8px）
+     --vcl-import-progress-bar-h      进度条高度（默认 6px）
+     --vcl-import-progress-bar-radius 进度条圆角（默认 3px） */
+  --vcl-import-progress-pad: var(--vcl-space-12px);
+  --vcl-import-progress-radius: var(--vcl-radius-md);
+  --vcl-import-progress-bar-h: calc(6px * var(--vcl-scale));
+  --vcl-import-progress-bar-radius: calc(3px * var(--vcl-scale));
+
+  padding: var(--vcl-import-progress-pad);
   background: var(--vcl-color-surface);
-  border-radius: var(--vcl-radius-md);
+  border-radius: var(--vcl-import-progress-radius);
   border: var(--vcl-border-w) solid var(--vcl-color-border);
 }
 
@@ -63,16 +73,16 @@ const percent = (current: number, total: number): number => {
 }
 
 .progress-bar {
-  height: calc(6px * var(--vcl-scale));
+  height: var(--vcl-import-progress-bar-h);
   background: var(--vcl-color-border);
-  border-radius: calc(3px * var(--vcl-scale));
+  border-radius: var(--vcl-import-progress-bar-radius);
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
   background: var(--vcl-color-primary);
-  border-radius: calc(3px * var(--vcl-scale));
+  border-radius: var(--vcl-import-progress-bar-radius);
   transition: width var(--vcl-duration-slow) ease;
 }
 </style>

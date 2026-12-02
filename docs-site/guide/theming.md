@@ -191,6 +191,11 @@ L3 是「组件直接消费」的一层：组件只引令牌，不写裸值。�
 | 登录 | Login/Forget/Register（`.login-page`） | `--vcl-login-card-radius/card-max-w/left-pad-y/left-pad-x/right-pad` |
 | 地图 | AmapWidget（`.amap-widget`） | `--vcl-amap-radius/min-h` |
 | 存储 | StorageConfigPanel（`.scp-panel`） | `--vcl-storage-gap/pad/radius/label-w/input-min-w` |
+| 路线 | RouteMap（`.route-map`） | `--vcl-routemap-spinner-size/legend-max-w/legend-dot` |
+| 路线 | RouteResult（`.route-result`） | `--vcl-routeresult-spinner-size/hint-gap` |
+| 路线 | StoreForm（`.store-form`） | `--vcl-storeform-pad/row-gap/input-radius/btn-pad-x` |
+| 路线 | StorePanel（`.store-panel`） | `--vcl-storepanel-actions-pad/add-pad-x` |
+| 路线 | ImportProgress（`.import-progress`） | `--vcl-import-progress-pad/radius/bar-h/bar-radius` |
 
 > 面板类组件（Select / IconPicker / Upload 面板）会 Teleport 到 `body`，吃不到触发器上的旋钮，
 > 所以在面板自己的根规则里单独声明一组 —— 覆盖时挂在面板选择器上，不要挂在触发器上。
