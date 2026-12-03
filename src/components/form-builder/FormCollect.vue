@@ -16,6 +16,7 @@
  */
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { useT } from '@/components/_internal/i18n'
+import { formatRecordValue } from './_internal/format-value'
 import { formatDateZh, formatRecordTime, recordTimeDate, recordTimeNow } from '@/components/form/utils/date-utils'
 import { computePageButtons } from '@/components/form/utils/pagination'
 import FormBuilder from './FormBuilder.vue'
@@ -109,14 +110,6 @@ const {
   t,
 })
 
-/** 格式化值显示（导入预览等展示用） */
-function formatValue(v: unknown): string {
-  if (v === null || v === undefined) return '-'
-  if (Array.isArray(v)) return v.join(', ')
-  if (typeof v === 'boolean') return v ? t('common.yes') : t('common.no')
-  if (typeof v === 'object') return JSON.stringify(v)
-  return String(v)
-}
 /** 组件根节点（模板 ref，滚动定位限定在当前实例内） */
 const rootEl = ref<HTMLElement | null>(null)
 
@@ -333,6 +326,11 @@ const { exporting, exportExcel } = useCollectExport({
     okMsg.value = msg
   },
 })
+
+/** 格式化值显示（导入预览等展示用）—— 实现见 _internal/format-value.ts（记录列表口径） */
+function formatValue(v: unknown): string {
+  return formatRecordValue(t, v)
+}
 
 // ══ 批量导入（JSON / CSV / Excel）—— 逻辑已抽 useCollectImport（TD-29 余量） ══
 const { importing, importVisible, importError, importSummaryText, onImportFile, confirmImport } = useCollectImport({

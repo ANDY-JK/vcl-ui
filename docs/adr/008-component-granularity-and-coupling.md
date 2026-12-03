@@ -79,8 +79,10 @@
   它们长得就像「同一件事写了两遍」，将来有人「顺手合并一下」就会静默改掉一边的语义。
   实测例子：`formatValue` 在 FormCollect（空值显示 `-`）与 FormRenderer（空值显示 i18n 空文案）里
   同名不同义；`keyOf` 在 ChartLegend（返回字符串）与 SegmentedControl（返回原始值）里同名不同义。
-  判据只锁这 9 个「通用形状」的名字，不做全量扫描 —— 全量会把正常的 `close` / `toggle` 卷进来，
+  判据只锁这 8 个「通用形状」的名字，不做全量扫描 —— 全量会把正常的 `close` / `toggle` 卷进来，
   变成噪声后被绕过。
+- **已消解的分歧不得复活**：`formatValue` 这类已拆成语义明确的具名函数的名字，若再次同时出现在
+  多个文件即判红。
 
 「反向对照」是硬要求：每道判据必须能用一份合成违规输入证明它会红，否则闸口可能永远绿。
 
@@ -117,8 +119,8 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 新增文件 | `src/components/form-builder/renderer/richtext-toolbar-utils.ts`（7 个纯常量/纯函数外提） |
-| 新增测试 | `tests/unit/coupling-guard.spec.ts`（7 条：4 道判据 + 3 条反向对照） |
+| 新增文件 | `src/components/form-builder/renderer/richtext-toolbar-utils.ts`（7 个纯常量/纯函数外提）<br>`src/components/form-builder/_internal/format-value.ts`（`formatRecordValue` / `formatFieldValue` 两个口径） |
+| 新增测试 | `tests/unit/coupling-guard.spec.ts`（8 条：4 道判据 + 3 条反向对照 + 1 条「已消解分歧不得复活」） |
 | 止涨线收紧 | 14 个域压到实测峰值 ×5%（`data` 不变、`_internal` 有意不收紧） |
 | 清单同步 | `scripts/mutation-audit.manifest.json` 的 `wc-line-ratchet-loose` 变异点跟到新行 |
 
@@ -126,6 +128,7 @@
 
 | # | 目标 | 切点 | 风险 | 备注 |
 | --- | --- | --- | --- | --- |
+| 0 | `formatValue` 同名不同义（**已消解**） | 拆成 `formatRecordValue` / `formatFieldValue` | 低 | 2026-12-03 已落地，第四道护栏锁住不复活 |
 | 1 | 富文本渲染的 32 处 `:deep()` | 把「工具条样式穿透」改成组件内 BEM 级类名，由渲染器自己持有 | **高**（改 DOM 契约） | 需另立 ADR；本轮只棘轮住 |
 | 2 | `Select.vue` 695 行逻辑 | 过滤/搜索已外提 `useSelectFiltering`；剩余「面板状态机 + 键盘」可再切一块 | 中 | 非受保护，可自主做 |
 | 3 | `FormBuilder.vue` 468 行逻辑 | 提交链 `handleSubmit` 是自然切点（历史上评估过：17 个外部依赖，下沉会把复杂度搬到参数列表） | 中 | 需设计参数对象 |

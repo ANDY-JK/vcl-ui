@@ -233,7 +233,6 @@ describe('耦合护栏 · 全局 CSS 类名前缀', () => {
  * `close` / `toggle` 也卷进来，变成噪声后被绕过。
  */
 const WATCHED_DIVERGENT: Record<string, string[]> = {
-  formatValue: ['FormCollect.vue', 'FormRenderer.vue'],
   keyOf: ['ChartLegend.vue', 'SegmentedControl.vue'],
   posToValue: ['ProgressBar.vue', 'Group.vue'],
   validate: ['Input.vue', 'Select.vue'],
@@ -244,13 +243,23 @@ const WATCHED_DIVERGENT: Record<string, string[]> = {
   onToggle: ['ToggleList.vue', 'RendererToggleList.vue'],
 }
 
+/**
+ * 已消解的同名分歧（2026-12-03）：`formatValue` 曾在 FormCollect（空值显示 `-`）与
+ * FormRenderer（空值显示 i18n 空文案）里同名不同义。现已拆成共享模块里的两个具名函数
+ * `formatRecordValue` / `formatFieldValue`（src/components/form-builder/_internal/format-value.ts）。
+ * 这里锁住「别让它以同名顶层函数复活」——否则同名不同义的坑会重新长出来。
+ */
+const RESOLVED_DIVERGENT: { name: string; files: string[] }[] = [
+  { name: 'formatValue', files: ['FormCollect.vue', 'FormRenderer.vue'] },
+]
+
 /** 收集所有 .vue 的顶层函数声明：名字 → [{ 文件名, 归一化实现体 }] */
 export function collectTopLevelFunctions(
   files: Record<string, string>,
 ): Record<string, { file: string; body: string }[]> {
   const out: Record<string, { file: string; body: string }[]> = {}
   for (const [path, text] of Object.entries(files)) {
-    const re = /^(?:async )?function ([A-Za-z_$][\w$]*)\([^)]*\)\s*(?::[^\{]+)?\{[\s\S]*?\n\}/gm
+    const re = /^(?:async )?function ([A-Za-z_$][\w$]*)\([^)]*\)\s*(?::[^:{}]+)?\{[\s\S]*?\n\}/gm
     for (const m of text.matchAll(re)) {
       const name = m[1]
       const segments = path.split('/')
@@ -289,11 +298,23 @@ describe('耦合护栏 · 同名函数分叉', () => {
 
   it('反向对照：同名函数多出一处分叉必须被记成问题（证明上一条不是空转）', () => {
     const sample = collectTopLevelFunctions({
-      'components/a.vue': 'function formatValue(v: unknown): string {\n  return String(v)\n}\n',
-      'components/b.vue': 'function formatValue(v: unknown): string {\n  return JSON.stringify(v)\n}\n',
+      'components/a.vue': 'function keyOf(v: unknown): string {\n  return String(v)\n}\n',
+      'components/b.vue': 'function keyOf(v: unknown): string {\n  return JSON.stringify(v)\n}\n',
     })
-    const files = (sample['formatValue'] === undefined ? [] : sample['formatValue'].map((x) => x.file)).sort()
-    const expected = WATCHED_DIVERGENT['formatValue'].slice().sort()
+    const files = (sample['keyOf'] === undefined ? [] : sample['keyOf'].map((x) => x.file)).sort()
+    const expected = WATCHED_DIVERGENT['keyOf'].slice().sort()
     expect(files.join(',')).not.toBe(expected.join(','))
+  })
+
+  it('已消解的同名分歧不得复活（formatValue → formatRecordValue / formatFieldValue）', () => {
+    for (const resolved of RESOLVED_DIVERGENT) {
+      const actual = (fns[resolved.name] === undefined ? [] : fns[resolved.name].map((x) => x.file)).sort()
+      expect(
+        actual.length,
+        `${resolved.name} 曾是两个文件里的同名不同义函数，已拆成具名函数；` +
+          `它现在只应存在于一个文件（当前：${resolved.files.join(', ')}）。` +
+          `若确需同名请先确认语义一致并在 ADR-008 里说明。`,
+      ).toBeLessThanOrEqual(1)
+    }
   })
 })

@@ -54,6 +54,7 @@ import RendererMapPicker from './renderer/RendererMapPicker.vue'
 import RendererToggleList from './renderer/RendererToggleList.vue'
 import { getComponentCategory, isLayoutField, getComponentType } from './fieldRegistry'
 import { useT } from '@/components/_internal/i18n'
+import { formatFieldValue } from './_internal/format-value'
 import type { FormField } from './types'
 import type { Option } from '@/components/shared/types'
 import type { UploadFile } from '@/components/form/Upload.vue'
@@ -175,20 +176,6 @@ const addressDataProp = computed(
 /** 表单级禁用（查看模式只读等）与字段级 field.disabled 合并 */
 const effectiveDisabled = computed(() => props.disabled || props.field.disabled)
 
-/** 查看模式高级字段的值格式化（数组/对象/布尔统一转可读文本） */
-function formatValue(v: unknown): string {
-  if (v === null || v === undefined || v === '') return t('common.empty')
-  if (Array.isArray(v)) return v.join(', ')
-  if (typeof v === 'boolean') return v ? t('common.yes') : t('common.no')
-  if (typeof v === 'object') {
-    try {
-      return JSON.stringify(v)
-    } catch {
-      return String(v)
-    }
-  }
-  return String(v)
-}
 
 /** 字段的 props 透传（field.props 中的属性直接展开到组件上） */
 const extraProps = computed(() => props.field.props ?? {})
@@ -503,7 +490,7 @@ const styleLabelPosition = computed(() => styleConfig.value.labelPosition ?? 'le
           {{ field.label }}
           <span v-if="field.required" class="fb-required">*</span>
         </label>
-        <span class="fb-adv-readonly-val">{{ formatValue(props.modelValue) }}</span>
+        <span class="fb-adv-readonly-val">{{ formatFieldValue(t, props.modelValue) }}</span>
       </div>
 
       <!-- 子表单 -->
