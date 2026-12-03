@@ -1196,14 +1196,14 @@ describe('数据域 L4 旋钮（§6）', () => {
   })
 
   it('DataTable 弹层旋钮（备注/选项下拉）= 改造前原值', () => {
-    expect(knobVal(tableCss, '.note-editor', '--vcl-dt-note-editor-width')).toBe(
+    expect(knobVal(tableCss, '.dt-note-editor', '--vcl-dt-note-editor-width')).toBe(
       'min(360px * var(--vcl-scale), 90vw)',
     )
-    expect(knobVal(tableCss, '.note-editor', '--vcl-dt-note-editor-pad')).toBe('var(--vcl-space-16px)')
-    expect(knobVal(tableCss, '.note-editor', '--vcl-dt-note-editor-radius')).toBe('var(--vcl-radius-md)')
-    expect(knobVal(tableCss, '.note-editor', '--vcl-dt-note-editor-gap')).toBe('var(--vcl-space-12px)')
-    expect(bodyOf(tableCss, '.note-editor')).toContain('width: var(--vcl-dt-note-editor-width)')
-    expect(bodyOf(tableCss, '.note-editor')).toContain('padding: var(--vcl-dt-note-editor-pad)')
+    expect(knobVal(tableCss, '.dt-note-editor', '--vcl-dt-note-editor-pad')).toBe('var(--vcl-space-16px)')
+    expect(knobVal(tableCss, '.dt-note-editor', '--vcl-dt-note-editor-radius')).toBe('var(--vcl-radius-md)')
+    expect(knobVal(tableCss, '.dt-note-editor', '--vcl-dt-note-editor-gap')).toBe('var(--vcl-space-12px)')
+    expect(bodyOf(tableCss, '.dt-note-editor')).toContain('width: var(--vcl-dt-note-editor-width)')
+    expect(bodyOf(tableCss, '.dt-note-editor')).toContain('padding: var(--vcl-dt-note-editor-pad)')
     expect(knobVal(tableCss, '.opt-drop-panel', '--vcl-dt-optdrop-radius')).toBe('var(--vcl-radius-md)')
     expect(knobVal(tableCss, '.opt-drop-panel', '--vcl-dt-optdrop-item-pad-y')).toBe('calc(7px * var(--vcl-scale))')
     expect(knobVal(tableCss, '.opt-drop-panel', '--vcl-dt-optdrop-item-pad-x')).toBe('var(--vcl-space-12px)')
