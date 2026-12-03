@@ -320,6 +320,58 @@ describe('耦合护栏 · 同名函数分叉', () => {
 })
 
 /**
+ * `:deep(.类名)` —— **穿透组件内部结构**，这才是真正的耦合味。
+ *
+ * 与之相对，`:deep(h1)` / `:deep(p)` / `:deep(table)` 这类**穿透元素名**是给「用户内容」排版用的
+ * （富文本正文是任意 HTML，必须能样式化），属必要用法，不算耦合。实测全库：
+ *   · 穿透元素名 41 处（富文本渲染的 h1~h4/ul/ol/table/pre/blockquote… 占 32 处）—— 无害
+ *   · 穿透类名 18 处 —— 危险面，分布 7 个文件，最多的是 FormBuilder.css 的 5 处 `.fb-field`
+ *
+ * 基线只许降不许涨：新增穿透意味着「父组件开始依赖子组件的内部类名」，子组件改结构就会打断父组件。
+ */
+const DEEP_CLASS_BASELINE: Record<string, number> = {
+  'components/amap/AmapWidget.vue': 1,
+  'components/chart/chart-table-scoped.css': 2,
+  'components/data/composables/data-table-scoped.css': 4,
+  'components/form-builder/FormBuilder.css': 5,
+  'components/form-builder/designer/SavedFormsDrawer.css': 1,
+  'components/form-builder/designer/designer-canvas.css': 3,
+  'components/form-builder/form-target-collect-scoped.css': 2,
+}
+
+/** 统计穿透「组件内部类名」的次数（`:deep(.x)`），穿透元素名不计入 */
+export function countDeepClass(css: string): number {
+  const body = stripComments(css)
+  const m = body.match(/:deep\(\s*\.[^)]*\)/g)
+  return m === null ? 0 : m.length
+}
+
+describe('耦合护栏 · 穿透组件内部类名', () => {
+  it('任何文件都不得新增 :deep(.类名)（穿透元素名不计）', () => {
+    const bad: string[] = []
+    for (const p of walk(COMPONENTS)) {
+      const text = readFileSync(p, 'utf8')
+      const css = p.endsWith('.vue') ? styleOf(p, text) : text
+      const rel = 'components/' + relative(COMPONENTS, p).replace(/\\/g, '/')
+      const now = countDeepClass(css)
+      const was = DEEP_CLASS_BASELINE[rel] === undefined ? 0 : DEEP_CLASS_BASELINE[rel]
+      if (now > was) bad.push(`${rel}: ${was} -> ${now}`)
+    }
+    expect(
+      bad,
+      `穿透组件内部类名意味着父组件依赖子组件的内部结构，子组件改结构就会打断父组件。\n` +
+        `确有必要时更新 DEEP_CLASS_BASELINE 并说明穿透的是哪个子组件的哪部分：\n${bad.join('\n')}`,
+    ).toEqual([])
+  })
+
+  it('反向对照：新增一处 :deep(.类名) 必须判红', () => {
+    const css = '.x :deep(.child-internal) { color: red; }'
+    expect(countDeepClass(css)).toBe(1)
+    expect(countDeepClass('.x :deep(h1) { color: red; }')).toBe(0)
+  })
+})
+
+/**
  * 第五道判据：悬空令牌。
  *
  * 背景：CSS 里 `var(--没声明的名字)` **不报错**，浏览器直接让这条声明失效 ——

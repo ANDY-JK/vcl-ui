@@ -42,7 +42,8 @@
 
 | 指标 | 实测 | 判断 |
 | --- | --- | --- |
-| `:deep()` 穿透总数 | 59 处 / 12 个文件 | **集中在富文本渲染**：单文件 32 处（54%） |
+| `:deep()` 穿透总数 | 59 处 / 12 个文件 | 其中 **41 处是穿透「元素名」**（给用户内容排版，富文本渲染占 32 处）—— 必要用法，不算耦合 |
+| `:deep(.类名)` 穿透（**穿透组件内部结构**，真正的耦合味） | **18 处 / 7 个文件** | 最多的是 `FormBuilder.css` 的 5 处 `.fb-field`；其次 `data-table-scoped.css` 4 处、`designer-canvas.css` 3 处 |
 | 全局生效的 CSS（JS 直接 `import '*.css'`，不受 Vue scoped 约束） | 4 个库内文件 | 全部已带专属前缀（`.dt-` / `.codecap-` / `.vcl-`） |
 | 全局 CSS 里的裸通用类名（`.active` / `.disabled` …） | 0 处 | 没有「A 组件的样式误伤 B 组件」的历史债 |
 | 全局 CSS 里未加前缀的历史类名 | 3 个（`.note-tooltip` / `.note-editor` / `.image-lightbox`） | **已消解**：前两个改名 `.dt-` 前缀、第三个是死规则已删；白名单已清空 |
@@ -69,8 +70,10 @@
 
 本轮新增 `tests/unit/coupling-guard.spec.ts`，四道判据各带反向对照：
 
-- **`:deep()` 穿透棘轮**：以当前实测为基线，任何文件不得增加。理由：穿透越多，父组件越依赖子组件的
-  内部结构，子组件改结构就会悄悄打断父组件 —— 这正是「加新功能引发异常」最常见的路径。
+- **`:deep()` 穿透棘轮**：分两种口径分别棘轮 ——
+  · `:deep(.类名)`（**穿透组件内部结构**）才是危险面：父组件开始依赖子组件的内部类名，
+    子组件改结构就会悄悄打断父组件。当前 18 处 / 7 文件，逐文件棘轮。
+  · `:deep(元素名)`（给用户内容排版，如富文本正文的 h1/p/table）属必要用法，只做总量棘轮。
 - **全局 CSS 类名前缀**：被 JS 直接 import 的 CSS 必须全部登记，且其类选择器必须带本文件专属前缀；
   新增全局样式未登记即红。理由：全局 CSS 里的裸类名是跨组件误伤的入口。
 - **同名函数分叉**：全库有 **39 处**「跨文件同名函数」。其中大部分是各组件自己的事件处理器
@@ -124,7 +127,7 @@
 | 项 | 内容 |
 | --- | --- |
 | 新增文件 | `src/components/form-builder/renderer/richtext-toolbar-utils.ts`（7 个纯常量/纯函数外提）<br>`src/components/form-builder/_internal/format-value.ts`（`formatRecordValue` / `formatFieldValue` 两个口径） |
-| 新增测试 | `tests/unit/coupling-guard.spec.ts`（11 条：5 道判据 + 5 条反向对照 + 1 条「已消解分歧不得复活」） |
+| 新增测试 | `tests/unit/coupling-guard.spec.ts`（13 条：6 道判据 + 6 条反向对照 + 1 条「已消解分歧不得复活」） |
 | 止涨线收紧 | 14 个域压到实测峰值 ×5%（`data` 不变、`_internal` 有意不收紧） |
 | 清单同步 | `scripts/mutation-audit.manifest.json` 的 `wc-line-ratchet-loose` 变异点跟到新行 |
 
@@ -133,7 +136,7 @@
 | # | 目标 | 切点 | 风险 | 备注 |
 | --- | --- | --- | --- | --- |
 | 0 | `formatValue` 同名不同义（**已消解**） | 拆成 `formatRecordValue` / `formatFieldValue` | 低 | 2026-12-03 已落地，第四道护栏锁住不复活 |
-| 1 | 富文本渲染的 32 处 `:deep()` | 把「工具条样式穿透」改成组件内 BEM 级类名，由渲染器自己持有 | **高**（改 DOM 契约） | 需另立 ADR；本轮只棘轮住 |
+| 1 | 18 处 `:deep(.类名)` 穿透组件内部结构 | 逐个改为「子组件自己暴露 BEM 级类名 + 父组件只引公共类」；富文本那 32 处 `:deep(h1)` 属内容排版，**不在此列** | 中高（改 DOM 契约） | 需另立 ADR；本轮已按文件棘轮住，最集中的 `FormBuilder.css` 5 处 `.fb-field` 优先 |
 | 2 | `Select.vue` 695 行逻辑 | **本轮复核后不拆**：剩下的 combobox 块同时依赖 open / comboText / highlightIdx / triggerRef / floatingRef / blurTimer 等 **15 个共享状态**，抽成 composable 只是把复杂度搬进参数表（与 ADR-004 里 `FormBuilder` 提交链同一判断）。已被 `useSelectFiltering` / `useSelectKeyboard` 收走的部分不再动 | — | 待有覆盖面板状态机的单测后再议 |
 | 3 | `FormBuilder.vue` 468 行逻辑 | 提交链 `handleSubmit` 是自然切点（历史上评估过：17 个外部依赖，下沉会把复杂度搬到参数列表） | 中 | 需设计参数对象 |
 | 4 | `FormCollect.vue` / `FormRenderer.vue` 逻辑 300+ 且外提为 0 | 先补纯函数外提，再谈结构拆分 | 低 | 非受保护 |
