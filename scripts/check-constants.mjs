@@ -463,23 +463,23 @@ const LINE_LIMITS = {
   // 所以这里抬线而不是造假：这个文件承载 4 种布局 × 提交链 × 全量校验 × 步骤跳转，
   // 是真正的复杂组件。若将来还要拆，正确切点是**提交链**（handleSubmit 起 185 行），
   // 但它现在有 17 个外部依赖，下沉会把复杂度搬到参数列表里 —— 收益可疑，暂不动。
-  'form-builder': 810, // 实拆一轮后抬线（实测最大 FormBuilder.vue 801，留 ~1.1% 余量）
+  'form-builder': 780, // 2026-12-03 收紧：实测最大 FormDesigner.vue 742，留 5%（原 810）
   data: 2760, // 矩形选区指针编排下沉 useRangePointer（第十二刀）后的现状止涨线（实测最大 DataTable.vue 2688，留 ~2.7% 余量）
-  form: 1140, // Select.vue 下沉 useSelectFiltering 后回收（原 1500，实测最大 985，留 ~15% 余量）
-  layout: 370, // AppLayout.vue 回收（原 950，实测最大 321，留 ~15% 余量）
-  'route-planner': 850, // utils/route-planning.ts 现状止涨线
+  form: 1046, // 2026-12-03 收紧：实测最大 Select.vue 996，留 5%（原 1140）
+  layout: 351, // 2026-12-03 收紧：实测最大 AppLayout.vue 334，留 5%（原 370）
+  'route-planner': 734, // 2026-12-03 收紧：实测最大 route-planning.ts 699，留 5%（原 850）
   // —— 2026-10-31 R5-A15 收口：其余 10 域纳入同款纪律（此前只在 5 域生效，其余无约束）——
   // 全部是"现状止涨线"＝实测最大文件 + ~5% 余量，只拦增长不追溯存量；抬线必须带新实测值
-  amap: 745, // 实测最大 amap-service.ts 711
-  basic: 220, // 实测最大 IconSvg.vue 207
-  chart: 495, // 实测最大 Chart.vue 471
-  feedback: 290, // 实测最大 Popover.vue 275
-  login: 440, // 实测最大 login.vue 419
-  nav: 280, // 实测最大 Menu.vue 265
-  shared: 62, // 实测最大 types.ts 58
-  storage: 760, // 实测最大 contract-storage.ts 724
-  wc: 79, // #470 回收：#468 拆出 component-map.ts 后实测最大 71（原 122 余量 41.8% > 棘轮松散线）
-  _internal: 810, // 实测最大 utils.ts 772
+  amap: 633, // 2026-12-03 收紧：实测最大 amap-service.ts 602，留 5%（原 745）
+  basic: 175, // 2026-12-03 收紧：实测最大 IconSvg.vue 166，留 5%（原 220）
+  chart: 443, // 2026-12-03 收紧：实测最大 Chart.vue 421，留 5%（原 495）
+  feedback: 287, // 2026-12-03 收紧：实测最大 Popover.vue 273，留 5%（原 290）
+  login: 398, // 2026-12-03 收紧：实测最大 login.vue 379，留 5%（原 440）
+  nav: 269, // 2026-12-03 收紧：实测最大 Menu.vue 256，留 5%（原 280）
+  shared: 61, // 2026-12-03 收紧：实测最大 types.ts 58，留 5%（原 62）
+  storage: 570, // 2026-12-03 收紧：实测最大 contract-storage.ts 542，留 5%（原 760）
+  wc: 75, // 2026-12-03 收紧：实测最大 component-map.ts 71，留 5%（原 79）
+  _internal: 810, // 实测最大 locales/chunks/en-US/formBuilder.ts 695；此项**有意不收紧**——locale 分片随 i18n 词条自然增长，收紧成 5% 会误伤日常加文案
 }
 
 /** 余量低于这个比例就提示"快顶到线了"——比"还以为有余量"更早给出信号 */

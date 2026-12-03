@@ -44,6 +44,7 @@
 | [005](005-lowcode-display-source.md) | 低代码数据接缝——三模式 `displaySource` 而非一个 `dataSource`；不内置数据库驱动 | 已接受 | 2026-09-30 前后（10-21 起文） |
 | [006](006-lowcode-deployment-shape.md) | 低代码部署形态——库只出「契约 + 参考实现」，不随包附 BFF（消解 TD-24 的「未定」） | 已接受 | 2026-11-06（#471） |
 | [007](007-mobile-browser-adaptation.md) | 移动端与跨浏览器适配——停止等比缩放，改用布局适配 + 44px 触控热区 + 写死浏览器矩阵 | 已接受 | 2026-11-25 |
+| [008](008-component-granularity-and-coupling.md) | 组件颗粒度与耦合治理——按职责边界拆而非按行数拆，配 `:deep()` 棘轮 + 全局 CSS 前缀护栏 | 已接受 | 2026-12-03 |
 
 ## 待补（已知但尚未成文）
 

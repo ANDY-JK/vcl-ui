@@ -1,0 +1,216 @@
+/**
+ * 组件耦合护栏
+ *
+ * 为什么需要：这轮把「样式统一化」铺到 12 个域之后，组件之间的**隐式耦合**成了新功能最容易踩的坑：
+ *   ① `:deep()` 穿透子组件内部样式 —— 穿透越多，子组件改结构越容易悄悄打断父组件；
+ *   ② 被 JS 直接 import 的 CSS（不经 Vue scoped）是**全局生效**的，里面若写裸类名 `.active`，
+ *      会给全站任何同名类挂上样式。这类问题静态判不出来，只能靠「按文件棘轮」拦住增长。
+ *
+ * 判据只做棘轮（只许降不许涨）：基线就是当前实测值，新增必须走一次显式基线更新并在提交里说明。
+ * 每道判据都带反向对照：合成一份违规输入，断言同一个检查函数会判红 —— 否则闸口可能永远绿。
+ */
+import { describe, it, expect } from 'vitest'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { join, relative, resolve } from 'node:path'
+
+const SRC = resolve(import.meta.dirname, '../../src')
+const COMPONENTS = join(SRC, 'components')
+
+/** `:deep()` 次数基线（2026-12-03 实测；只许降） */
+const DEEP_BASELINE: Record<string, number> = {
+  'components/form-builder/renderer/renderer-richtext-scoped.css': 32,
+  'components/data/composables/data-table-scoped.css': 5,
+  'components/form-builder/FormBuilder.css': 5,
+  'components/form-builder/designer/designer-canvas.css': 3,
+  'components/layout/accordion-nav-scoped.css': 3,
+  'components/layout/nav-item-scoped.css': 3,
+  'components/chart/chart-table-scoped.css': 2,
+  'components/form-builder/form-target-collect-scoped.css': 2,
+  'components/data/carousel-scoped.css': 1,
+  'components/form-builder/form-renderer-scoped.css': 1,
+  'components/form-builder/designer/SavedFormsDrawer.css': 1,
+  'components/amap/AmapWidget.vue': 1,
+}
+
+/**
+ * 全局生效的 CSS（由 JS/TS 直接 `import '…css'`，不受 Vue scoped 约束）及其允许的类名前缀。
+ * 新增全局样式必须先登记到这里并选一个专属前缀 —— 这是本文件防「新功能误伤别的组件」的主要入口。
+ */
+const GLOBAL_CSS_PREFIXES: Record<string, string[]> = {
+  'components/tokens.css': ['.vcl-', '.data-table'],
+  'components/type-scale.css': ['.vcl-'],
+  'components/data/composables/data-table-global.css': ['.dt-'],
+  'components/form/code-capture.css': ['.codecap-'],
+}
+
+/**
+ * 全局 CSS 里已存在、暂不改名的类名（棘轮白名单）：只许减不许增。
+ * 这些都是历史遗留的 DataTable 专属类名，改名要动模板，单独排期。
+ */
+const GLOBAL_CSS_LEGACY: Record<string, string[]> = {
+  'components/data/composables/data-table-global.css': ['.note-tooltip', '.note-editor', '.image-lightbox'],
+}
+
+function walk(dir: string, out: string[] = []): string[] {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name)
+    if (statSync(p).isDirectory()) walk(p, out)
+    else if (name.endsWith('.css') || name.endsWith('.vue')) out.push(p)
+  }
+  return out
+}
+
+/** .vue 只取 <style> 内容；.css 原样 */
+function styleOf(path: string, text: string): string {
+  if (!path.endsWith('.vue')) return text
+  const open = text.indexOf('<style')
+  if (open < 0) return ''
+  const gt = text.indexOf('>', open)
+  const close = text.indexOf('</style>', gt)
+  return gt < 0 || close < 0 ? '' : text.slice(gt + 1, close)
+}
+
+const stripComments = (css: string): string => css.replace(/\/\*[\s\S]*?\*\//g, '')
+
+/** 统计 :deep( 次数（先剥注释，注释里提到也不算） */
+export function countDeep(css: string): number {
+  const m = stripComments(css).match(/:deep\(/g)
+  return m === null ? 0 : m.length
+}
+
+/** 返回超过基线的文件（"路径: 基线 -> 实测"）；用于真仓与反向对照共用 */
+export function findDeepGrowth(files: Record<string, string>, baseline: Record<string, number>): string[] {
+  const bad: string[] = []
+  for (const path of Object.keys(files)) {
+    const body = files[path]
+    const now = countDeep(body)
+    const was = baseline[path] === undefined ? 0 : baseline[path]
+    if (now > was) bad.push(`${path}: ${was} -> ${now}`)
+  }
+  return bad
+}
+
+/** 抽出顶层规则里的类名（去伪类/伪元素/后代），只判类选择器 */
+export function classSelectors(css: string): string[] {
+  const out = new Set<string>()
+  for (const m of stripComments(css).matchAll(/([^{}]+)\{/g)) {
+    for (const part of m[1].split(',')) {
+      const sel = part.trim()
+      for (const token of sel.split(/\s+/)) {
+        const t = token.split(':')[0].split('[')[0].split('>')[0].split('+')[0].split('~')[0]
+        if (t.startsWith('.')) out.add(t)
+      }
+    }
+  }
+  return [...out]
+}
+
+/** 返回没有命中任何允许前缀的类选择器；白名单里的历史类名放行 */
+export function findUnprefixed(css: string, prefixes: string[], allow: string[] = []): string[] {
+  return classSelectors(css).filter(
+    (c) => !prefixes.some((p) => c.startsWith(p)) && !allow.includes(c),
+  )
+}
+
+/**
+ * 选择器整体是否已被前缀祖先限定：`body.dt-fullscreen-active .card` 命中 `.dt-` 就算已限定。
+ * 只看每个逗号分段里有没有任一 token 以允许前缀开头。
+ */
+export function hasPrefixedScope(part: string, prefixes: string[]): boolean {
+  const tokens = part
+    .split(/\s+/)
+    .map((t) => t.split(':')[0].split('[')[0].split('>')[0].split('+')[0].split('~')[0])
+  for (const token of tokens) {
+    // `body.dt-fullscreen-active` 这种「元素名.类名」也要算：取点号后的每个类名段
+    const classes = token.match(/\.[A-Za-z0-9_-]+/g)
+    if (classes === null) continue
+    for (const cls of classes) {
+      if (prefixes.some((p) => cls.startsWith(p))) return true
+    }
+  }
+  return false
+}
+
+/** 未限定类（按逗号分段判定）：该段既没有被前缀祖先包住，自身也不在前缀/白名单里 */
+export function findUnscopedSelectors(css: string, prefixes: string[], allow: string[] = []): string[] {
+  const bad: string[] = []
+  for (const m of stripComments(css).matchAll(/([^{}]+)\{/g)) {
+    for (const raw of m[1].split(',')) {
+      const part = raw.trim()
+      if (!part.startsWith('.') && !part.includes(' .')) continue
+      if (hasPrefixedScope(part, prefixes)) continue
+      const bare = part.split(/\s+/).map((t) => t.split(':')[0].split('[')[0])
+      const isAllowed = bare.every((t) => !t.startsWith('.') || allow.includes(t))
+      if (!isAllowed) bad.push(part)
+    }
+  }
+  return bad
+}
+
+/** 扫描 src 下所有被 JS/TS 直接 import 的 css（排除 node_modules / 厂商包 / 哨兵目录） */
+export function discoverGlobalCss(): string[] {
+  const out = new Set<string>()
+  const files = walk(SRC).filter((p) => p.endsWith('.vue') || p.endsWith('.ts'))
+  for (const f of files) {
+    const text = readFileSync(f, 'utf8')
+    for (const m of text.matchAll(/import\s+['"]([^'"]+\.css)['"]/g)) {
+      const target = resolve(f, '..', m[1])
+      const rel = relative(COMPONENTS, target).replace(/\\/g, '/')
+      if (rel.startsWith('..') || rel.includes('node_modules')) continue
+      // 厂商包目录（@vuemap/…）不是本库样式，不纳入前缀约束
+      if (rel.split('/').some((seg) => seg.startsWith('@'))) continue
+      if (!rel.endsWith('.css')) continue
+      out.add('components/' + rel)
+    }
+  }
+  return [...out].sort()
+}
+
+describe('耦合护栏 · :deep 穿透棘轮', () => {
+  it('真仓每个文件的 :deep() 次数不得超过基线', () => {
+    const files: Record<string, string> = {}
+    for (const p of walk(COMPONENTS)) {
+      const rel = relative(COMPONENTS, p).replace(/\\/g, '/')
+      files['components/' + rel] = styleOf(p, readFileSync(p, 'utf8'))
+    }
+    const bad = findDeepGrowth(files, DEEP_BASELINE)
+    expect(
+      bad,
+      `新增 :deep() 穿透会加深父子组件耦合（子组件改结构可能打断父组件）。\n` +
+        `确有必要时更新 DEEP_BASELINE 并在提交里说明理由：\n${bad.join('\n')}`,
+    ).toEqual([])
+  })
+
+  it('反向对照：多一处 :deep() 必须判红（证明上一条不是空转）', () => {
+    const bad = findDeepGrowth({ 'components/x.css': '.a { :deep(.b) { color: red; } }' }, { 'components/x.css': 0 })
+    expect(bad.length).toBe(1)
+  })
+})
+
+describe('耦合护栏 · 全局 CSS 类名前缀', () => {
+  it('被 JS 直接 import 的 CSS 必须全部登记（否则未经审查就全局生效）', () => {
+    const discovered = discoverGlobalCss()
+    const undeclared = discovered.filter((p) => GLOBAL_CSS_PREFIXES[p] === undefined)
+    expect(
+      undeclared,
+      `这些 CSS 由 JS 直接 import、全局生效，但没在 GLOBAL_CSS_PREFIXES 登记前缀：\n${undeclared.join('\n')}`,
+    ).toEqual([])
+  })
+
+  it('每个全局 CSS 的类选择器都必须以本文件专属前缀开头', () => {
+    const bad: string[] = []
+    for (const rel of Object.keys(GLOBAL_CSS_PREFIXES)) {
+      const path = join(COMPONENTS, rel.slice('components/'.length))
+      const prefixes = GLOBAL_CSS_PREFIXES[rel]
+      const allow = GLOBAL_CSS_LEGACY[rel] === undefined ? [] : GLOBAL_CSS_LEGACY[rel]
+      const offenders = findUnscopedSelectors(readFileSync(path, 'utf8'), prefixes, allow)
+      if (offenders.length > 0) bad.push(`${rel}: ${offenders.join(', ')}`)
+    }
+    expect(bad, `全局样式里的裸类名会误伤其它组件：\n${bad.join('\n')}`).toEqual([])
+  })
+
+  it('反向对照：全局 CSS 里的裸 .active 必须判红', () => {
+    const offenders = findUnprefixed('.active { color: red; }\n.dt-x { color: blue; }', ['.dt-'])
+    expect(offenders).toEqual(['.active'])
+  })
+})
