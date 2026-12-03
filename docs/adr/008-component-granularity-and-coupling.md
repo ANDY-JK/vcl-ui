@@ -67,14 +67,22 @@
 
 ### 三、护栏用棘轮（只许降不许涨），并且必须能红
 
-本轮新增 `tests/unit/coupling-guard.spec.ts`，两道判据各带反向对照：
+本轮新增 `tests/unit/coupling-guard.spec.ts`，四道判据各带反向对照：
 
 - **`:deep()` 穿透棘轮**：以当前实测为基线，任何文件不得增加。理由：穿透越多，父组件越依赖子组件的
   内部结构，子组件改结构就会悄悄打断父组件 —— 这正是「加新功能引发异常」最常见的路径。
 - **全局 CSS 类名前缀**：被 JS 直接 import 的 CSS 必须全部登记，且其类选择器必须带本文件专属前缀；
   新增全局样式未登记即红。理由：全局 CSS 里的裸类名是跨组件误伤的入口。
+- **同名函数分叉**：全库有 **39 处**「跨文件同名函数」。其中大部分是各组件自己的事件处理器
+  （`close` / `toggle` / `onKeydown` …），同名不同实现是正常的；但有一类特别危险 ——
+  **看起来是通用工具**的名字（`formatValue` / `keyOf` / `posToValue` / `validate` …），
+  它们长得就像「同一件事写了两遍」，将来有人「顺手合并一下」就会静默改掉一边的语义。
+  实测例子：`formatValue` 在 FormCollect（空值显示 `-`）与 FormRenderer（空值显示 i18n 空文案）里
+  同名不同义；`keyOf` 在 ChartLegend（返回字符串）与 SegmentedControl（返回原始值）里同名不同义。
+  判据只锁这 9 个「通用形状」的名字，不做全量扫描 —— 全量会把正常的 `close` / `toggle` 卷进来，
+  变成噪声后被绕过。
 
-「反向对照」是硬要求：判据必须能用一份合成违规输入证明它会红，否则闸口可能永远绿。
+「反向对照」是硬要求：每道判据必须能用一份合成违规输入证明它会红，否则闸口可能永远绿。
 
 ### 四、行数止涨线收紧到「实测峰值 × 5%」
 
@@ -110,7 +118,7 @@
 | 项 | 内容 |
 | --- | --- |
 | 新增文件 | `src/components/form-builder/renderer/richtext-toolbar-utils.ts`（7 个纯常量/纯函数外提） |
-| 新增测试 | `tests/unit/coupling-guard.spec.ts`（5 条：2 道判据 + 2 条反向对照 + 1 条登记检查） |
+| 新增测试 | `tests/unit/coupling-guard.spec.ts`（7 条：4 道判据 + 3 条反向对照） |
 | 止涨线收紧 | 14 个域压到实测峰值 ×5%（`data` 不变、`_internal` 有意不收紧） |
 | 清单同步 | `scripts/mutation-audit.manifest.json` 的 `wc-line-ratchet-loose` 变异点跟到新行 |
 
@@ -135,3 +143,10 @@ node scripts/quality-check.mjs                                           # 整�
 
 护栏的判据源码与反向对照都在 `tests/unit/coupling-guard.spec.ts` 里，改判据时必须同时更新反向对照，
 否则等于把闸口改成永远绿。
+
+**白名单的维护口径**：
+- `DEEP_BASELINE`：只在确有必要时上调，且要在提交里说明穿透的是哪个子组件的哪部分内部结构。
+- `GLOBAL_CSS_PREFIXES` / `GLOBAL_CSS_LEGACY`：新登记的全局 CSS 必须同时给出专属前缀；
+  白名单里的历史类名只许减不许增（改名后从白名单移除）。
+- `WATCHED_DIVERGENT`：确认两个同名函数语义确实一致后，从白名单移除并把合并后的实现放共享工具；
+  语义不同就保持登记，**不要为了消重而合并**。

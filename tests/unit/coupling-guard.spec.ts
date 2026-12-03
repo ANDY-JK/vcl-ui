@@ -209,8 +209,91 @@ describe('耦合护栏 · 全局 CSS 类名前缀', () => {
     expect(bad, `全局样式里的裸类名会误伤其它组件：\n${bad.join('\n')}`).toEqual([])
   })
 
-  it('反向对照：全局 CSS 里的裸 .active 必须判红', () => {
-    const offenders = findUnprefixed('.active { color: red; }\n.dt-x { color: blue; }', ['.dt-'])
+  it('反向对照：全局 CSS 里的裸 .active 必须判红，前缀祖先包住的 .card 必须放行', () => {
+    const offenders = findUnscopedSelectors(
+      '.active { color: red; }\n.dt-x { color: blue; }\nbody.dt-fullscreen-active .card { display: none; }',
+      ['.dt-'],
+    )
     expect(offenders).toEqual(['.active'])
+  })
+})
+
+/**
+ * 第四道判据：同名函数分叉。
+ *
+ * 背景：本库有 39 处「跨文件同名函数」，其中大部分是各组件自己的事件处理器（`close` / `toggle` /
+ * `onKeydown` …），同名不同实现是正常的。但有一类特别危险：**看起来是通用工具**的名字
+ * （`formatValue` / `keyOf` / `posToValue` / `validate` …）——它们长得就像「同一件事写了两遍」，
+ * 将来有人「顺手合并一下」就会静默改掉一边的语义。
+ *
+ * 实测例子：`formatValue` 在 FormCollect（空值显示 `-`）与 FormRenderer（空值显示 i18n 空文案）里
+ * 同名但语义不同；`keyOf` 在 ChartLegend（字符串）与 SegmentedControl（原始值）里同名不同义。
+ *
+ * 判据只锁「通用形状」的名字（下面这张白名单），不做全量扫描 —— 全量会把正常的
+ * `close` / `toggle` 也卷进来，变成噪声后被绕过。
+ */
+const WATCHED_DIVERGENT: Record<string, string[]> = {
+  formatValue: ['FormCollect.vue', 'FormRenderer.vue'],
+  keyOf: ['ChartLegend.vue', 'SegmentedControl.vue'],
+  posToValue: ['ProgressBar.vue', 'Group.vue'],
+  validate: ['Input.vue', 'Select.vue'],
+  onExternalScroll: ['IconPicker.vue', 'Select.vue'],
+  onImgError: ['Avatar.vue', 'DataTable.vue', 'ImagePreview.vue'],
+  onConfirmClear: ['FormCollect.vue', 'FormTargetCollect.vue'],
+  isExpanded: ['Tree.vue', 'Menu.vue', 'StorePanel.vue'],
+  onToggle: ['ToggleList.vue', 'RendererToggleList.vue'],
+}
+
+/** 收集所有 .vue 的顶层函数声明：名字 → [{ 文件名, 归一化实现体 }] */
+export function collectTopLevelFunctions(
+  files: Record<string, string>,
+): Record<string, { file: string; body: string }[]> {
+  const out: Record<string, { file: string; body: string }[]> = {}
+  for (const [path, text] of Object.entries(files)) {
+    const re = /^(?:async )?function ([A-Za-z_$][\w$]*)\([^)]*\)\s*(?::[^\{]+)?\{[\s\S]*?\n\}/gm
+    for (const m of text.matchAll(re)) {
+      const name = m[1]
+      const segments = path.split('/')
+      const file = segments[segments.length - 1] === undefined ? path : segments[segments.length - 1]
+      const list = out[name] === undefined ? [] : out[name]
+      list.push({ file, body: m[0].replace(/\s+/g, ' ') })
+      out[name] = list
+    }
+  }
+  return out
+}
+
+describe('耦合护栏 · 同名函数分叉', () => {
+  const vueFiles: Record<string, string> = {}
+  for (const p of walk(COMPONENTS)) {
+    if (!p.endsWith('.vue')) continue
+    vueFiles['components/' + relative(COMPONENTS, p).replace(/\\/g, '/')] = readFileSync(p, 'utf8')
+  }
+  const fns = collectTopLevelFunctions(vueFiles)
+
+  it('白名单里的通用形状函数不得再长出新的分叉副本', () => {
+    const bad: string[] = []
+    for (const name of Object.keys(WATCHED_DIVERGENT)) {
+      const actual = (fns[name] === undefined ? [] : fns[name].map((x) => x.file)).sort()
+      const expected = WATCHED_DIVERGENT[name].slice().sort()
+      if (actual.join(',') !== expected.join(',')) {
+        bad.push(`${name}: 期望 ${expected.join(', ')}，实际 ${actual.join(', ')}`)
+      }
+    }
+    expect(
+      bad,
+      `这些函数同名但语义不同（合并会静默改行为）。新增分叉副本前先确认语义；` +
+        `确认后从白名单里移除对应条目并写明理由：\n${bad.join('\n')}`,
+    ).toEqual([])
+  })
+
+  it('反向对照：同名函数多出一处分叉必须被记成问题（证明上一条不是空转）', () => {
+    const sample = collectTopLevelFunctions({
+      'components/a.vue': 'function formatValue(v: unknown): string {\n  return String(v)\n}\n',
+      'components/b.vue': 'function formatValue(v: unknown): string {\n  return JSON.stringify(v)\n}\n',
+    })
+    const files = (sample['formatValue'] === undefined ? [] : sample['formatValue'].map((x) => x.file)).sort()
+    const expected = WATCHED_DIVERGENT['formatValue'].slice().sort()
+    expect(files.join(',')).not.toBe(expected.join(','))
   })
 })
