@@ -68,7 +68,7 @@ defineExpose({
   <div
     v-if="selectable && _batchShow"
     ref="dialogRef"
-    class="note-editor"
+    class="dt-note-editor"
     :style="{
       position: 'fixed',
       left: '50%',
@@ -81,8 +81,8 @@ defineExpose({
     @click.stop
     @keydown.escape="closeBatchEdit"
   >
-    <div class="note-editor-title">{{ t('table.batchEditTitle', { n: _selectedKeys.length }) }}</div>
-    <select v-model="_batchCol" class="note-editor-input">
+    <div class="dt-note-editor-title">{{ t('table.batchEditTitle', { n: _selectedKeys.length }) }}</div>
+    <select v-model="_batchCol" class="dt-note-editor-input">
       <option v-for="col in visibleColumns" :key="col.key" :value="col.key">
         {{ colTitle(col) }}
       </option>
@@ -90,11 +90,11 @@ defineExpose({
     <input
       :ref="setNoteInputEl"
       v-model="_batchValue"
-      class="note-editor-input"
+      class="dt-note-editor-input"
       :placeholder="t('table.newValuePlaceholder')"
       @keydown.enter="confirmBatchEdit"
     />
-    <div class="note-editor-actions">
+    <div class="dt-note-editor-actions">
       <button type="button" class="dt-filter-btn dt-filter-btn-apply" @click="confirmBatchEdit">
         {{ t('common.ok') }}
       </button>

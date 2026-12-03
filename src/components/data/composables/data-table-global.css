@@ -796,9 +796,8 @@
   .dt-filter-dropdown,
   .dt-context-menu,
   .dt-cell-tooltip,
-  .note-tooltip,
-  .note-editor,
-  .image-lightbox {
+  .dt-note-tooltip,
+  .dt-note-editor {
     display: none !important;
   }
 }

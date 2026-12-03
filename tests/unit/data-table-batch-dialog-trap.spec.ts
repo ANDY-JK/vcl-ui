@@ -113,7 +113,7 @@ describe('DataTableBatchDialog · 焦点陷阱的停用（#511）', () => {
     const { w, api } = mountDialog()
     api.open()
     await nextTick()
-    await w.find('input.note-editor-input').trigger('keydown', { key: 'Enter' })
+    await w.find('input.dt-note-editor-input').trigger('keydown', { key: 'Enter' })
     expect(trap.deactivate).toHaveBeenCalledTimes(1)
   })
 
@@ -121,7 +121,7 @@ describe('DataTableBatchDialog · 焦点陷阱的停用（#511）', () => {
     const { w, api } = mountDialog()
     api.open()
     await nextTick()
-    await w.find('.note-editor').trigger('keydown', { key: 'Escape' })
+    await w.find('.dt-note-editor').trigger('keydown', { key: 'Escape' })
     expect(trap.deactivate).toHaveBeenCalledTimes(1)
   })
 
@@ -130,6 +130,6 @@ describe('DataTableBatchDialog · 焦点陷阱的停用（#511）', () => {
     api.open()
     await nextTick()
     expect(trap.activate).not.toHaveBeenCalled()
-    expect(w.find('.note-editor').exists()).toBe(false)
+    expect(w.find('.dt-note-editor').exists()).toBe(false)
   })
 })

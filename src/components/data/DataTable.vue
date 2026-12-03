@@ -2524,7 +2524,7 @@ provideDataTableContext({
           <!-- 备注浮窗 -->
           <div
             v-if="noteMode && noteTooltip"
-            class="note-tooltip"
+            class="dt-note-tooltip"
             :style="{
               position: 'fixed',
               left: noteTooltip.x + 'px',
@@ -2556,7 +2556,7 @@ provideDataTableContext({
           <div
             v-if="noteMode && noteEditing"
             ref="_noteEditorRef"
-            class="note-editor"
+            class="dt-note-editor"
             :style="{
               position: 'fixed',
               left: '50%',
@@ -2568,15 +2568,15 @@ provideDataTableContext({
             aria-modal="true"
             @click.stop
           >
-            <div class="note-editor-title">{{ t('table.noteEditorTitle') }}</div>
+            <div class="dt-note-editor-title">{{ t('table.noteEditorTitle') }}</div>
             <input
               :ref="setNoteInputEl"
               v-model="noteDraft"
-              class="note-editor-input"
+              class="dt-note-editor-input"
               :placeholder="t('table.notePlaceholder')"
               @keydown="onNoteKeydown"
             />
-            <div class="note-editor-actions">
+            <div class="dt-note-editor-actions">
               <button type="button" class="dt-filter-btn dt-filter-btn-apply" @click="commitNote">
                 {{ t('common.ok') }}
               </button>

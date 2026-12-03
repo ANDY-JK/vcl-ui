@@ -45,7 +45,7 @@
 | `:deep()` 穿透总数 | 59 处 / 12 个文件 | **集中在富文本渲染**：单文件 32 处（54%） |
 | 全局生效的 CSS（JS 直接 `import '*.css'`，不受 Vue scoped 约束） | 4 个库内文件 | 全部已带专属前缀（`.dt-` / `.codecap-` / `.vcl-`） |
 | 全局 CSS 里的裸通用类名（`.active` / `.disabled` …） | 0 处 | 没有「A 组件的样式误伤 B 组件」的历史债 |
-| 全局 CSS 里未加前缀的历史类名 | 3 个（`.note-tooltip` / `.note-editor` / `.image-lightbox`） | 登记白名单，只许减不许增 |
+| 全局 CSS 里未加前缀的历史类名 | 3 个（`.note-tooltip` / `.note-editor` / `.image-lightbox`） | **已消解**：前两个改名 `.dt-` 前缀、第三个是死规则已删；白名单已清空 |
 
 结论先行：**CSS 侧的耦合历史上是被管住的**，真正的耦合在两处 —— 富文本渲染的 32 处 `:deep()`
 穿透，以及上面几个「逻辑几百行、外提为 0」的组件。
@@ -134,7 +134,7 @@
 | 3 | `FormBuilder.vue` 468 行逻辑 | 提交链 `handleSubmit` 是自然切点（历史上评估过：17 个外部依赖，下沉会把复杂度搬到参数列表） | 中 | 需设计参数对象 |
 | 4 | `FormCollect.vue` / `FormRenderer.vue` 逻辑 300+ 且外提为 0 | 先补纯函数外提，再谈结构拆分 | 低 | 非受保护 |
 | 5 | `DataTable.vue` 1547 行逻辑 | 已外提 17 个 composable，剩的是编排层；建议继续按「一段交互一块」外提 | 中 | **受保护**，需人工确认 |
-| 6 | 全局 CSS 三个历史类名（`.note-tooltip` / `.note-editor` / `.image-lightbox`） | 改成 `.dt-` 前缀（要动模板） | 低 | 白名单只许减不许增 |
+| 6 | 全局 CSS 三个历史类名 | **已消解**：`.note-tooltip` / `.note-editor` 改名 `.dt-` 前缀（模板 + scoped 样式 + 全屏选择器串同步更新）；`.image-lightbox` 是死规则，已删 | 低 | 2026-12-03 已落地，白名单清空 |
 
 ## 复核方式
 

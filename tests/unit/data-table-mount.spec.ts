@@ -241,15 +241,15 @@ describe('DataTable 挂载级护栏 — 批量编辑弹窗区块（主子装配�
     // 弹窗（Teleport 到 body，从区块组件内查询）
     const dlg = w.findComponent(DataTableBatchDialog)
     expect(dlg.exists()).toBe(true)
-    expect(dlg.find('.note-editor').exists()).toBe(true)
+    expect(dlg.find('.dt-note-editor').exists()).toBe(true)
     // 列下拉默认第一可见列 name
-    expect((dlg.find('select.note-editor-input').element as HTMLSelectElement).value).toBe('name')
-    await dlg.find('input.note-editor-input').setValue('批量值')
-    await dlg.find('input.note-editor-input').trigger('keydown', { key: 'Enter' })
+    expect((dlg.find('select.dt-note-editor-input').element as HTMLSelectElement).value).toBe('name')
+    await dlg.find('input.dt-note-editor-input').setValue('批量值')
+    await dlg.find('input.dt-note-editor-input').trigger('keydown', { key: 'Enter' })
 
     expect(w.emitted('batch-change')?.[0]).toEqual(['name', '批量值', ['r0']])
     // 提交后弹窗关闭
-    expect(dlg.find('.note-editor').exists()).toBe(false)
+    expect(dlg.find('.dt-note-editor').exists()).toBe(false)
   })
 })
 

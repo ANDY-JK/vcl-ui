@@ -96,7 +96,7 @@ export function useTableFullscreenOrchestration(o: FullscreenOrchestrationOption
     if (o.wrapRef.value.contains(target)) return
     if (
       target.closest(
-        '.dt-filter-dropdown,.dt-context-menu,.dt-cell-tooltip,.opt-drop-panel,.note-editor,.note-tooltip,.modal-overlay',
+        '.dt-filter-dropdown,.dt-context-menu,.dt-cell-tooltip,.opt-drop-panel,.dt-note-editor,.dt-note-tooltip,.modal-overlay',
       )
     )
       return

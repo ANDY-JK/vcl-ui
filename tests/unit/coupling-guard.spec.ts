@@ -45,11 +45,11 @@ const GLOBAL_CSS_PREFIXES: Record<string, string[]> = {
 
 /**
  * 全局 CSS 里已存在、暂不改名的类名（棘轮白名单）：只许减不许增。
- * 这些都是历史遗留的 DataTable 专属类名，改名要动模板，单独排期。
+ * 2026-12-03：原先登记的三个历史类名（.note-tooltip / .note-editor / .image-lightbox）
+ * 已处理——前两个改名成 .dt- 前缀（模板 + scoped 样式 + 全屏选择器串同步更新），
+ * 第三个 .image-lightbox 全库无人使用，是死规则，已从打印规则里删除。故白名单清空。
  */
-const GLOBAL_CSS_LEGACY: Record<string, string[]> = {
-  'components/data/composables/data-table-global.css': ['.note-tooltip', '.note-editor', '.image-lightbox'],
-}
+const GLOBAL_CSS_LEGACY: Record<string, string[]> = {}
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {

@@ -642,7 +642,7 @@ td.cell-has-note {
 }
 
 /* 备注浮窗 */
-.note-tooltip {
+.dt-note-tooltip {
   max-width: min(280px * var(--vcl-scale), 85vw);
   padding: var(--vcl-space-8px) var(--vcl-space-12px);
   background: var(--vcl-color-bg-inverse);
@@ -658,7 +658,7 @@ td.cell-has-note {
 
 /* @patch 2026-07-15 原始值气泡
    ⚠️ 配色必须走 warning 语义令牌：此前硬编码 #fff8e1/#5d4037 是亮色主题专有色，
-   暗色下会变成「亮黄卡片」，与整表暗色风格割裂（同文件的 .note-tooltip 已用令牌，此处对齐） */
+   暗色下会变成「亮黄卡片」，与整表暗色风格割裂（同文件的 .dt-note-tooltip 已用令牌，此处对齐） */
 .original-tooltip {
   max-width: min(320px * var(--vcl-scale), 85vw);
   padding: var(--vcl-space-8px) var(--vcl-space-10px);
@@ -680,7 +680,7 @@ td.cell-has-note {
 }
 
 /* 备注编辑弹窗 */
-.note-editor {
+.dt-note-editor {
   /* 可配置旋钮（L4，契约 §6）：弹层被 Teleport 到 body，须在本规则自行声明
      --vcl-dt-note-editor-width   弹层宽度（默认 min(360px×scale, 90vw)）
      --vcl-dt-note-editor-pad     弹层内距（默认 16px）
@@ -705,13 +705,13 @@ td.cell-has-note {
    它的内部元素拿不到父组件的 scope id，普通选择器在这里永远不匹配
    （2026-11-29 窄屏审查：弹窗里的 select/input 退化成浏览器默认控件、13.33px 字号触发 iOS 放大）。
    用 :deep() 穿透到子组件内部；本表自己的备注弹窗写在父模板里，同样能被这条后代选择器命中。 */
-.note-editor :deep(.note-editor-title) {
+.note-editor :deep(.dt-note-editor-title) {
   font-size: var(--vcl-text-subtitle-size);
   line-height: var(--vcl-text-subtitle-line);
   font-weight: 600;
   color: var(--vcl-color-text);
 }
-.note-editor :deep(.note-editor-input) {
+.note-editor :deep(.dt-note-editor-input) {
   width: 100%;
   padding: var(--vcl-space-8px) var(--vcl-space-12px);
   font-size: var(--vcl-text-control-size);
@@ -721,10 +721,10 @@ td.cell-has-note {
   outline: none;
   box-sizing: border-box;
 }
-.note-editor :deep(.note-editor-input:focus) {
+.dt-note-editor :deep(.dt-note-editor-input:focus) {
   border-color: var(--vcl-color-primary);
 }
-.note-editor :deep(.note-editor-actions) {
+.note-editor :deep(.dt-note-editor-actions) {
   display: flex;
   justify-content: flex-end;
   gap: var(--vcl-space-8px);
