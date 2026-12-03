@@ -83,6 +83,10 @@
   变成噪声后被绕过。
 - **已消解的分歧不得复活**：`formatValue` 这类已拆成语义明确的具名函数的名字，若再次同时出现在
   多个文件即判红。
+- **悬空令牌**：`var(--没声明的名字)` 在浏览器里**不报错**，只是让那条声明静默失效 ——
+  「加了新功能 → 变量拼错 → 样式不生效」，肉眼与类型检查都发现不了。判据要求每个
+  `var(--vcl-*)` 必须是①全局令牌（tokens.css / type-scale.css）②本文件声明的 L4 旋钮
+  ③带兜底值的可选覆盖写法（`var(--x, 50%)`）。本轮实测悬空 0 处。
 
 「反向对照」是硬要求：每道判据必须能用一份合成违规输入证明它会红，否则闸口可能永远绿。
 
@@ -120,7 +124,7 @@
 | 项 | 内容 |
 | --- | --- |
 | 新增文件 | `src/components/form-builder/renderer/richtext-toolbar-utils.ts`（7 个纯常量/纯函数外提）<br>`src/components/form-builder/_internal/format-value.ts`（`formatRecordValue` / `formatFieldValue` 两个口径） |
-| 新增测试 | `tests/unit/coupling-guard.spec.ts`（8 条：4 道判据 + 3 条反向对照 + 1 条「已消解分歧不得复活」） |
+| 新增测试 | `tests/unit/coupling-guard.spec.ts`（11 条：5 道判据 + 5 条反向对照 + 1 条「已消解分歧不得复活」） |
 | 止涨线收紧 | 14 个域压到实测峰值 ×5%（`data` 不变、`_internal` 有意不收紧） |
 | 清单同步 | `scripts/mutation-audit.manifest.json` 的 `wc-line-ratchet-loose` 变异点跟到新行 |
 
@@ -130,7 +134,7 @@
 | --- | --- | --- | --- | --- |
 | 0 | `formatValue` 同名不同义（**已消解**） | 拆成 `formatRecordValue` / `formatFieldValue` | 低 | 2026-12-03 已落地，第四道护栏锁住不复活 |
 | 1 | 富文本渲染的 32 处 `:deep()` | 把「工具条样式穿透」改成组件内 BEM 级类名，由渲染器自己持有 | **高**（改 DOM 契约） | 需另立 ADR；本轮只棘轮住 |
-| 2 | `Select.vue` 695 行逻辑 | 过滤/搜索已外提 `useSelectFiltering`；剩余「面板状态机 + 键盘」可再切一块 | 中 | 非受保护，可自主做 |
+| 2 | `Select.vue` 695 行逻辑 | **本轮复核后不拆**：剩下的 combobox 块同时依赖 open / comboText / highlightIdx / triggerRef / floatingRef / blurTimer 等 **15 个共享状态**，抽成 composable 只是把复杂度搬进参数表（与 ADR-004 里 `FormBuilder` 提交链同一判断）。已被 `useSelectFiltering` / `useSelectKeyboard` 收走的部分不再动 | — | 待有覆盖面板状态机的单测后再议 |
 | 3 | `FormBuilder.vue` 468 行逻辑 | 提交链 `handleSubmit` 是自然切点（历史上评估过：17 个外部依赖，下沉会把复杂度搬到参数列表） | 中 | 需设计参数对象 |
 | 4 | `FormCollect.vue` / `FormRenderer.vue` 逻辑 300+ 且外提为 0 | 先补纯函数外提，再谈结构拆分 | 低 | 非受保护 |
 | 5 | `DataTable.vue` 1547 行逻辑 | 已外提 17 个 composable，剩的是编排层；建议继续按「一段交互一块」外提 | 中 | **受保护**，需人工确认 |

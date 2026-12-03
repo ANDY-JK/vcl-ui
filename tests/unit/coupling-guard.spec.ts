@@ -318,3 +318,74 @@ describe('耦合护栏 · 同名函数分叉', () => {
     }
   })
 })
+
+/**
+ * 第五道判据：悬空令牌。
+ *
+ * 背景：CSS 里 `var(--没声明的名字)` **不报错**，浏览器直接让这条声明失效 ——
+ * 「加了新功能 → 变量拼错 / 忘了声明 → 样式静默不生效」，肉眼看不出、类型检查也管不到。
+ * 本轮就踩过一次同类坑（Teleport 的面板吃不到触发器上的旋钮，var() 取不到值）。
+ *
+ * 判据：每个 `var(--vcl-*)` 引用必须满足其一：
+ *   ① 在 tokens.css / type-scale.css 里声明过（全局令牌）；或
+ *   ② 在**本文件**里声明过（组件自己的 L4 旋钮）；或
+ *   ③ 写了兜底值（`var(--x, 50%)`，即「可选覆盖」——这是有意用法，不算悬空）。
+ *
+ * 注释先剥掉：注释里出现的变量名不是引用。
+ */
+const GLOBAL_TOKEN_FILES = ['components/tokens.css', 'components/type-scale.css']
+
+/** 收集某文件里声明的自定义属性名 */
+export function declaredNames(css: string): string[] {
+  return [...new Set(Array.from(stripComments(css).matchAll(/(--vcl-[a-z0-9-]+)\s*:/g)).map((m) => m[1]))]
+}
+
+/** 收集「必须已声明」的引用（带兜底值的 var() 不算） */
+export function requiredVarRefs(css: string): string[] {
+  const out: string[] = []
+  const body = stripComments(css)
+  for (const m of body.matchAll(/var\(\s*(--vcl-[a-z0-9-]+)\s*([^)]*)\)/g)) {
+    if (m[2].trim().startsWith(',')) continue // var(--x, 兜底) = 可选覆盖
+    out.push(m[1])
+  }
+  return [...new Set(out)]
+}
+
+describe('耦合护栏 · 悬空令牌', () => {
+  const globalTokens = new Set<string>()
+  for (const rel of GLOBAL_TOKEN_FILES) {
+    for (const n of declaredNames(readFileSync(join(COMPONENTS, rel.slice('components/'.length)), 'utf8'))) {
+      globalTokens.add(n)
+    }
+  }
+
+  it('任何 var(--vcl-*) 都必须是全局令牌、本文件声明的旋钮，或写了兜底值', () => {
+    const dangling: string[] = []
+    for (const p of walk(COMPONENTS)) {
+      const text = readFileSync(p, 'utf8')
+      const css = p.endsWith('.vue') ? styleOf(p, text) : text
+      const local = new Set(declaredNames(css))
+      const rel = 'components/' + relative(COMPONENTS, p).replace(/\\/g, '/')
+      for (const name of requiredVarRefs(css)) {
+        if (local.has(name) || globalTokens.has(name)) continue
+        dangling.push(`${rel}: ${name}`)
+      }
+    }
+    expect(
+      dangling,
+      `这些 var() 引用的令牌既没在 tokens.css 声明、也没在本文件声明、也没有兜底值 —— ` +
+        `浏览器会让对应声明**静默失效**，类型检查与单测都发现不了。\n${dangling.join('\n')}`,
+    ).toEqual([])
+  })
+
+  it('反向对照：未声明且无兜底的引用必须判红', () => {
+    const local = new Set(declaredNames('.a { --vcl-x: 1px; }'))
+    const refs = requiredVarRefs('.b { color: var(--vcl-not-declared); background: var(--vcl-also-missing); }')
+    const bad = refs.filter((n) => !local.has(n) && !globalTokens.has(n))
+    expect(bad).toEqual(['--vcl-not-declared', '--vcl-also-missing'])
+  })
+
+  it('反向对照：带兜底值的 var() 不算悬空（有意覆盖写法）', () => {
+    expect(requiredVarRefs('.c { left: var(--vcl-arrow-offset, 50%); }')).toEqual([])
+  })
+})
