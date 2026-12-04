@@ -16,11 +16,16 @@ import { join, relative, resolve } from 'node:path'
 const SRC = resolve(import.meta.dirname, '../../src')
 const COMPONENTS = join(SRC, 'components')
 
-/** `:deep()` 次数基线（2026-12-04 实测；只许降） */
+/**
+ * `:deep()` 次数基线（2026-12-04 实测；只许降）。
+ *
+ * ⚠️ 棘轮语义是 `if (now > was) 判红` —— 所以基线**必须等于实测值**，
+ * 留高会开出一个「回退缺口」：基线 5、实测 0 时，有人重新加回 5 处 `:deep()` 闸口**不报红**，
+ * 加到第 6 处才报 —— 恰好把「重新引入」这件事放过了。
+ * 消解了穿透的文件要**从本表删掉条目**（未登记的文件基线默认为 0），不要留着一个更高的旧值。
+ */
 const DEEP_BASELINE: Record<string, number> = {
   'components/form-builder/renderer/renderer-richtext-scoped.css': 32,
-  'components/data/composables/data-table-scoped.css': 5,
-  'components/form-builder/FormBuilder.css': 5,
   'components/layout/accordion-nav-scoped.css': 3,
   'components/layout/nav-item-scoped.css': 3,
   'components/chart/chart-table-scoped.css': 2,
@@ -83,6 +88,23 @@ export function findDeepGrowth(files: Record<string, string>, baseline: Record<s
     const now = countDeep(body)
     const was = baseline[path] === undefined ? 0 : baseline[path]
     if (now > was) bad.push(`${path}: ${was} -> ${now}`)
+  }
+  return bad
+}
+
+/**
+ * 找出「基线高于实测」的过期条目 —— 棘轮的回退缺口。
+ *
+ * `findDeepGrowth` 的判据是 `now > was`：基线 5 / 实测 0 时，重新加回 5 处 `:deep()` 不报红，
+ * 加到第 6 处才报 —— 恰好把「重新引入」这件事放过了。所以基线必须**等于**实测值。
+ */
+export function findStaleBaseline(files: Record<string, string>, baseline: Record<string, number>): string[] {
+  const bad: string[] = []
+  for (const path of Object.keys(files)) {
+    const was = baseline[path]
+    if (was === undefined) continue // 未登记 = 基线 0，不会过期
+    const now = countDeep(files[path])
+    if (was > now) bad.push(`${path}: 基线 ${was} > 实测 ${now}`)
   }
   return bad
 }
@@ -181,6 +203,30 @@ describe('耦合护栏 · :deep 穿透棘轮', () => {
   it('反向对照：多一处 :deep() 必须判红（证明上一条不是空转）', () => {
     const bad = findDeepGrowth({ 'components/x.css': '.a { :deep(.b) { color: red; } }' }, { 'components/x.css': 0 })
     expect(bad.length).toBe(1)
+  })
+
+  it('基线不得高于实测值（否则棘轮会开出「回退缺口」）', () => {
+    // 棘轮判据是 `now > was` 判红。基线 5 / 实测 0 时，重新加回 5 处 :deep() 不报红，
+    // 加到第 6 处才报 —— 恰好把「重新引入」放过了。所以基线必须**等于**实测值。
+    const files: Record<string, string> = {}
+    for (const p of walk(COMPONENTS)) {
+      const rel = 'components/' + relative(COMPONENTS, p).replace(/\\/g, '/')
+      files[rel] = styleOf(p, readFileSync(p, 'utf8'))
+    }
+    expect(
+      findStaleBaseline(files, DEEP_BASELINE),
+      `这些文件的 :deep() 基线高于实测值 —— 消解了穿透却没下调基线，棘轮会出现回退缺口。\n` +
+        `请把基线改成实测值，或直接删掉该条目（未登记默认为 0）：\n${findStaleBaseline(files, DEEP_BASELINE).join('\n')}`,
+    ).toEqual([])
+  })
+
+  it('反向对照：基线高于实测时必须判红（证明上一条不是空转）', () => {
+    // 直接调判据函数本身（不是复制它的逻辑）—— 否则这条对照证明不了判据有效
+    const stale = findStaleBaseline({ 'components/x.css': '.a { color: red; }' }, { 'components/x.css': 2 })
+    expect(stale.length).toBe(1)
+    expect(stale[0]).toContain('components/x.css')
+    // 基线等于实测 → 不算过期
+    expect(findStaleBaseline({ 'components/x.css': '.a { :deep(.b) { color: red; } }' }, { 'components/x.css': 1 })).toEqual([])
   })
 })
 
@@ -331,8 +377,10 @@ describe('耦合护栏 · 同名函数分叉', () => {
  *     Chart.vue 是 ⛔ 保护文件（Chart.vue:10），且 `.chart-canvas-area` 是 `.ct-chart` 的
  *     **孙**元素（Chart → BaseChart 两层），孙元素拿不到孙组件的 scope id，普通选择器选不中。
  *   · form-target-collect-scoped.css 2 处 → 穿的是 Upload.vue 的 `.card-wrap` / `.card-label`。
- *     Upload.vue 是 ⛔ 保护文件（Upload.vue:4-5），且 `.card-wrap` 在多根片段里，
- *     片段根元素拿不到父组件的 scope id，普通选择器选不中。
+ *     Upload.vue 是 ⛔ 保护文件（Upload.vue:4-5），且 `.card-wrap` 位于**嵌套 Fragment** 内
+ *     （编译产物 `_Fragment[ _error?div : (card? _Fragment[...div.card-wrap...] : div.upload-wrap) ]`），
+ *     内层 Fragment 不是组件的 subTree 根，`setScopeId` 的 `vnode === subTree` 判定不成立 →
+ *     普通选择器选不中。
  * 两条要真正解掉，都得先解冻受保护文件或让拥有者暴露 BEM 级公开类名 —— 属改 DOM 契约，另立 ADR。
  */
 const DEEP_CLASS_BASELINE: Record<string, number> = {
@@ -368,13 +416,14 @@ const KNOWN_UNFIXABLE_DEEP: { file: string; className: string; reason: string }[
     reason:
       '拥有者是 Upload.vue（⛔ 保护文件，Upload.vue:4-5 有「⛔ 保护」标记）；' +
       '实测 .card-wrap 只带 Upload 自己的 scope id、不带 FormTargetCollect 的 —— ' +
-      'Upload 的根是多根片段，片段根拿不到父组件 scope id，普通选择器选不中。',
+      '它位于**嵌套 Fragment** 内（编译产物 _Fragment[ _error?div : (card? _Fragment[...div.card-wrap...] : ...) ]），' +
+      '内层 Fragment 不是组件的 subTree 根，setScopeId 的 vnode === subTree 判定不成立，普通选择器选不中。',
   },
   {
     file: 'components/form-builder/form-target-collect-scoped.css',
     className: '.card-label',
     reason:
-      '同 .card-wrap：拥有者 Upload.vue 受保护，且 .card-label 是 Upload 内部的孙级元素，' +
+      '同 .card-wrap：拥有者 Upload.vue 受保护，.card-label 与 .card-wrap 同在那个嵌套 Fragment 内，' +
       '父组件的普通 scoped 选择器与后代选择器都选不中。',
   },
 ]

@@ -43,7 +43,7 @@
 | 指标 | 实测 | 判断 |
 | --- | --- | --- |
 | `:deep()` 穿透总数 | 44 处 / 7 个文件 | 其中 **40 处是穿透「元素名」**（给用户内容排版，富文本渲染占 32 处）—— 必要用法，不算耦合 |
-| `:deep(.类名)` 穿透（**穿透组件内部结构**，真正的耦合味） | **4 处 / 2 个文件** | 2026-12-04 消解 14 处后剩 4 处：`chart-table-scoped.css` 2 处（穿 `Chart.vue` 的 `.chart-canvas-area`）、`form-target-collect-scoped.css` 2 处（穿 `Upload.vue` 的 `.card-wrap`/`.card-label`）—— 两处拥有者都是 ⛔ 保护文件，且目标是孙元素/片段根，普通选择器选不中 |
+| `:deep(.类名)` 穿透（**穿透组件内部结构**，真正的耦合味） | **4 处 / 2 个文件** | 2026-12-04 消解 14 处后剩 4 处：`chart-table-scoped.css` 2 处（穿 `Chart.vue` 的 `.chart-canvas-area`）、`form-target-collect-scoped.css` 2 处（穿 `Upload.vue` 的 `.card-wrap`/`.card-label`）—— 两处拥有者都是 ⛔ 保护文件，且目标是孙元素（Chart 侧）/ 嵌套 Fragment 内的元素（Upload 侧），普通选择器选不中 |
 | 全局生效的 CSS（JS 直接 `import '*.css'`，不受 Vue scoped 约束） | 4 个库内文件 | 全部已带专属前缀（`.dt-` / `.codecap-` / `.vcl-`） |
 | 全局 CSS 里的裸通用类名（`.active` / `.disabled` …） | 0 处 | 没有「A 组件的样式误伤 B 组件」的历史债 |
 | 全局 CSS 里未加前缀的历史类名 | 3 个（`.note-tooltip` / `.note-editor` / `.image-lightbox`） | **已消解**：前两个改名 `.dt-` 前缀、第三个是死规则已删；白名单已清空 |
@@ -140,9 +140,9 @@
 
 | 改动 | 内容 | 依据 |
 | --- | --- | --- |
-| `FormBuilder.css` → `FieldList.vue` | 5 条 `.fb-field` 规则搬进 `FieldList.vue` 自己的 `<style scoped>` | 实测 `.fb-field` 只带 FieldList 的 scope id（`data-v-f8d28314`），**不带**父级的 —— FieldList 是多根片段，不继承父 scope id，父级 scoped 本就选不中它 |
+| `FormBuilder.css` → `FieldList.vue` | 5 条 `.fb-field` 规则搬进 `FieldList.vue` 自己的 `<style scoped>` | 实测 `.fb-field` 只带 FieldList 的 scope id（`data-v-f8d28314`），**不带**父级的 —— FieldList 是多根片段，不继承父 scope id，父级 scoped 本就选不中它。**机理**：旧规则 `.fb-fields :deep(.fb-field)` 编译后是 `.fb-fields[data-v-父] .fb-field`，靠的是「容器带父 scope id + 后代不限」；搬过来后是 `.fb-fields .fb-field[data-v-FieldList]`，挂 scope id 的对象从「容器」换成「.fb-field 自身」，命中集合与层叠结果不变 |
 | `data-table-scoped.css` → `DataTableBatchDialog.vue` | 4 条 `.dt-note-editor-*` 规则搬进弹层组件自己的 `<style scoped>` | 实测弹层内部元素全带自己的 scope id（`data-v-ba521594`）；且 Teleport 到 body **不影响** scoped（元素上仍带 scope id） |
-| `designer-canvas.css` 删 3 条 | `.ldc-card-body :deep(.input-field)` / `(:deep(.fb-renderer) > *)` / `(:deep(.fb-title))` | 该文件由 `FormDesigner.vue` 的 `<style src>` 引入，**没有 scoped**；Vue 编译非 scoped CSS 时 `:deep()` 原样保留，浏览器不认这个伪类 → **整条规则本来就是死代码** |
+| `designer-canvas.css` 删 3 条 | `.ldc-card-body :deep(.input-field)` / `(:deep(.fb-renderer) > *)` / `(:deep(.fb-title))` | 该文件由 `FormDesigner.vue` 的 `<style src>` 引入，**没有 scoped**；Vue 编译非 scoped CSS 时 `:deep()` 原样保留，浏览器不认这个伪类 → **选择器非法，从未生效**。其中 2 条的规则体还是空的（只有注释）—— 即「空规则」+「选择器非法」双重无效，另 1 条（`.fb-title`）有实际声明但选择器非法。**三条都没产生过视觉效果**，属长期潜伏的无效代码（不是本次改动引入） |
 | `SavedFormsDrawer.css` 删 1 条 | `.ld-forms-table :deep(.dt-wrap)` + 随之无人引用的 `--vcl-forms-table-radius` 旋钮 | 全库搜索 `.dt-wrap` 与 `--vcl-forms-table-radius` **均为 0 处**（模板、样式、测试、文档全无）→ 死规则 + 死旋钮 |
 | `AmapWidget.vue` | `.amap-widget :deep(.el-vue-amap-container)` → `.amap-widget > *` | 第三方 `ElAmap` 的根元素带 `class="el-vue-amap-container"`，是本组件模板里唯一的子组件 → `> *` 命中的就是它；特异性 (0,2,0) 仍高于第三方的 (0,1,0)，压得住 |
 | `data-table-scoped.css` 修死规则 | `.note-editor :deep(.dt-note-editor-title)` 的祖先类漏改（改名 `.note-editor` → `.dt-note-editor` 时只改了被穿透的一半），改成 `.dt-note-editor .dt-note-editor-title` | 这条**不是**死代码，是**真 bug**：弹窗里的 select/input 一直退化成浏览器默认控件、13.33px 字号触发 iOS 放大 |
@@ -151,12 +151,36 @@
 （逐条写明「谁拥有 / 为什么改不动」）+ 「白名单条目不得消失」断言——拥有者的 DOM 契约一变，
 这条记录就必须同步清理，不会变成没人注意的死记录。详见 `tests/unit/coupling-guard.spec.ts`。
 
+**独立复核抓出的两个真问题**（施工方自己没发现，由三个独立复核员实测发现）：
+
+1. **护栏的「基线过期」回退缺口**。棘轮判据是 `now > was` 判红，基线 5 / 实测 0 时，
+   有人重新加回 **5** 处 `:deep()` **不报红**（加到第 6 处才报）—— 恰好把「重新引入」放过了。
+   修法：`DEEP_BASELINE` 改为实测值（两个文件条目删掉，未登记默认 0），并**新增一条判据**：
+   基线高于实测值即判红（`findStaleBaseline` + 反向对照）。这条判据本身已实证：
+   把基线改回 5 → 立刻报「基线 5 > 实测 0」。
+   *教训*：新增「白名单条目不得消失」的机制，却没把同一原则应用到基线值本身 ——
+   **新增机制时要问「同类的问题还有没有别的出口」**。
+
+2. **穿透原因的表述写歪了**（结论对，理由错）。原写「`.card-wrap` 在多根片段里，
+   片段根拿不到父 scope id」。实测三条对照：
+   | 子组件根形状 | 根元素是否带父 scope id |
+   | --- | --- |
+   | 真·多根片段（两个并列根） | 否 |
+   | 扁平三元链（v-if/v-else，每分支单根） | **是** |
+   | 嵌套 Fragment（分支内多根） | 否 |
+   `Upload.vue` 属于第三种：编译产物是
+   `_Fragment[ _error?div : (card? _Fragment[...div.card-wrap...] : div.upload-wrap) ]`，
+   内层 Fragment 不是组件的 `subTree` 根，`setScopeId` 的 `vnode === subTree` 判定不成立。
+   *教训*：**理由写歪比结论写错更危险** —— 照错误理由去改别的组件会改错。
+   已在护栏白名单、TD-144、ADR 与 `style-scope-ownership.spec.ts` 全部改正，
+   并把「扁平三元链 vs 嵌套 Fragment」的区分补成机器判据。
+
 ## 路线图（按「收益 × 风险」排序，需人工确认后逐条做）
 
 | # | 目标 | 切点 | 风险 | 备注 |
 | --- | --- | --- | --- | --- |
 | 0 | `formatValue` 同名不同义（**已消解**） | 拆成 `formatRecordValue` / `formatFieldValue` | 低 | 2026-12-03 已落地，第四道护栏锁住不复活 |
-| 1 | 4 处 `:deep(.类名)` 穿透组件内部结构（2026-12-04 从 18 处消解到 4 处） | 逐个改为「子组件自己暴露 BEM 级类名 + 父组件只引公共类」；富文本那 32 处 `:deep(h1)` 属内容排版，**不在此列** | 中高（改 DOM 契约） | 剩下 4 处的拥有者（`Chart.vue` / `Upload.vue`）都是 ⛔ 保护文件，且目标是孙元素/片段根，普通选择器选不中 —— 要解掉须先解冻拥有者或让拥有者暴露公开类名，属改 DOM 契约，另立 ADR |
+| 1 | 4 处 `:deep(.类名)` 穿透组件内部结构（2026-12-04 从 18 处消解到 4 处） | 逐个改为「子组件自己暴露 BEM 级类名 + 父组件只引公共类」；富文本那 32 处 `:deep(h1)` 属内容排版，**不在此列** | 中高（改 DOM 契约） | 剩下 4 处的拥有者（`Chart.vue` / `Upload.vue`）都是 ⛔ 保护文件，且目标是孙元素（Chart 侧）/ 嵌套 Fragment 内的元素（Upload 侧），普通选择器选不中 —— 要解掉须先解冻拥有者或让拥有者暴露公开类名，属改 DOM 契约，另立 ADR |
 | 2 | `Select.vue` 695 行逻辑 | **本轮复核后不拆**：剩下的 combobox 块同时依赖 open / comboText / highlightIdx / triggerRef / floatingRef / blurTimer 等 **15 个共享状态**，抽成 composable 只是把复杂度搬进参数表（与 ADR-004 里 `FormBuilder` 提交链同一判断）。已被 `useSelectFiltering` / `useSelectKeyboard` 收走的部分不再动 | — | 待有覆盖面板状态机的单测后再议 |
 | 3 | `FormBuilder.vue` 468 行逻辑 | 提交链 `handleSubmit` 是自然切点（历史上评估过：17 个外部依赖，下沉会把复杂度搬到参数列表） | 中 | 需设计参数对象 |
 | 4 | `FormCollect.vue` / `FormRenderer.vue` 逻辑 300+ 且外提为 0 | 先补纯函数外提，再谈结构拆分 | 低 | 非受保护 |

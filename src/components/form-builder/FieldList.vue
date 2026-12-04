@@ -81,7 +81,13 @@ function fieldStyle(field: FormField): Record<string, string | number> {
    且 .fb-field 命中的是本组件 scope id，编译后为 `.fb-grid .fb-field[data-v-xxx]`）。
 
    本组件是多根片段，根元素不会拿到父组件的 scope id，但**会拿到自己的**，
-   故这层样式对本组件渲染出的 .fb-field 照常生效。 */
+   故这层样式对本组件渲染出的 .fb-field 照常生效。
+
+   机理（别被旧注释带偏）：搬移前父级那条 `.fb-fields :deep(.fb-field)` 编译后是
+   `.fb-fields[data-v-父] .fb-field` —— 父级 scope id 挂在**容器**上，`:deep` 之后的
+   `.fb-field` 不带任何 scope id。也就是说旧规则靠的是「容器带父 scope id + 后代不限」，
+   **不是**靠 .fb-field 继承父 scope id。搬过来后是 `.fb-fields .fb-field[data-v-本组件]`，
+   挂 scope id 的对象从「容器」换成了「.fb-field 自身」，命中集合与层叠结果不变。 */
 
 /* 字段容器：允许收缩，避免窄列里被内容撑破 */
 .fb-fields .fb-field {

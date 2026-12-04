@@ -68,6 +68,54 @@ describe('样式归属 · Vue scoped 的 scope id 落点', () => {
     expect(scopeIds(w.find('.frag-b').element)).not.toContain('data-v-parent')
   })
 
+  it('扁平三元链（v-if/v-else，每分支单根）**能**拿到父 scope id —— 别把它当成「多根片段」', () => {
+    // 这条区分很关键：判定依据是 Vue 运行时 `setScopeId` 的 `vnode === subTree`，
+    // **不是**「模板里写了几个根」。扁平三元链编译后每个分支各是一个根 vnode，
+    // 那个 vnode 就是 subTree 根 → 父 scope id 会落到它身上。
+    const ChainChild = defineComponent({
+      props: { alt: { type: Boolean, default: false } },
+      template: '<div class="chain-root">{{ alt ? "b" : "a" }}</div>',
+    })
+    const Parent = defineComponent({
+      components: { ChainChild },
+      __scopeId: 'data-v-parent',
+      template: '<div class="p"><ChainChild /></div>',
+    })
+
+    const w = mount(Parent)
+    expect(scopeIds(w.find('.chain-root').element)).toContain('data-v-parent')
+  })
+
+  it('嵌套 Fragment 里的元素拿不到父 scope id（Upload.vue 的 .card-wrap 就是这种）', () => {
+    // Upload.vue 的编译产物是
+    //   _Fragment[ _error?div : (card? _Fragment[...div.card-wrap...] : div.upload-wrap) ]
+    // 内层 Fragment 不是组件的 subTree 根 → 其子元素拿不到父 scope id。
+    const NestedChild = defineComponent({
+      props: { variant: { type: String, default: 'plain' } },
+      template: `
+        <div class="outer">
+          <template v-if="variant === 'card'">
+            <div class="nested-a">a</div>
+            <div class="nested-b">b</div>
+          </template>
+          <div v-else class="plain">p</div>
+        </div>
+      `,
+    })
+    const Parent = defineComponent({
+      components: { NestedChild },
+      __scopeId: 'data-v-parent',
+      template: '<div class="p"><NestedChild variant="card" /></div>',
+    })
+
+    const w = mount(Parent)
+    // 外层根拿得到（它是 subTree 根）
+    expect(scopeIds(w.find('.outer').element)).toContain('data-v-parent')
+    // 内层 Fragment 里的元素拿不到 —— 普通后代选择器选不中
+    expect(scopeIds(w.find('.nested-a').element)).not.toContain('data-v-parent')
+    expect(scopeIds(w.find('.nested-b').element)).not.toContain('data-v-parent')
+  })
+
   it('Teleport 到 body 后 scope id 仍然保留（所以把规则放进弹层组件自己的 style 里有效）', async () => {
     const Host = defineComponent({
       __scopeId: 'data-v-parent',
@@ -177,7 +225,7 @@ describe('样式归属 · 剩下的 4 处 :deep(.类名) 为什么改不动', ()
     }
   })
 
-  it('.card-wrap 拿不到宿主的 scope id（Upload 的根是多根片段，片段根不继承父级）', () => {
+  it('.card-wrap 拿不到宿主的 scope id（它在 Upload 编译产物的嵌套 Fragment 内）', () => {
     const Host = {
       components: { Upload },
       template: `<div class="host"><Upload variant="card" label="x" /></div>`,
