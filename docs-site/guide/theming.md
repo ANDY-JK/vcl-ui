@@ -232,7 +232,7 @@ L3 是「组件直接消费」的一层：组件只引令牌，不写裸值。�
 | form-builder | FormDataSummary（`.ld-data-summary`） | `--vcl-data-min-height/table-max-height/cell-max-width/page-btn-size` |
 | form-builder | DesignerSettings（`.ld-set-group`） | `--vcl-set-group-head-pad/head-gap/settings-pad/settings-gap/row-min-w/textarea-pad` |
 | form-builder | DesignerShortcuts（`.ld-shortcuts`） | `--vcl-sc-width/pad-y/radius/row-pad/row-gap` |
-| form-builder | SavedFormsDrawer（`.ld-forms`） | `--vcl-forms-table-radius/actions-gap/act-pad/act-font-size/act-radius` |
+| form-builder | SavedFormsDrawer（`.ld-forms`） | `--vcl-forms-actions-gap/act-pad/act-font-size/act-radius` |
 | form-builder | FormReview（`.frv`） | `--vcl-review-min-height/state-pad-y/font-size` |
 | form-builder | 设计器步骤编辑器（`.ld-settings-steps`） | `--vcl-steps-editor-pad/radius/item-pad/radius-sm` |
 | form-builder | RendererAddress（`.fb-address`） | `--vcl-address-gap/pad/radius/font-size` |

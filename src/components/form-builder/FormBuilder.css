@@ -84,14 +84,6 @@
   container-type: inline-size;
   container-name: form-builder;
 }
-/* .fb-field 由 FieldList（多根片段）渲染，不继承本组件 scope id，必须 :deep 穿透 */
-.fb-fields :deep(.fb-field) {
-  min-width: 0;
-}
-/* grid 模式下按 span 跨列（--fb-span 已由 FieldList 折算为格数） */
-.fb-grid :deep(.fb-field) {
-  grid-column: span var(--fb-span, 1);
-}
 
 /* flex 横排布局：字段并排，按 span 折算占比（span 12 = 50%），可换行/对齐/间距 */
 .fb-flex {
@@ -103,29 +95,25 @@
   container-type: inline-size;
   container-name: form-builder;
 }
-.fb-flex :deep(.fb-field) {
-  flex: 0 1 var(--fb-basis, 100%);
-}
 
-/* 窄屏单列化：容器查询只能样式化容器的「后代」，不能给容器自身换 grid-template——
-   旧写法在查询内改 .fb-grid 自身列数（grid-template-columns: 1fr），因该限制从未生效
-   （390px 实测栅格表单仍双列、每格 138px）。改从后代下手：字段跨满全部轨道 = 视觉单列；
-   flex 横排同理 basis 100% 逐个整行。查询的容器即 .fb-grid/.fb-flex 自身（二者均声明了
-   container-name: form-builder），阈值 640px 用容器宽度而非视口宽度——弹窗/窄卡片内的
-   表单同样能正确塌成单列 */
-@container form-builder (max-width: 640px) {
-  .fb-grid :deep(.fb-field) {
-    grid-column: 1 / -1;
-  }
-  /* 不换行模式（wrap=false）保持原占比：设计器「强制一行」的意图优先于移动端降级 */
-  .fb-flex:not(.fb-flex--nowrap) :deep(.fb-field) {
-    flex-basis: 100%;
-  }
-}
+/* 注：.fb-field 这一层的包装样式（min-width / grid-column / flex / 窄屏单列化）
+   归 FieldList.vue 的 scoped 样式所有 —— 那里的 .fb-field 由 FieldList 渲染，
+   样式随元素所有权一起搬走，本组件因此不再需要穿透子组件内部结构。
+
+   例外：steps 布局（layout='steps'）的 .fb-field 是**本组件自己**在模板里渲染的
+   （FormBuilder.vue 的 steps 分支，直接 v-for 出 .fb-field，不过 FieldList），
+   元素归本组件所有，故规则也归本组件 —— 写普通 scoped 选择器即可，不需要穿透。
+   两条规则互斥：FieldList 渲染的 .fb-field 带 FieldList 的 scope id、不带本组件的；
+   本组件渲染的 .fb-field 带本组件的 scope id、不带 FieldList 的。谁都选不中对方。 */
 
 /* steps 模式字段间距 */
 .fb-fields-step {
   gap: var(--vcl-space-20px);
+}
+
+/* steps 模式字段包装层：允许收缩（与 FieldList 内的同一条规则同值同义） */
+.fb-fields-step .fb-field {
+  min-width: 0;
 }
 
 /* steps 模式步骤过渡动画 */

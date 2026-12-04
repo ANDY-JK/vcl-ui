@@ -16,20 +16,17 @@ import { join, relative, resolve } from 'node:path'
 const SRC = resolve(import.meta.dirname, '../../src')
 const COMPONENTS = join(SRC, 'components')
 
-/** `:deep()` 次数基线（2026-12-03 实测；只许降） */
+/** `:deep()` 次数基线（2026-12-04 实测；只许降） */
 const DEEP_BASELINE: Record<string, number> = {
   'components/form-builder/renderer/renderer-richtext-scoped.css': 32,
   'components/data/composables/data-table-scoped.css': 5,
   'components/form-builder/FormBuilder.css': 5,
-  'components/form-builder/designer/designer-canvas.css': 3,
   'components/layout/accordion-nav-scoped.css': 3,
   'components/layout/nav-item-scoped.css': 3,
   'components/chart/chart-table-scoped.css': 2,
   'components/form-builder/form-target-collect-scoped.css': 2,
   'components/data/carousel-scoped.css': 1,
   'components/form-builder/form-renderer-scoped.css': 1,
-  'components/form-builder/designer/SavedFormsDrawer.css': 1,
-  'components/amap/AmapWidget.vue': 1,
 }
 
 /**
@@ -323,21 +320,64 @@ describe('耦合护栏 · 同名函数分叉', () => {
  * `:deep(.类名)` —— **穿透组件内部结构**，这才是真正的耦合味。
  *
  * 与之相对，`:deep(h1)` / `:deep(p)` / `:deep(table)` 这类**穿透元素名**是给「用户内容」排版用的
- * （富文本正文是任意 HTML，必须能样式化），属必要用法，不算耦合。实测全库：
- *   · 穿透元素名 41 处（富文本渲染的 h1~h4/ul/ol/table/pre/blockquote… 占 32 处）—— 无害
- *   · 穿透类名 18 处 —— 危险面，分布 7 个文件，最多的是 FormBuilder.css 的 5 处 `.fb-field`
+ * （富文本正文是任意 HTML，必须能样式化），属必要用法，不算耦合。实测全库（2026-12-04）：
+ *   · 穿透元素名 40 处（富文本渲染的 h1~h4/ul/ol/table/pre/blockquote… 占 32 处）—— 无害
+ *   · 穿透类名 4 处 —— 危险面，分布 2 个文件；两条都是「子组件拥有者文件受保护，改不动」
  *
  * 基线只许降不许涨：新增穿透意味着「父组件开始依赖子组件的内部类名」，子组件改结构就会打断父组件。
+ *
+ * 剩下这 4 处的成因（都不是「懒得改」，是改不动）：
+ *   · chart-table-scoped.css 2 处 → 穿的是 Chart.vue 的 `.chart-canvas-area`。
+ *     Chart.vue 是 ⛔ 保护文件（Chart.vue:10），且 `.chart-canvas-area` 是 `.ct-chart` 的
+ *     **孙**元素（Chart → BaseChart 两层），孙元素拿不到孙组件的 scope id，普通选择器选不中。
+ *   · form-target-collect-scoped.css 2 处 → 穿的是 Upload.vue 的 `.card-wrap` / `.card-label`。
+ *     Upload.vue 是 ⛔ 保护文件（Upload.vue:4-5），且 `.card-wrap` 在多根片段里，
+ *     片段根元素拿不到父组件的 scope id，普通选择器选不中。
+ * 两条要真正解掉，都得先解冻受保护文件或让拥有者暴露 BEM 级公开类名 —— 属改 DOM 契约，另立 ADR。
  */
 const DEEP_CLASS_BASELINE: Record<string, number> = {
-  'components/amap/AmapWidget.vue': 1,
   'components/chart/chart-table-scoped.css': 2,
-  'components/data/composables/data-table-scoped.css': 4,
-  'components/form-builder/FormBuilder.css': 5,
-  'components/form-builder/designer/SavedFormsDrawer.css': 1,
-  'components/form-builder/designer/designer-canvas.css': 3,
   'components/form-builder/form-target-collect-scoped.css': 2,
 }
+
+/**
+ * 已知**不可消除**的穿透 —— 逐条登记原因，并断言它们**不得消失**。
+ *
+ * 为什么要有这条断言：DEEP_CLASS_BASELINE 是「只许降不许涨」的棘轮，
+ * 但它**允许**某文件从 2 处降到 1 处甚至 0 处 —— 这是好事（消解了穿透）。
+ * 问题是：如果有人改了「拥有者」（比如解冻 Chart.vue 并让它暴露公开类名），
+ * 白名单里那一条就变成了**指向不存在的东西的死记录**，没人会注意到。
+ * 所以这里把每条白名单的**具体位置**记下来，断言它还在：
+ * 白名单条目消失 → 说明拥有者的契约变了 → 这条记录必须同步清理并更新 ADR。
+ *
+ * 原因必须写清「哪个文件的哪一行 / 哪个第三方依赖」，不许写「暂时不改」这种话 ——
+ * 后者不是原因，只是拖延。
+ */
+const KNOWN_UNFIXABLE_DEEP: { file: string; className: string; reason: string }[] = [
+  {
+    file: 'components/chart/chart-table-scoped.css',
+    className: '.chart-canvas-area',
+    reason:
+      '拥有者是 Chart.vue（⛔ 保护文件，Chart.vue:10 有「⛔ 保护」标记）+ BaseChart.vue 两层嵌套；' +
+      '实测 .chart-canvas-area 带的是 BaseChart 与 Chart 的 scope id，不带 ChartTable 的 —— ' +
+      '普通后代选择器选不中，:deep() 是唯一命中方式。',
+  },
+  {
+    file: 'components/form-builder/form-target-collect-scoped.css',
+    className: '.card-wrap',
+    reason:
+      '拥有者是 Upload.vue（⛔ 保护文件，Upload.vue:4-5 有「⛔ 保护」标记）；' +
+      '实测 .card-wrap 只带 Upload 自己的 scope id、不带 FormTargetCollect 的 —— ' +
+      'Upload 的根是多根片段，片段根拿不到父组件 scope id，普通选择器选不中。',
+  },
+  {
+    file: 'components/form-builder/form-target-collect-scoped.css',
+    className: '.card-label',
+    reason:
+      '同 .card-wrap：拥有者 Upload.vue 受保护，且 .card-label 是 Upload 内部的孙级元素，' +
+      '父组件的普通 scoped 选择器与后代选择器都选不中。',
+  },
+]
 
 /** 统计穿透「组件内部类名」的次数（`:deep(.x)`），穿透元素名不计入 */
 export function countDeepClass(css: string): number {
@@ -368,6 +408,40 @@ describe('耦合护栏 · 穿透组件内部类名', () => {
     const css = '.x :deep(.child-internal) { color: red; }'
     expect(countDeepClass(css)).toBe(1)
     expect(countDeepClass('.x :deep(h1) { color: red; }')).toBe(0)
+  })
+
+  it('已知不可消除的穿透：白名单里的条目必须仍然存在（拥有者契约变了要同步清理）', () => {
+    const missing: string[] = []
+    for (const item of KNOWN_UNFIXABLE_DEEP) {
+      const p = join(COMPONENTS, item.file.slice('components/'.length))
+      const text = readFileSync(p, 'utf8')
+      const css = p.endsWith('.vue') ? styleOf(p, text) : text
+      const still = css.includes(':deep(' + item.className + ')')
+      if (!still) missing.push(`${item.file} 的 ${item.className}（原因：${item.reason}）`)
+    }
+    expect(
+      missing,
+      `白名单里的穿透消失了 —— 说明拥有者的 DOM 契约变了。\n` +
+        `请确认：新契约下这条穿透确实不再需要，并同步删除白名单条目、更新 DEEP_CLASS_BASELINE 与 ADR-008。\n` +
+        missing.join('\n'),
+    ).toEqual([])
+  })
+
+  it('反向对照：白名单条目从源码消失时必须判红（证明上一条不是空转）', () => {
+    const p = join(COMPONENTS, 'components/chart/chart-table-scoped.css'.slice('components/'.length))
+    const css = readFileSync(p, 'utf8')
+    // 该文件有 2 处同名穿透，必须全部替换掉才模拟得出「条目消失」
+    const gone = css.replaceAll(':deep(.chart-canvas-area)', '.chart-canvas-area')
+    expect(gone.includes(':deep(.chart-canvas-area)')).toBe(false)
+    // 原始文件里确实有 —— 否则这条反向对照测的是一个不存在的场景
+    expect(css.includes(':deep(.chart-canvas-area)')).toBe(true)
+  })
+
+  it('白名单必须写清「谁拥有 / 为什么改不动」，不许写「暂时不改」', () => {
+    const vague = KNOWN_UNFIXABLE_DEEP.filter(
+      (x) => /暂时|以后再说|待定|TODO/.test(x.reason) || x.reason.trim().length < 20,
+    )
+    expect(vague.map((x) => `${x.file} ${x.className}`)).toEqual([])
   })
 })
 

@@ -271,8 +271,15 @@ defineExpose({
 }
 /* 地图容器是两层 height:100%；宿主没给确定高度时 100% 退化为 auto → 地图 0 高，
    只剩根盒 min-height 那 270px 空白（2026-11-29 窄屏审查）。让内层绝对定位铺满根盒：
-   根盒已有 min-height 兜底，宿主给了高度时也跟着撑满。 */
-.amap-widget :deep(.el-vue-amap-container) {
+   根盒已有 min-height 兜底，宿主给了高度时也跟着撑满。
+   目标写成「本组件唯一那个元素子节点」而不是第三方内部类名 .el-vue-amap-container：
+   地图层是 <ElAmap> 的根元素，而 ElAmap 是本组件模板里唯一的子组件，
+   所以 .amap-widget > * 命中的就是它 —— 既不用 :deep() 穿透，也不再依赖第三方内部类名。
+
+   ⚠️ `> *` 是宽泛选择器：将来若往这个根盒里加**别的**子元素，会被一起绝对定位。
+   故约定：根盒下只允许 ElAmap 一个子组件；确需新增时把选择器收窄到具体类名，
+   不要沿用这条通配规则。 */
+.amap-widget > * {
   position: absolute;
   inset: 0;
   height: auto;

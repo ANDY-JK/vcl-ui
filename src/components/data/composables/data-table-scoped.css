@@ -324,7 +324,15 @@ th.sort-active {
   border-radius: var(--vcl-radius-sm);
   cursor: pointer;
   opacity: 0.45;
-  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, min-height var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
+  transition:
+    color var(--vcl-duration-fast) ease,
+    background-color var(--vcl-duration-fast) ease,
+    border-color var(--vcl-duration-fast) ease,
+    box-shadow var(--vcl-duration-fast) ease,
+    opacity var(--vcl-duration-fast) ease,
+    transform var(--vcl-duration-fast) ease,
+    min-height var(--vcl-duration-fast) ease,
+    padding var(--vcl-duration-fast) ease;
   position: relative;
 }
 @media (hover: hover) {
@@ -701,17 +709,20 @@ td.cell-has-note {
   flex-direction: column;
   gap: var(--vcl-dt-note-editor-gap);
 }
-/* 备注/批量弹窗的输入控件：批量弹窗是子组件（DataTableBatchDialog），
-   它的内部元素拿不到父组件的 scope id，普通选择器在这里永远不匹配
-   （2026-11-29 窄屏审查：弹窗里的 select/input 退化成浏览器默认控件、13.33px 字号触发 iOS 放大）。
-   用 :deep() 穿透到子组件内部；本表自己的备注弹窗写在父模板里，同样能被这条后代选择器命中。 */
-.note-editor :deep(.dt-note-editor-title) {
+/* 本表自己的备注弹窗（写在父模板里）的内部元素：这些元素由 DataTable.vue 渲染，
+   拿得到父组件的 scope id，用普通后代选择器即可命中 —— 不需要 :deep()。
+   批量弹窗（子组件 DataTableBatchDialog）的同名元素已迁入该组件自己的样式块，
+   两边各管各的元素：父级不再穿透子组件的内部结构。
+   ⚠️ 2026-12-03：改名 .note-editor → .dt-note-editor 时，这三条规则的**祖先类**漏改，
+      一直匹配不到任何元素（弹窗里的 select/input 退化成浏览器默认控件、13.33px 字号
+      触发 iOS 放大）。按「规则归元素的拥有者」重写后，样式回到 ad00946 的设计值。 */
+.dt-note-editor .dt-note-editor-title {
   font-size: var(--vcl-text-subtitle-size);
   line-height: var(--vcl-text-subtitle-line);
   font-weight: 600;
   color: var(--vcl-color-text);
 }
-.note-editor :deep(.dt-note-editor-input) {
+.dt-note-editor .dt-note-editor-input {
   width: 100%;
   padding: var(--vcl-space-8px) var(--vcl-space-12px);
   font-size: var(--vcl-text-control-size);
@@ -721,10 +732,10 @@ td.cell-has-note {
   outline: none;
   box-sizing: border-box;
 }
-.dt-note-editor :deep(.dt-note-editor-input:focus) {
+.dt-note-editor .dt-note-editor-input:focus {
   border-color: var(--vcl-color-primary);
 }
-.note-editor :deep(.dt-note-editor-actions) {
+.dt-note-editor .dt-note-editor-actions {
   display: flex;
   justify-content: flex-end;
   gap: var(--vcl-space-8px);
@@ -1157,7 +1168,16 @@ th.drag-over {
   background: transparent;
   color: var(--vcl-color-text-muted);
   cursor: pointer;
-  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, min-height var(--vcl-duration-fast) ease, margin var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
+  transition:
+    color var(--vcl-duration-fast) ease,
+    background-color var(--vcl-duration-fast) ease,
+    border-color var(--vcl-duration-fast) ease,
+    box-shadow var(--vcl-duration-fast) ease,
+    opacity var(--vcl-duration-fast) ease,
+    transform var(--vcl-duration-fast) ease,
+    min-height var(--vcl-duration-fast) ease,
+    margin var(--vcl-duration-fast) ease,
+    padding var(--vcl-duration-fast) ease;
   white-space: nowrap;
 }
 @media (hover: hover) {

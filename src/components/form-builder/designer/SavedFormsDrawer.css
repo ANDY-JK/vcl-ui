@@ -1,13 +1,11 @@
 /* SavedFormsDrawer 组件样式 — 拆分自 SFC（超 800 行约束整改），scoped 语义不变 */
 
 /* 可配置旋钮（L4，契约 §6）：
-   --vcl-forms-table-radius  列表表格容器圆角（默认 6px）
    --vcl-forms-actions-gap   操作列按钮间距（默认 4px）
    --vcl-forms-act-pad       操作按钮内距（默认 3px 10px）
    --vcl-forms-act-font-size 操作按钮字号（默认 12px）
    --vcl-forms-act-radius    操作按钮圆角（默认 4px） */
 .ld-forms {
-  --vcl-forms-table-radius: calc(6px * var(--vcl-scale));
   --vcl-forms-actions-gap: var(--vcl-space-4px);
   --vcl-forms-act-pad: calc(3px * var(--vcl-scale)) var(--vcl-space-10px);
   --vcl-forms-act-font-size: var(--vcl-font-12);
@@ -17,10 +15,6 @@
 /* 智能表格容器 */
 .ld-forms-table {
   width: 100%;
-}
-.ld-forms-table :deep(.dt-wrap) {
-  border: none;
-  border-radius: var(--vcl-forms-table-radius);
 }
 
 /* 列表加载 / 空 / 错误态 */

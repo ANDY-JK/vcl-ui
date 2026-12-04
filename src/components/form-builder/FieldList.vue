@@ -32,8 +32,9 @@ const emit = defineEmits<{
  * 字段包装样式（span 统一为 24 全域语义：12 = 半宽，与 PropsPanel/flex 一致）：
  * - 网格 section：--fb-span 下发折算后的跨列数（span/24×列数，2 列 span 12 → 1 格）
  * - flex section：--fb-span 保持 24 全域，追加 --fb-basis（span 折算宽度占比，
- *   消费在 FormBuilder 的 .fb-flex :deep(.fb-field)；FieldList 是多根片段，
- *   不继承父组件 scope id，父级 scoped 选择器选不中这里的 .fb-field）
+ *   消费在本文件样式块的 .fb-flex .fb-field 规则上；FieldList 是多根片段，
+ *   不继承父组件 scope id，父级 scoped 选择器选不中这里的 .fb-field，
+ *   故包装层样式随元素所有权一起放在本文件）
  */
 function fieldStyle(field: FormField): Record<string, string | number> {
   const raw = Math.min(Math.max(1, field.span || props.section.defaultSpan), 24)
@@ -70,3 +71,46 @@ function fieldStyle(field: FormField): Record<string, string | number> {
     />
   </div>
 </template>
+
+<style scoped>
+/* 字段包装层样式 —— 从 FormBuilder.css 搬来（2026-12-03，消解对子组件内部样式的穿透）。
+   .fb-field 由本组件渲染，样式归元素所有者，父组件 FormBuilder 因此不再需要 :deep。
+
+   容器类名（.fb-fields / .fb-grid / .fb-flex）由父组件在包裹层上打，
+   本组件只消费 —— 选择器语义与搬移前完全一致（父层类名在前、.fb-field 在后，
+   且 .fb-field 命中的是本组件 scope id，编译后为 `.fb-grid .fb-field[data-v-xxx]`）。
+
+   本组件是多根片段，根元素不会拿到父组件的 scope id，但**会拿到自己的**，
+   故这层样式对本组件渲染出的 .fb-field 照常生效。 */
+
+/* 字段容器：允许收缩，避免窄列里被内容撑破 */
+.fb-fields .fb-field {
+  min-width: 0;
+}
+
+/* grid 模式下按 span 跨列（--fb-span 已由本组件折算为格数） */
+.fb-grid .fb-field {
+  grid-column: span var(--fb-span, 1);
+}
+
+/* flex 横排：按 span 折算占比（--fb-basis 由本组件折算） */
+.fb-flex .fb-field {
+  flex: 0 1 var(--fb-basis, 100%);
+}
+
+/* 窄屏单列化：容器查询只能样式化容器的「后代」，不能给容器自身换 grid-template——
+   旧写法在查询内改 .fb-grid 自身列数（grid-template-columns: 1fr），因该限制从未生效
+   （390px 实测栅格表单仍双列、每格 138px）。改从后代下手：字段跨满全部轨道 = 视觉单列；
+   flex 横排同理 basis 100% 逐个整行。查询的容器即 .fb-grid/.fb-flex 自身（二者均声明了
+   container-name: form-builder），阈值 640px 用容器宽度而非视口宽度——弹窗/窄卡片内的
+   表单同样能正确塌成单列 */
+@container form-builder (max-width: 640px) {
+  .fb-grid .fb-field {
+    grid-column: 1 / -1;
+  }
+  /* 不换行模式（wrap=false）保持原占比：设计器「强制一行」的意图优先于移动端降级 */
+  .fb-flex:not(.fb-flex--nowrap) .fb-field {
+    flex-basis: 100%;
+  }
+}
+</style>

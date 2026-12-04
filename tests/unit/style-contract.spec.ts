@@ -1536,17 +1536,13 @@ describe('form-builder 域 L4 旋钮（§6）', () => {
     expect(hasRule(outlineTreeCss, '.ldo-expand-toggle:active')).toBe(true)
   })
 
-  it('SavedFormsDrawer 旋钮 = 改造前的 6 表格圆角 / 4 按钮距 / 3×10 内距 / 12 字号 / 4 圆角，有按下态', () => {
-    expect(knobVal(formsCss, '.ld-forms', '--vcl-forms-table-radius')).toBe('calc(6px * var(--vcl-scale))')
+  it('SavedFormsDrawer 旋钮 = 改造前的 4 按钮距 / 3×10 内距 / 12 字号 / 4 圆角，有按下态', () => {
     expect(knobVal(formsCss, '.ld-forms', '--vcl-forms-actions-gap')).toBe('var(--vcl-space-4px)')
     expect(knobVal(formsCss, '.ld-forms', '--vcl-forms-act-pad')).toBe(
       'calc(3px * var(--vcl-scale)) var(--vcl-space-10px)',
     )
     expect(knobVal(formsCss, '.ld-forms', '--vcl-forms-act-font-size')).toBe('var(--vcl-font-12)')
     expect(knobVal(formsCss, '.ld-forms', '--vcl-forms-act-radius')).toBe('var(--vcl-radius-xs)')
-    expect(bodyOfIn(formsCss, '.ld-forms-table :deep(.dt-wrap)')).toContain(
-      'border-radius: var(--vcl-forms-table-radius)',
-    )
     expect(bodyOfIn(formsCss, '.ld-table-actions')).toContain('gap: var(--vcl-forms-actions-gap)')
     expect(bodyOfIn(formsCss, '.ld-table-act')).toContain('padding: var(--vcl-forms-act-pad)')
     expect(bodyOfIn(formsCss, '.ld-table-act')).toContain('border-radius: var(--vcl-forms-act-radius)')
