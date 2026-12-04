@@ -70,6 +70,13 @@ function declarations(source: string, selector: string): string {
   return m![1]!
 }
 
+/** 同上，但不抛错 —— 用于「两种实现任选其一」的判定 */
+function declarationsOrNull(source: string, selector: string): string | null {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const m = source.match(new RegExp(`^[ \\t]*${escaped}[ \\t]*\\{([^}]*)\\}`, 'm'))
+  return m ? m[1]! : null
+}
+
 /** 声明块里的 min-height 值；没有该声明返回 null */
 function minHeightOf(block: string): string | null {
   const m = block.match(/min-height\s*:\s*([^;]+);/)
@@ -96,11 +103,34 @@ describe('ChartTable · 纵向堆叠清掉外层 min-height', () => {
   })
 
   it('内层画布 .chart-canvas-area 的 120px 保底也要在堆叠态归零（否则画布/图例压到表格上）', () => {
-    const vertical = declarations(css, '.ct-body.vertical .ct-chart :deep(.chart-canvas-area)')
-    expect(minHeightOf(vertical)).toBe('0')
+    // 行为契约：**堆叠态下内层画布的 min-height 必须归零**。
+    // 实现方式有两种，都算数：
+    //   ① 直接穿透改 min-height（旧的 :deep 写法）
+    //   ② 覆盖 Chart.vue 的 L4 旋钮 --vcl-chart-canvas-min-h（2026-12-04 起采用）
+    //      —— Chart.vue 在 .chart-canvas-area **自身**声明了该旋钮，祖先覆盖覆盖不到，
+    //         所以必须用结构选择器把旋钮落到消费元素自己身上：.ct-chart > * > *。
+    // 这里断言「行为成立」，不锁死实现 —— 实现换了，契约不能跟着悄悄消失。
+    const zeroed = (block: string | null): boolean => {
+      if (block === null) return false
+      const minH = minHeightOf(block)
+      const knob = block.match(/--vcl-chart-canvas-min-h\s*:\s*([^;]+);/)
+      return minH === '0' || (knob !== null && knob[1]!.trim() === '0')
+    }
+
+    const verticalDeep = declarationsOrNull(css, '.ct-body.vertical .ct-chart :deep(.chart-canvas-area)')
+    const verticalKnob = declarationsOrNull(css, '.ct-body.vertical .ct-chart > * > *')
+    expect(
+      zeroed(verticalDeep) || zeroed(verticalKnob),
+      '堆叠态下内层画布的 120px 保底必须归零：要么直接设 min-height:0，要么覆盖 --vcl-chart-canvas-min-h: 0',
+    ).toBe(true)
+
     expect(container, '缺少 @container chart-table (max-width: 640px) 兜底块').not.toBeNull()
-    const narrow = declarations(container!, '.ct-body.has-table .ct-chart :deep(.chart-canvas-area)')
-    expect(minHeightOf(narrow)).toBe('0')
+    const narrowDeep = declarationsOrNull(container!, '.ct-body.has-table .ct-chart :deep(.chart-canvas-area)')
+    const narrowKnob = declarationsOrNull(container!, '.ct-body.has-table .ct-chart > * > *')
+    expect(
+      zeroed(narrowDeep) || zeroed(narrowKnob),
+      '窄容器兜底块里内层画布的 120px 保底同样必须归零',
+    ).toBe(true)
   })
 
   it('vertical 规则的选择器特异性高于基础规则（否则 min-height:0 覆盖不掉）', () => {
@@ -108,6 +138,22 @@ describe('ChartTable · 纵向堆叠清掉外层 min-height', () => {
       selector.split(/\s+/).reduce((n, part) => n + (part.match(/\./g) ?? []).length, 0)
     expect(classCount('.ct-body.vertical .ct-chart')).toBeGreaterThan(classCount('.ct-chart'))
     expect(classCount('.ct-body.vertical .ct-table')).toBeGreaterThan(classCount('.ct-table'))
+  })
+
+  it('反向对照：堆叠态不再归零时必须判红（证明上一条不是空转）', () => {
+    // 造一份「两种实现都没有」的输入，走同一条判定
+    const zeroed = (block: string | null): boolean => {
+      if (block === null) return false
+      const minH = minHeightOf(block)
+      const knob = block.match(/--vcl-chart-canvas-min-h\s*:\s*([^;]+);/)
+      return minH === '0' || (knob !== null && knob[1]!.trim() === '0')
+    }
+    // 规则还在，但没归零（保留 120px 保底）→ 必须判红
+    expect(zeroed('.ct-body.vertical .ct-chart > * > * { --vcl-chart-canvas-min-h: calc(120px * var(--vcl-scale)); }')).toBe(false)
+    // 规则彻底消失 → 也必须判红
+    expect(zeroed(null)).toBe(false)
+    // 归零了 → 判绿
+    expect(zeroed('.ct-body.vertical .ct-chart > * > * { --vcl-chart-canvas-min-h: 0; }')).toBe(true)
   })
 })
 

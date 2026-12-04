@@ -34,10 +34,21 @@
     min-width: 0;
   }
   /* 外层清零还不够：Chart.vue 的 .chart-canvas-area 自带
-     min-height: calc(120px * var(--vcl-scale))，半屏高度不够时画布会顶进表格区。
-     这里让画布跟随 flex 收缩（图例自身 max-height 40% 且可滚动，不会反向撑爆） */
-  .ct-body.has-table .ct-chart :deep(.chart-canvas-area) {
-    min-height: 0;
+     画布最小高度旋钮（默认 120px），半屏高度不够时画布会顶进表格区。
+     这里让画布跟随 flex 收缩（图例自身 max-height 40% 且可滚动，不会反向撑爆）。
+
+     改用 L4 旋钮覆盖，不再 :deep() 穿 Chart.vue 的内部类名。
+     ⚠ 旋钮必须声明在**消费元素自己身上**才能生效：Chart.vue:415 在
+       .chart-canvas-area 上声明了 --vcl-chart-canvas-min-h，CSS 级联里
+       「元素自身的声明」赢过任何祖先的声明（实测祖先覆盖 + !important 均无效）。
+       所以这里用结构选择器把旋钮落到消费元素自己身上：
+       .ct-chart > *（Chart 的根 .chart-root）> *（.chart-canvas-area / .cl-root）。
+       —— .chart-canvas-area 上没有 ChartTable 的 scope id，普通后代选择器选不中，
+       只能用结构位置（> * > *）命中；这与 AmapWidget 的 .amap-widget > * 是同一路子。
+     ⚠ > * 是宽泛选择器：.chart-root 下将来若加别的子元素，会被一起归零。
+       故约定 .chart-root 下只有画布与图例两个子元素；确需新增时把选择器收窄。 */
+  .ct-body.has-table .ct-chart > * > * {
+    --vcl-chart-canvas-min-h: 0;
   }
   .ct-body.has-table .ct-table {
     width: 100% !important;
@@ -134,9 +145,10 @@
   min-height: 0;
   min-width: 0;
 }
-/* 同 @container 分支：内层画布的 120px 保底也要让位，否则图例/画布会压到表格上 */
-.ct-body.vertical .ct-chart :deep(.chart-canvas-area) {
-  min-height: 0;
+/* 同 @container 分支：内层画布的 120px 保底也要让位，否则图例/画布会压到表格上。
+   改用 L4 旋钮覆盖（不 :deep() 穿 Chart.vue 内部类名），理由见 @container 分支内的注释 */
+.ct-body.vertical .ct-chart > * > * {
+  --vcl-chart-canvas-min-h: 0;
 }
 .ct-body.vertical .ct-table {
   width: 100% !important;

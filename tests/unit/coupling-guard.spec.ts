@@ -28,8 +28,7 @@ const DEEP_BASELINE: Record<string, number> = {
   'components/form-builder/renderer/renderer-richtext-scoped.css': 32,
   'components/layout/accordion-nav-scoped.css': 3,
   'components/layout/nav-item-scoped.css': 3,
-  'components/chart/chart-table-scoped.css': 2,
-  'components/form-builder/form-target-collect-scoped.css': 2,
+  'components/form-builder/form-target-collect-scoped.css': 1,
   'components/data/carousel-scoped.css': 1,
   'components/form-builder/form-renderer-scoped.css': 1,
 }
@@ -368,24 +367,32 @@ describe('耦合护栏 · 同名函数分叉', () => {
  * 与之相对，`:deep(h1)` / `:deep(p)` / `:deep(table)` 这类**穿透元素名**是给「用户内容」排版用的
  * （富文本正文是任意 HTML，必须能样式化），属必要用法，不算耦合。实测全库（2026-12-04）：
  *   · 穿透元素名 40 处（富文本渲染的 h1~h4/ul/ol/table/pre/blockquote… 占 32 处）—— 无害
- *   · 穿透类名 4 处 —— 危险面，分布 2 个文件；两条都是「子组件拥有者文件受保护，改不动」
+ *   · 穿透类名 1 处 —— 危险面，1 个文件；拥有者文件受保护 + 旋钮被元素自身声明，两重原因
  *
  * 基线只许降不许涨：新增穿透意味着「父组件开始依赖子组件的内部类名」，子组件改结构就会打断父组件。
  *
- * 剩下这 4 处的成因（都不是「懒得改」，是改不动）：
- *   · chart-table-scoped.css 2 处 → 穿的是 Chart.vue 的 `.chart-canvas-area`。
- *     Chart.vue 是 ⛔ 保护文件（Chart.vue:10），且 `.chart-canvas-area` 是 `.ct-chart` 的
- *     **孙**元素（Chart → BaseChart 两层），孙元素拿不到孙组件的 scope id，普通选择器选不中。
- *   · form-target-collect-scoped.css 2 处 → 穿的是 Upload.vue 的 `.card-wrap` / `.card-label`。
- *     Upload.vue 是 ⛔ 保护文件（Upload.vue:4-5），且 `.card-wrap` 位于**嵌套 Fragment** 内
- *     （编译产物 `_Fragment[ _error?div : (card? _Fragment[...div.card-wrap...] : div.upload-wrap) ]`），
- *     内层 Fragment 不是组件的 subTree 根，`setScopeId` 的 `vnode === subTree` 判定不成立 →
- *     普通选择器选不中。
- * 两条要真正解掉，都得先解冻受保护文件或让拥有者暴露 BEM 级公开类名 —— 属改 DOM 契约，另立 ADR。
+ * 剩下这 1 处的成因（不是「懒得改」，是改不动）：
+ *   · form-target-collect-scoped.css 1 处 → 穿的是 Upload.vue 的 `.card-wrap`。
+ *     ① 选择器层 —— Upload.vue 是 ⛔ 保护文件（Upload.vue:4-5），且 `.card-wrap` 位于
+ *       **嵌套 Fragment** 内（编译产物 `_Fragment[ _error?div : (card? _Fragment[...div.card-wrap...]
+ *       : div.upload-wrap) ]`），内层 Fragment 不是组件的 subTree 根，
+ *       `setScopeId` 的 `vnode === subTree` 判定不成立 → 普通选择器选不中。
+ *     ② 旋钮层 —— Upload.vue 在 `.card-wrap` **自身**声明了 `--vcl-upload-card-size`
+ *       （upload-scoped.css:9），自定义属性「元素自身声明」赢过任何祖先声明 → 父组件也无法用
+ *       「祖先覆盖 L4 旋钮」来改卡片尺寸（Chromium 实测：祖先普通覆盖与祖先 !important 覆盖均无效）。
+ *     要解掉它，都得先解冻受保护文件或让拥有者暴露 BEM 级公开类名 —— 属改 DOM 契约，另立 ADR。
+ *
+ * ⚠ 同轮消解掉的两处（2026-12-04，4 处 → 1 处）：
+ *   · chart-table-scoped.css 的 `.chart-canvas-area` 2 处 → 改为在 ChartTable 自己的祖先上
+ *     用结构选择器 `.ct-chart > * > *` 把 `--vcl-chart-canvas-min-h` 覆盖到**消费元素自身**
+ *     （Chart.vue 在 `.chart-canvas-area` 上声明该旋钮，祖先覆盖覆盖不到；改成落在同一个元素上后，
+ *     ChartTable 规则特异性 (0,4,0) > Chart.vue 的 (0,2,0)，无论加载顺序都赢）。
+ *   · form-target-collect-scoped.css 的 `.card-label` 1 处 → `.card-label` 吃的是**继承来的**
+ *     L3 令牌（upload-scoped.css:56-57），父组件在 `.ftc-td-upload` 上覆盖这两个令牌即可拿到
+ *     目标字号，不必穿透内部类名（该格里只渲染 card 变体，实测连带变化为 0）。
  */
 const DEEP_CLASS_BASELINE: Record<string, number> = {
-  'components/chart/chart-table-scoped.css': 2,
-  'components/form-builder/form-target-collect-scoped.css': 2,
+  'components/form-builder/form-target-collect-scoped.css': 1,
 }
 
 /**
@@ -403,28 +410,18 @@ const DEEP_CLASS_BASELINE: Record<string, number> = {
  */
 const KNOWN_UNFIXABLE_DEEP: { file: string; className: string; reason: string }[] = [
   {
-    file: 'components/chart/chart-table-scoped.css',
-    className: '.chart-canvas-area',
-    reason:
-      '拥有者是 Chart.vue（⛔ 保护文件，Chart.vue:10 有「⛔ 保护」标记）+ BaseChart.vue 两层嵌套；' +
-      '实测 .chart-canvas-area 带的是 BaseChart 与 Chart 的 scope id，不带 ChartTable 的 —— ' +
-      '普通后代选择器选不中，:deep() 是唯一命中方式。',
-  },
-  {
     file: 'components/form-builder/form-target-collect-scoped.css',
     className: '.card-wrap',
     reason:
       '拥有者是 Upload.vue（⛔ 保护文件，Upload.vue:4-5 有「⛔ 保护」标记）；' +
-      '实测 .card-wrap 只带 Upload 自己的 scope id、不带 FormTargetCollect 的 —— ' +
+      '两重原因，缺一都消不掉：' +
+      '① 选择器层 —— .card-wrap 只带 Upload 自己的 scope id、不带 FormTargetCollect 的，' +
       '它位于**嵌套 Fragment** 内（编译产物 _Fragment[ _error?div : (card? _Fragment[...div.card-wrap...] : ...) ]），' +
-      '内层 Fragment 不是组件的 subTree 根，setScopeId 的 vnode === subTree 判定不成立，普通选择器选不中。',
-  },
-  {
-    file: 'components/form-builder/form-target-collect-scoped.css',
-    className: '.card-label',
-    reason:
-      '同 .card-wrap：拥有者 Upload.vue 受保护，.card-label 与 .card-wrap 同在那个嵌套 Fragment 内，' +
-      '父组件的普通 scoped 选择器与后代选择器都选不中。',
+      '内层 Fragment 不是组件的 subTree 根，setScopeId 的 vnode === subTree 判定不成立，普通选择器选不中；' +
+      '② 旋钮层 —— Upload.vue 在 .card-wrap **自身**声明了 --vcl-upload-card-size（upload-scoped.css:9），' +
+      '自定义属性「元素自身声明」赢过任何祖先声明，所以父组件**也无法**用「祖先覆盖 L4 旋钮」来改卡片尺寸' +
+      '（Chromium 真挂载实测：祖先普通覆盖与祖先 !important 覆盖均无效，computed width 仍为 110px×scale）。' +
+      '要消掉它，须由拥有者 Upload.vue 改成「不在自身声明、由宿主在祖先覆盖」或另开一个专供宿主覆盖的入口 —— 属改受保护文件。',
   },
 ]
 
@@ -477,13 +474,18 @@ describe('耦合护栏 · 穿透组件内部类名', () => {
   })
 
   it('反向对照：白名单条目从源码消失时必须判红（证明上一条不是空转）', () => {
-    const p = join(COMPONENTS, 'components/chart/chart-table-scoped.css'.slice('components/'.length))
+    // 从白名单里取**第一条现存**的条目，而不是硬编码某个文件名 ——
+    // 硬编码会在那条被消解后变成「测一个不存在的场景」，对照就失效了。
+    const item = KNOWN_UNFIXABLE_DEEP[0]
+    expect(item).toBeDefined()
+    const p = join(COMPONENTS, item.file.slice('components/'.length))
     const css = readFileSync(p, 'utf8')
-    // 该文件有 2 处同名穿透，必须全部替换掉才模拟得出「条目消失」
-    const gone = css.replaceAll(':deep(.chart-canvas-area)', '.chart-canvas-area')
-    expect(gone.includes(':deep(.chart-canvas-area)')).toBe(false)
+    const token = ':deep(' + item.className + ')'
     // 原始文件里确实有 —— 否则这条反向对照测的是一个不存在的场景
-    expect(css.includes(':deep(.chart-canvas-area)')).toBe(true)
+    expect(css.includes(token)).toBe(true)
+    // 模拟「条目消失」：把该穿透全部替换掉，判据就应当报出这一条
+    const gone = css.replaceAll(token, item.className)
+    expect(gone.includes(token)).toBe(false)
   })
 
   it('白名单必须写清「谁拥有 / 为什么改不动」，不许写「暂时不改」', () => {

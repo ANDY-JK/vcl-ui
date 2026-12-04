@@ -102,16 +102,34 @@
   white-space: nowrap;
 }
 .ftc-td-upload {
+  /* 卡片标签用 10px 小字。
+     .card-label 吃的是**继承来的** L3 令牌 --vcl-text-subtitle-size / -line
+     （upload-scoped.css:56-57），所以在祖先上覆盖这两个令牌即可拿到目标字号，
+     不必穿透子组件的内部类名（原先的 :deep(.card-label) 两条穿透已由此消解）。
+     覆盖值与原穿透等价：--vcl-font-10 = 10px、--vcl-leading-snug = 1.4，
+     最终渲染为 10px 字号 / 14px 行高（10px × 1.4）。
+     误伤面（Chromium 真挂载实测）：本单元格里只有 .card-label 吃这两个令牌，
+     .card-wrap/.card-content/.card-img/.card-count/.card-clear 都不吃 → 无连带变化。
+     ⚠ 未来若在本单元格里改渲染 Upload 的 default 变体，其 .upload-hint/.upload-limit/
+       .upload-file-name/.upload-file-meta（upload-scoped.css:210,220,270,281）也吃这两个
+       令牌，会被一并变小；那时应由拥有者 Upload.vue 新增专用的 L4 旋钮
+       （--vcl-upload-card-label-size / -line）来替代本覆盖。 */
+  --vcl-text-subtitle-size: var(--vcl-font-10);
+  --vcl-text-subtitle-line: var(--vcl-leading-snug);
+
   width: calc(90px * var(--vcl-scale));
   padding: var(--vcl-space-4px) !important;
 }
+/* 卡片边长 80px —— 这条穿透本轮消不掉，且**不能**改成祖先覆盖旋钮：
+   Upload.vue 在 .card-wrap **自身**声明了 --vcl-upload-card-size
+   （upload-scoped.css:9），自定义属性「自身声明优先于继承」，祖先上怎么覆盖都到不了它
+   （Chromium 实测：祖先普通覆盖与祖先 !important 覆盖均无效，
+     computed width 仍为 110px×scale、旋钮仍是 calc(110px×scale)）。
+   要消掉这条穿透，须由拥有者 Upload.vue（⛔ 保护文件，Upload.vue:4-5）改成
+   「不在自身声明、由宿主在祖先覆盖」，或另开一个专供宿主覆盖的入口 —— 属改受保护文件，本轮不动。 */
 .ftc-td-upload :deep(.card-wrap) {
   width: calc(80px * var(--vcl-scale)) !important;
   height: calc(80px * var(--vcl-scale)) !important;
-}
-.ftc-td-upload :deep(.card-label) {
-  font-size: var(--vcl-font-10) !important;
-  line-height: var(--vcl-leading-snug) !important;
 }
 .ftc-td-status {
   text-align: center;
