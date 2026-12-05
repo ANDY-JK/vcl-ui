@@ -116,6 +116,34 @@ function hasA11yTargetMark(text, declIndex) {
   return back.slice(blockStart).includes(A11Y_TARGET_MARK)
 }
 
+/**
+ * 标出文本里所有**块注释**的区间 `[start, end)`（含起止）。
+ *
+ * 为什么需要：注释里常写「用法示例」，例如
+ *   `.x { --vcl-chart-canvas-min-h: 250px !important }`
+ * 这**不是声明**，但尺寸扫描的正则会照样匹配上 → 误报「尺寸没走缩放体系」。
+ * 误报的实际代价：后来的人不敢在注释里写示例，闸口逼着人把重要背景藏进文档或删掉。
+ *
+ * 注意不能简单地「先剥注释再扫」——`hasA11yTargetMark` 依赖声明在**原文**里的位置，
+ * 剥完位置就错位了。所以这里只标区间，扫描时按原文索引跳过落在注释内的匹配。
+ */
+export function commentRanges(text) {
+  const ranges = []
+  const re = /\/\*[\s\S]*?\*\//g
+  let m
+  while ((m = re.exec(text)) !== null) ranges.push([m.index, m.index + m[0].length])
+  return ranges
+}
+
+/** 该下标是否落在某个注释区间内 */
+function inComment(ranges, index) {
+  for (const [start, end] of ranges) {
+    if (index >= start && index < end) return true
+    if (start > index) break // ranges 按位置升序
+  }
+  return false
+}
+
 export const PX_RE = /^-?\d+(?:\.\d+)?px/
 
 /** 紧随 px 之后的缩放乘法：用于识别已迁移 token，保证迁移器二次运行幂等 */
@@ -242,9 +270,12 @@ export function applyToText(text, { allowCustomProps = false } = {}) {
  */
 export function scanDeclarations(text, { allowCustomProps = false } = {}) {
   const hits = []
+  const comments = commentRanges(text)
   DECL_RE.lastIndex = 0 // 模块级正则复用：exec 循环前必须复位，否则接着上次游标扫
   let m
   while ((m = DECL_RE.exec(text)) !== null) {
+    // 落在注释里的「声明」不是声明 —— 注释常写用法示例，不能当尺寸违规报
+    if (inComment(comments, m.index)) continue
     const prop = m[2].toLowerCase()
     if (!isScalableProp(prop, { allowCustomProps })) continue
     if (hasA11yTargetMark(text, m.index)) continue // a11y 热区固定 24px，闸口与迁移器同源跳过

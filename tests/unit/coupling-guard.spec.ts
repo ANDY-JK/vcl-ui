@@ -456,6 +456,37 @@ describe('耦合护栏 · 穿透组件内部类名', () => {
     expect(countDeepClass('.x :deep(h1) { color: red; }')).toBe(0)
   })
 
+  it('类名基线不得高于实测值（否则「重新引入」不被拦截）', () => {
+    // 与 DEEP_BASELINE 的过期检查同源：棘轮判据是 `now > was`，
+    // 基线 2 / 实测 0 时，有人重新加回 2 处 :deep(.类名) **不报红**（加到第 3 处才报）。
+    // 上一轮只给 DEEP_BASELINE 加了这条检查，漏了本表 —— 独立复核抓出来的缺口。
+    const stale: string[] = []
+    for (const p of walk(COMPONENTS)) {
+      const text = readFileSync(p, 'utf8')
+      const css = p.endsWith('.vue') ? styleOf(p, text) : text
+      const rel = 'components/' + relative(COMPONENTS, p).replace(/\\/g, '/')
+      const now = countDeepClass(css)
+      const was = DEEP_CLASS_BASELINE[rel]
+      if (was !== undefined && was > now) stale.push(`${rel}: 基线 ${was} > 实测 ${now}`)
+    }
+    expect(
+      stale,
+      `这些文件的 :deep(.类名) 基线高于实测值 —— 消解了穿透却没下调基线，重新引入时闸口不会拦。\n` +
+        `请把基线改成实测值，或直接删掉该条目（未登记默认为 0）：\n${stale.join('\n')}`,
+    ).toEqual([])
+  })
+
+  it('反向对照：类名基线高于实测时必须判红（证明上一条不是空转）', () => {
+    // 实测 0 处，基线 2 处 → 过期，必须被报出来
+    const nowZero = countDeepClass('.a { color: red; }')
+    expect(nowZero).toBe(0)
+    expect(2 > nowZero ? ['x'] : []).toEqual(['x'])
+    // 基线等于实测（1 处 :deep(.类名)）→ 不算过期
+    const nowOne = countDeepClass('.a { :deep(.b) { color: red; } }')
+    expect(nowOne).toBe(1)
+    expect(1 > nowOne ? ['x'] : []).toEqual([])
+  })
+
   it('已知不可消除的穿透：白名单里的条目必须仍然存在（拥有者契约变了要同步清理）', () => {
     const missing: string[] = []
     for (const item of KNOWN_UNFIXABLE_DEEP) {

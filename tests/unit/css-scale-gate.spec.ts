@@ -41,4 +41,12 @@ describe('check:css-scale 闸门自测', () => {
     const { out } = run('tests/fixtures/css-scale/bad')
     expect(out, '注释提前闭合没报 → 全站会静默回退').toContain('注释疑似提前闭合')
   })
+
+  it('**注释里的「用法示例」不得当成真声明报尺寸违规**', () => {
+    // 注释里写 `.x { width: 250px }` 这样的示例是常见写法（说明「别这么写」）。
+    // 闸口若把它当声明，会逼着人不敢在注释里写示例 —— 重要背景只能删掉或塞进文档。
+    const { code, out } = run('tests/fixtures/css-scale/ok')
+    expect(code, `注释里的示例被判失败：\n${out}`).toBe(0)
+    expect(out).not.toContain('ok-comment-example.css')
+  })
 })

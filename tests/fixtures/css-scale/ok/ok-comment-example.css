@@ -1,0 +1,10 @@
+/* 注释里写「用法示例」是常见写法 —— 闸口不得把它当成真声明报尺寸违规。
+   示例：`.x { --vcl-chart-canvas-min-h: 250px !important }`
+   这只是注释里的说明文本，不是声明。 */
+.card {
+  /* 旧写法示例：`.legacy { width: 250px; }` —— 那是历史写法，别照抄 */
+  /* 正确写法：width: calc(250px * var(--vcl-scale)); */
+  width: calc(16px * var(--vcl-scale));
+  /* 另一处示例：min-height: 120px !important */
+  min-height: calc(120px * var(--vcl-scale));
+}
