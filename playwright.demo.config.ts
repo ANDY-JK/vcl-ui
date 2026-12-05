@@ -22,6 +22,30 @@
  */
 import { defineConfig, devices } from '@playwright/test'
 
+/**
+ * 产物模式的端口。
+ *
+ * ⚠️ 端口**不能在这里探测**（2026-12-05 实测踩到）：
+ * Playwright 会**多次加载**这份配置（主进程 + 每个 worker 各加载一次），
+ * 而探测是「有副作用」的 —— 每次加载都重新扫一遍端口。
+ * 第一遍扫出 3725（此时还空着），webServer 就在 3725 上起了服务；
+ * 第二遍（worker 进程里）再扫，3725 已经被自己起的服务占着 → 扫出 3726 →
+ * worker 拿着 3726 去连，webServer 却在 3725 → **ERR_CONNECTION_REFUSED**，
+ * 104 条用例集体连不上（2026-12-05 实测：109 passed / 104 failed）。
+ *
+ * 修法：**探测只在真正的入口做一次**（`scripts/e2e-prod.mjs`），
+ * 结果通过环境变量 `E2E_DEMO_PORT` 传下来。这里只读，不算 ——
+ * 于是所有进程看到的端口都一样。
+ *
+ * 为什么还需要端口退让（`e2e-prod.mjs` 里做）：
+ * · 端口被占时 `serve-demo-dist.mjs` 用 Node http server，**没有退让**，
+ *   直接 EADDRINUSE 崩掉（不像 vite 会自动换端口）；
+ * · 更隐蔽的：Playwright 的 webServer 探到 200 就**复用**，
+ *   而手动起的 `vite preview --outDir dist-demo` 也返回 200 ——
+ *   于是会拿**服务旧产物**的 preview 当自己的 server，
+ *   e2e 测的根本不是刚构建出来的 `dist-demo`，**测绿了也不知道测的是哪一版**。
+ *   入口那边靠身份标记（`/__serve-demo-dist`）排除这种情况。
+ */
 const PORT = Number(process.env.E2E_DEMO_PORT || 3722)
 const BASE_URL = `http://127.0.0.1:${PORT}`
 
@@ -54,6 +78,10 @@ export default defineConfig({
     // 不起 vite dev，而是把产物发出来（不在这里 build：构建失败要与测试失败分开看）
     command: `node scripts/serve-demo-dist.mjs --port ${PORT}`,
     url: BASE_URL,
+    // ⚠️ 不复用「端口上碰巧有东西」的服务 —— 上面的端口探测已经把这种情况排除掉了：
+    // 端口被占时已经换到空闲端口，所以到达这里的 3722 要么没人，要么就是本脚本上次留下的。
+    // 复用时也必须是**同一个 serve-demo-dist**（靠 /__serve-demo-dist 身份标记确认）——
+    // 否则会拿 vite preview（服务旧产物）当自己的 server，测的根本不是刚构建的那份。
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
   },

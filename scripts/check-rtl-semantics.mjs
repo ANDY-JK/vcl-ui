@@ -27,33 +27,65 @@ import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
 
-const PORT = 3722
-const BASE = process.env.RTL_BASE || `http://localhost:${PORT}`
+const PORT = Number(process.env.RTL_PORT ?? 3722)
 const REPORT_ONLY = process.argv.includes('--report')
+
+/**
+ * dev server 的实际地址。
+ *
+ * ⚠️ 为什么要动态探测，不能写死（2026-12-05 实测踩到）：
+ * vite 在端口被占时会**自动退到下一个可用端口**（3722 → 3723 → 3724…），
+ * 而原来这里只探固定端口 → 端口被别人占着时，vite 其实已经起来了，
+ * 但脚本探的端口没人监听 → 等满 60 秒后报「dev server 未就绪」。
+ *
+ * 那个报错会把人带偏：看起来像「vite 起不来」，实际是「vite 起来了但换了端口，
+ * 而我没去找它」。本机 3722/3723/3724 三个 preview 僵尸进程占着，
+ * 质量链第 55 步就死在这里。
+ *
+ * 现在改成读 vite 自己的 stdout —— 它会打印 `Local: http://127.0.0.1:PORT/`。
+ */
+let base = process.env.RTL_BASE || `http://localhost:${PORT}`
 
 let serverProc = null
 async function ensureServer() {
   if (process.env.RTL_BASE) return
+  // 端口上已有 vite dev server → 直接复用
   try {
-    const r = await fetch(BASE, { signal: AbortSignal.timeout(1500) })
-    if (r.ok) return
+    const r = await fetch(base, { signal: AbortSignal.timeout(1500) })
+    if (r.ok && (await fetch(base).then((x) => x.text())).includes('/@vite/client')) return
   } catch {
     /* 自起 */
   }
   serverProc = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--port', String(PORT)], {
     env: { ...process.env, VITE_NO_HTTPS: '1' },
-    stdio: 'ignore',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  })
+  // vite 换端口时会打印出来 → 以它说的为准
+  // ⚠️ vite 的输出带 **ANSI 颜色码**（`Local:` 后面有一串转义序列），
+  // 直接正则匹配会漏掉 → 必须先剥掉颜色码再匹配。
+  let viteLog = ''
+  // ⚠️ ESC 不能直接写进正则字面量（eslint 的 no-control-regex 会拦），
+  //    用 String.fromCharCode(27) 动态构造 —— 效果一样，规则也过。
+  const ANSI = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g')
+  serverProc.stdout.on('data', (d) => {
+    viteLog += d.toString()
+    const clean = viteLog.replace(ANSI, '')
+    const m = /Local:\s*(https?:\/\/[^\s/]+)/.exec(clean)
+    if (m) base = m[1]
+  })
+  serverProc.stderr.on('data', (d) => {
+    viteLog += d.toString()
   })
   for (let i = 0; i < 60; i++) {
     await sleep(1000)
     try {
-      const r = await fetch(BASE, { signal: AbortSignal.timeout(1500) })
+      const r = await fetch(base, { signal: AbortSignal.timeout(1500) })
       if (r.ok) return
     } catch {
       /* 继续等 */
     }
   }
-  throw new Error('dev server 未就绪')
+  throw new Error(`dev server 未就绪（探测地址 ${base}）。vite 输出：\n${viteLog.slice(-800)}`)
 }
 function stopServer() {
   if (serverProc && !serverProc.killed) {
@@ -134,7 +166,7 @@ async function posOf(dir, route, selector, viewport) {
     document.addEventListener('DOMContentLoaded', () => document.documentElement.setAttribute('dir', d))
   }, dir)
   try {
-    await page.goto(`${BASE}/#/${route}`, { waitUntil: 'domcontentloaded', timeout: 25_000 })
+    await page.goto(`${base}/#/${route}`, { waitUntil: 'domcontentloaded', timeout: 25_000 })
     await page.waitForTimeout(900)
     const r = await page.evaluate((sel) => {
       const el = document.querySelector(sel)
@@ -341,7 +373,7 @@ async function captureScan(browser, route, vp, dir, settleMs) {
     document.addEventListener('DOMContentLoaded', () => document.documentElement.setAttribute('dir', d))
   }, dir)
   try {
-    await page.goto(`${BASE}/#/${route}`, { waitUntil: 'domcontentloaded', timeout: 25_000 })
+    await page.goto(`${base}/#/${route}`, { waitUntil: 'domcontentloaded', timeout: 25_000 })
     await page.waitForTimeout(settleMs)
     return await page.evaluate(SCAN_SNAPSHOT)
   } catch {

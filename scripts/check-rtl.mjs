@@ -29,9 +29,37 @@ import { judgeRows } from './rtl-judge.mjs'
 import { spawn } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
 
-const PORT = 3721
-const BASE = process.env.RTL_BASE || `http://localhost:${PORT}`
+const PORT = Number(process.env.RTL_PORT ?? 3721)
 const REPORT_ONLY = process.argv.includes('--report')
+
+/**
+ * dev server 的实际地址。
+ *
+ * ⚠️ 为什么要动态探测，不能写死（2026-12-05 实测踩到）：
+ * vite 在端口被占时会**自动退到下一个可用端口**，原来这里只探固定端口 →
+ * 端口被别人占着时，vite 其实已经起来了，但脚本探的端口没人监听 →
+ * 等满 60 秒后报「dev server 未就绪」。那个报错会把人带偏：
+ * 看起来像「vite 起不来」，实际是「vite 起来了但换了端口，而我没去找它」。
+ *
+ * 更危险的一层：原来这里会先 `fetch(BASE)`，`r.ok` 就**直接复用**那个服务。
+ * 若那个服务是别人的 `vite preview`（服务的是**构建产物**，不是 dev server），
+ * 断言就跑在了错误的形态上 —— 测的东西跟「dev 形态」根本不是一回事。
+ * 所以复用前必须确认它**确实是 dev server**（看 vite 的 HTML 标记）。
+ */
+let base = process.env.RTL_BASE || `http://localhost:${PORT}`
+
+/** 这个地址上的是不是 vite dev server（而不是 preview / 别的静态服务） */
+async function isDevServer(url) {
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(1500) })
+    if (!r.ok) return false
+    const html = await r.text()
+    // vite dev 的 HTML 里有 /@vite/client 注入脚本；preview 的是构建产物，没有
+    return html.includes('/@vite/client')
+  } catch {
+    return false
+  }
+}
 
 /**
  * 自起 dev server（与 playwright.config.ts 同款：`VITE_NO_HTTPS=1` 走明文 HTTP）。
@@ -43,37 +71,48 @@ const REPORT_ONLY = process.argv.includes('--report')
 let serverProc = null
 async function ensureServer() {
   if (process.env.RTL_BASE) {
-    console.log(`[rtl] 使用外部服务 ${BASE}`)
+    console.log(`[rtl] 使用外部服务 ${base}`)
     return
   }
-  try {
-    const r = await fetch(BASE, { signal: AbortSignal.timeout(1500) })
-    if (r.ok) {
-      console.log(`[rtl] 端口 ${PORT} 已有服务，直接复用`)
-      return
-    }
-  } catch {
-    /* 没服务，往下自起 */
+  if (await isDevServer(base)) {
+    console.log(`[rtl] 端口 ${PORT} 已有 dev server，直接复用`)
+    return
   }
   console.log(`[rtl] 启动 dev server（端口 ${PORT}）…`)
   serverProc = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--port', String(PORT)], {
     env: { ...process.env, VITE_NO_HTTPS: '1' },
-    stdio: 'ignore',
+    stdio: ['ignore', 'pipe', 'pipe'],
     detached: false,
+  })
+  // vite 换端口时会打印出来 → 以它说的为准
+  // ⚠️ vite 的输出带 **ANSI 颜色码**（`Local:` 后面跟着一串转义序列），
+  // 直接正则匹配会漏掉 → 必须先剥掉颜色码再匹配。
+  let viteLog = ''
+  // ⚠️ ESC 不能直接写进正则字面量（eslint 的 no-control-regex 会拦），
+  //    用 String.fromCharCode(27) 动态构造 —— 效果一样，规则也过。
+  const ANSI = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g')
+  serverProc.stdout.on('data', (d) => {
+    viteLog += d.toString()
+    const clean = viteLog.replace(ANSI, '')
+    const m = /Local:\s*(https?:\/\/[^\s/]+)/.exec(clean)
+    if (m) base = m[1]
+  })
+  serverProc.stderr.on('data', (d) => {
+    viteLog += d.toString()
   })
   for (let i = 0; i < 60; i++) {
     await sleep(1000)
     try {
-      const r = await fetch(BASE, { signal: AbortSignal.timeout(1500) })
+      const r = await fetch(base, { signal: AbortSignal.timeout(1500) })
       if (r.ok) {
-        console.log('[rtl] dev server 就绪')
+        console.log(`[rtl] dev server 就绪（${base}）`)
         return
       }
     } catch {
       /* 继续等 */
     }
   }
-  throw new Error('dev server 60s 内未就绪')
+  throw new Error(`dev server 60s 内未就绪（探测地址 ${base}）。vite 输出：\n${viteLog.slice(-800)}`)
 }
 
 function stopServer() {
@@ -229,7 +268,7 @@ for (const route of ROUTES) {
       })
     }, dir)
     try {
-      await page.goto(`${BASE}/#/${route}`, { waitUntil: 'domcontentloaded', timeout: 25_000 })
+      await page.goto(`${base}/#/${route}`, { waitUntil: 'domcontentloaded', timeout: 25_000 })
       await page.waitForTimeout(900)
       const m = await page.evaluate(MEASURE)
       rows.push({ route, dir, ...m })

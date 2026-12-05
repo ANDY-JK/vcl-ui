@@ -29,6 +29,12 @@ import {
 const ROOT = resolve(import.meta.dirname, '..')
 const DIST = join(ROOT, 'dist-demo')
 
+/**
+ * 身份标记的路径 —— 见下方请求处理里的说明。
+ * 复用方（playwright.demo.config.ts）靠它确认「这个服务确实是本脚本起的」。
+ */
+const IDENTITY = '/__serve-demo-dist'
+
 const portArg = process.argv.indexOf('--port')
 const PORT = Number(portArg > -1 ? process.argv[portArg + 1] : process.env.PORT || 3722)
 
@@ -90,6 +96,19 @@ const DEMO_ENV = readLocalEnv()
 const server = createServer((req, res) => {
   void (async () => {
     const url = req.url ?? '/'
+
+    // ⓪ 身份标记：让复用方能确认「这个服务确实是 serve-demo-dist 起的」
+    //
+    // ⚠️ 为什么需要（2026-12-05 实测踩到）：
+    // Playwright 的 webServer 会先探 `url` 是否 200，200 就**复用**那个服务。
+    // 而手动起的 `vite preview --outDir dist-demo --port 3722` 也会返回 200 ——
+    // 于是 Playwright 会拿**别人手动起的 preview（服务的是旧产物）**当成自己的 server，
+    // e2e 测的根本不是刚构建出来的 `dist-demo`。测绿了也不知道测的是哪一版。
+    if (url === IDENTITY) {
+      res.setHeader('Content-Type', 'application/json; charset=utf-8')
+      res.end(JSON.stringify({ server: 'serve-demo-dist', port: PORT, dist: DIST }))
+      return
+    }
 
     // ① 低代码 REST 仓储：与 dev 中间件同一份 handler
     if (url.startsWith(`${STORE_PREFIX}/`)) {
@@ -155,4 +174,16 @@ const server = createServer((req, res) => {
 
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`[serve-demo-dist] http://127.0.0.1:${PORT}/  (dist-demo)`)
+})
+
+server.on('error', (e) => {
+  if (e.code === 'EADDRINUSE') {
+    console.error(
+      `\n[serve-demo-dist] 端口 ${PORT} 已被占用 —— 服务没起来。\n` +
+        `  常见原因：上一次 e2e 跑完没关干净，或有人手动开着 vite preview。\n` +
+        `  查是谁占着：netstat -ano | findstr :${PORT}\n` +
+        `  换个端口：E2E_DEMO_PORT=3733 npm run test:e2e:prod\n`,
+    )
+  }
+  process.exit(1)
 })
