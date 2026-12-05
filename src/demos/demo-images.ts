@@ -74,5 +74,18 @@ export const demoAvatars = [avatar('爱', 212), avatar('陈', 330), avatar('丁'
 export const demoAvatarA = avatar('甲', 268, 80)
 export const demoAvatarB = avatar('乙', 158, 80)
 
-/** 刻意的坏链接：Image 组件的加载失败态演示。保留 example.com——IANA 保留域名，永不解析 */
-export const demoBrokenUrl = 'https://invalid.example.com/broken.jpg'
+/**
+ * 刻意的坏链接：Image 组件的加载失败态演示。
+ *
+ * ⚠️ 为什么用 `127.0.0.1:1` 而不是域名（2026-12-05 实测踩到）：
+ * 原注释说「example.com 是 IANA 保留域名，永不解析」—— **这个假设是错的**。
+ * `example.com` 有真实 IP，会被正常解析；本机还有代理软件把 DNS 劫持到
+ * fake-IP 段（实测解析到 198.18.0.x），于是请求真的走了网络 →
+ * 失败形态随网络/代理状态变化（`ERR_CONNECTION_CLOSED` / `ERR_NAME_NOT_RESOLVED`…），
+ * 而 site-audit 的豁免是按错误码匹配的 → **整链第 56 步随机红**（实测踩到两次，
+ * 两种错误码各一次）。
+ *
+ * `127.0.0.1:1` 的失败是**确定的**：本地 TCP 立即 RST → `ERR_CONNECTION_REFUSED`，
+ * 不出网、不依赖代理、也不依赖网络状态（实测 309ms 返回，而域名版要 3 秒）。
+ */
+export const demoBrokenUrl = 'http://127.0.0.1:1/broken.jpg'

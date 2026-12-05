@@ -63,6 +63,13 @@ const BY_DESIGN: Record<string, RegExp[]> = {
   // 降级能力本身，不是缺陷。按页点名：其它页出现同一条文字仍判红。
   'contract-collection': [/\[storage\/reconcile-failed\]/],
   'contract-target-collect': [/\[storage\/reconcile-failed\]/],
+  // image 演示页**故意**展示一张加载失败的图（demo-images.ts 的 demoBrokenUrl），
+  // 浏览器必然打出 requestfailed —— 这正是被演示的行为，不是缺陷。
+  // 按页 + 按 URL 点名（**不按错误码**）：错误码随网络/代理状态变化
+  // （ERR_CONNECTION_CLOSED / ERR_NAME_NOT_RESOLVED / ERR_CONNECTION_REFUSED…），
+  // 按码匹配会**随机红**（2026-12-05 实测踩到两次，两种错误码各一次）。
+  // 点名 URL 而非整页放行：同页若请求了**别的**坏地址，仍判红。
+  image: [/requestfailed.*broken\.jpg/],
 }
 
 /** 错误边界接管文本：只有 error-boundary 演示页允许出现，其余页面出现即真故障 */
