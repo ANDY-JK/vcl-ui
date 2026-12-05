@@ -538,6 +538,24 @@
       "note": "变异后：注释提前闭合不报（令牌在文件里但读值是空，全站静默回退）（#336）"
     },
     {
+      "id": "css-scale-gate-comment-example",
+      "file": "scripts/scale-rules.mjs",
+      "find": "    if (inComment(comments, m.index)) continue",
+      "replace": "    if (false) continue",
+      "cmd": "npx vitest run tests/unit/css-scale-gate.spec.ts --no-coverage",
+      "expect": "red",
+      "note": "变异后：注释里的「用法示例」被当成真声明报尺寸违规 —— 逼着人不敢在注释里写示例（2026-12-05）"
+    },
+    {
+      "id": "mutation-control-self-heal",
+      "file": "scripts/mutation-control.mjs",
+      "find": "healPending(ledger)",
+      "replace": "void 0",
+      "cmd": "npx vitest run tests/unit/mutation-control-restore.spec.ts --no-coverage",
+      "expect": "red",
+      "note": "变异后：进程被杀留下的变异不会被下次运行自愈还原 —— 工作树永远留着那个「看起来合理的 bug」（Windows 上 SIGTERM 不可捕获，只能靠自愈）（2026-12-05）"
+    },
+    {
       "id": "gate-wiring-chain",
       "file": "scripts/check-gate-wiring.mjs",
       "find": "  if (!chain.includes(g.npm)) {",
@@ -2759,6 +2777,132 @@
       "cmd": "npx vitest run tests/unit/listener-teardown-gate.spec.ts --no-coverage",
       "expect": "red",
       "note": "同一处修复的第二道防线：行为用例守「症状消失」，这个形态闸口守「这类形状不再出现」—— #512 删回旧写法后，判据 B（有全局监听却无卸载钩子）必须红"
+    },
+    {
+      "id": "mutation-ledger-no-steal-live-mutation",
+      "file": "scripts/mutation-ledger.mjs",
+      "find": "  if (isLiveOwner(rec)) {",
+      "replace": "  if (false) {",
+      "cmd": "npx vitest run tests/unit/mutation-control-restore.spec.ts --no-coverage",
+      "expect": "red",
+      "note": "变异后：自愈不再判断「主人是否还活着」→ 并发运行时会把别人正在做的变异偷走、提前还原，那个进程随后拿**未变异**的源码跑测试，负向对照变成假绿（2026-12-05 实测踩到）"
+    },
+    {
+      "id": "mutation-ledger-keep-unhealed-entry",
+      "file": "scripts/mutation-ledger.mjs",
+      "find": "    writeLedger(ledgerPath, remaining)\n    return healed",
+      "replace": "    writeLedger(ledgerPath, {})\n    return healed",
+      "cmd": "npx vitest run tests/unit/mutation-control-restore.spec.ts --no-coverage",
+      "expect": "red",
+      "note": "变异后：自愈把「没还原成功」的登记也抹掉 → 登记里记着的原文备份路径就此丢失，那个被手工改过的文件再也还原不了"
+    },
+    {
+      "id": "mutation-ledger-check-mutated-sha",
+      "file": "scripts/mutation-ledger.mjs",
+      "find": "      if (rec.mutatedSha !== undefined && currentSha !== rec.mutatedSha) {",
+      "replace": "      if (false) {",
+      "cmd": "npx vitest run tests/unit/mutation-control-restore.spec.ts --no-coverage",
+      "expect": "red",
+      "note": "变异后：自愈不再校验「文件是否仍处于变异态」→ 有人在残留期间的手工修改被无条件覆盖，改动凭空消失（比留个脏文件更糟）"
+    },
+    {
+      "id": "mutation-ledger-write-retry",
+      "file": "scripts/mutation-ledger.mjs",
+      "find": "  for (let i = 0; i < attempts; i++) {",
+      "replace": "  for (let i = 0; i < 1; i++) {",
+      "cmd": "npx vitest run tests/unit/mutation-ledger-lock.spec.ts --no-coverage",
+      "expect": "red",
+      "note": "变异后：登记表写入不重试 → Windows 上 rename 撞到「目标正被别的进程持有句柄」就直接失败，那条登记凭空消失（2026-12-05 实测踩到：8 进程并发时有一个死在 binding.rename 上）"
+    },
+    {
+      "id": "mutation-ledger-exclusive-lock",
+      "file": "scripts/mutation-ledger.mjs",
+      "find": "        { flag: 'wx' },",
+      "replace": "        { flag: \"w\" },",
+      "cmd": "npx vitest run tests/unit/mutation-ledger-lock.spec.ts --no-coverage",
+      "expect": "red",
+      "note": "变异后：锁不再用独占创建 → 两个进程能同时拿到锁，登记表读-改-写互相覆盖，条目凭空消失"
+    },
+    {
+      "id": "mutation-ledger-release-checks-owner",
+      "file": "scripts/mutation-ledger.mjs",
+      "find": "    if (owner?.pid !== process.pid) return // 已经不是自己的了 → 绝不能动",
+      "replace": "    // 变异：不校验主人",
+      "cmd": "npx vitest run tests/unit/mutation-ledger-lock.spec.ts --no-coverage",
+      "expect": "red",
+      "note": "变异后：释放锁时不校验主人 → 会把**别人**的 owner.json 删掉，别人正在持有的锁变成无主，第三个进程直接进来，登记表互相覆盖"
+    },
+    {
+      "id": "gate-port-vite-actual-port",
+      "file": "scripts/check-rtl.mjs",
+      "find": "let base = process.env.RTL_BASE || `http://localhost:${PORT}`",
+      "replace": "const base = process.env.RTL_BASE || `http://localhost:${PORT}`",
+      "cmd": "npx vitest run tests/unit/gate-server-port.spec.ts --no-coverage",
+      "expect": "red",
+      "note": "变异后：check-rtl 不再跟随 vite 打印的实际端口 → 端口被别人占着时 vite 退到别的端口，脚本探不到 → 等满 60 秒报「dev server 未就绪」（2026-12-05 实测踩到）"
+    },
+    {
+      "id": "gate-port-ansi-strip",
+      "file": "scripts/check-rtl-semantics.mjs",
+      "find": "    const clean = viteLog.replace(ANSI, '')",
+      "replace": "    const clean = viteLog",
+      "cmd": "npx vitest run tests/unit/gate-server-port.spec.ts --no-coverage",
+      "expect": "red",
+      "note": "变异后：不剥 ANSI 颜色码 → vite 输出里 `Local:` 与 URL 之间有转义序列，正则匹配不到 → 实际端口探不出来（2026-12-05 实测踩到）"
+    },
+    {
+      "id": "gate-port-socket-probe",
+      "file": "scripts/e2e-prod.mjs",
+      "find": "    const sock = createConnection({ port, host: '127.0.0.1', timeout: 1200 })",
+      "replace": "    const sock = { on() {}, destroy() {} } // 变异：不用 socket",
+      "cmd": "npx vitest run tests/unit/gate-server-port.spec.ts --no-coverage",
+      "expect": "red",
+      "note": "变异后：端口占用不用 socket 直连判断 → 半死的 vite preview 僵尸（socket 在、HTTP 已死）会被判成「端口空闲」→ 选它 → EADDRINUSE 崩（2026-12-05 实测踩到）"
+    },
+    {
+      "id": "gate-port-server-identity",
+      "file": "scripts/serve-demo-dist.mjs",
+      "find": "const IDENTITY = '/__serve-demo-dist'",
+      "replace": "const IDENTITY = '/__no-such-thing'",
+      "cmd": "npx vitest run tests/unit/gate-server-port.spec.ts --no-coverage",
+      "expect": "red",
+      "note": "变异后：服务方不再提供身份标记 → 复用方无法区分「自己起的」与「别人手动起的 vite preview」→ e2e 会拿服务**旧产物**的 preview 当自己的 server，测绿了也不知道测的是哪一版"
+    },
+    {
+      "id": "gate-port-dev-server-check",
+      "file": "scripts/check-rtl.mjs",
+      "find": "    return html.includes('/@vite/client')",
+      "replace": "    return html.length > 0",
+      "cmd": "npx vitest run tests/unit/gate-server-port.spec.ts --no-coverage",
+      "expect": "red",
+      "note": "变异后：check-rtl 复用前不再确认「端口上那个是 dev server」→ 别人的 vite preview 会被当成dev server 复用，断言跑在了错误的形态上"
+    },
+    {
+      "id": "gate-port-config-no-side-effect",
+      "file": "playwright.demo.config.ts",
+      "find": "const PORT = Number(process.env.E2E_DEMO_PORT || 3722)",
+      "replace": "import { createConnection } from 'node:net'\nconst PORT = await (async () => {\n  for (let p = 3722; p < 3750; p++) {\n    const taken = await new Promise((res) => {\n      const s = createConnection({ port: p, host: '127.0.0.1', timeout: 500 })\n      s.on('connect', () => { s.destroy(); res(true) })\n      s.on('timeout', () => { s.destroy(); res(false) })\n      s.on('error', () => res(false))\n    })\n    if (!taken) return p\n  }\n  return 3722\n})()",
+      "cmd": "npx vitest run tests/unit/gate-server-port.spec.ts --no-coverage",
+      "expect": "red",
+      "note": "变异后：端口探测放进 Playwright 配置 → 配置会被**多次加载**（主进程 + 每个 worker），每次重新扫端口 → worker 与 webServer 拿到不同端口 → 集体 ERR_CONNECTION_REFUSED（2026-12-05 实测：109 passed / 104 failed）"
+    },
+    {
+      "id": "gate-port-pass-to-config",
+      "file": "scripts/e2e-prod.mjs",
+      "find": "const env = { ...process.env, E2E_DEMO_PORT: String(PORT) }",
+      "replace": "const env = { ...process.env }",
+      "cmd": "npx vitest run tests/unit/gate-server-port.spec.ts --no-coverage",
+      "expect": "red",
+      "note": "变异后：探测出的端口不传给配置 → 配置回落写死的端口 → 端口被占时整条 e2e 失败（2026-12-05 实测踩到）"
+    },
+    {
+      "id": "gate-port-ansi-must-include-esc",
+      "file": "scripts/check-rtl-semantics.mjs",
+      "find": "const ANSI = new RegExp(`${String.fromCharCode(27)}\\\\[[0-9;]*m`, 'g')",
+      "replace": "const ANSI = /\\[[0-9;]*m/g",
+      "cmd": "npx vitest run tests/unit/gate-server-port.spec.ts --no-coverage",
+      "expect": "red",
+      "note": "变异后：ANSI 正则漏掉 ESC 字符 → 只吃掉 `[32m` 却留下前面的 ESC → 剥完变成「ESC + Local:」→ 正则匹配不到 → 探不出 vite 的实际端口 → 端口被别人占时闸口报「dev server 未就绪」（2026-12-05 实测踩到：端口空着时这条路径根本不触发，手动跑一次通过并不能证明它对）"
     }
   ]
 }
