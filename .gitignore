@@ -106,3 +106,6 @@ tests/fixtures/coverage-marker/.full-run-fresh
 # 工具产物：AI 编程助手的工作计划目录（plans/*.md），不是项目文件
 # [2026-11-08] 未跟踪但此前也没被忽略 → `git add .` 会把它带进仓库
 /.zcode/
+
+# 本机诊断脚本与草稿（一次性排查用，跑完即弃；不入库避免污染 `git add -A`）
+/workspace/
