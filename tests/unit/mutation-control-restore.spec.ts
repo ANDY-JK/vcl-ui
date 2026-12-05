@@ -23,10 +23,11 @@
  */
 import { describe, it, expect } from 'vitest'
 import { spawnSync, spawn } from 'node:child_process'
-import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs'
+import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
+import { readAllEntries, registerPending, ledgerDir } from '../../scripts/mutation-ledger.mjs'
 
 const SCRIPT = resolveScript()
 
@@ -36,6 +37,11 @@ function resolveScript(): string {
 
 function sha(text: string): string {
   return createHash('sha256').update(text).digest('hex')
+}
+
+/** 追加式登记的文件名用的 hash（与 mutation-ledger.mjs 内部一致） */
+function hashOf(file: string): string {
+  return createHash('sha256').update(file).digest('hex').slice(0, 24)
 }
 
 function makeFixture(): { dir: string; file: string; original: string; ledger: string } {
@@ -98,17 +104,27 @@ function startLongMutation(file: string, ledger: string) {
 }
 
 interface LedgerEntry {
+  file: string
   backup: string
   originalSha: string
   mutatedSha: string
   pid: number
   at: string
   beat: number
+  beatFile: string
 }
 
+/**
+ * 读登记表。
+ *
+ * 追加式结构：每条登记一个独立文件，放在 `<ledger>.d/` 目录里。
+ */
 function readLedgerTable(ledger: string): Record<string, LedgerEntry> {
-  if (!existsSync(ledger)) return {}
-  return JSON.parse(readFileSync(ledger, 'utf8')) as Record<string, LedgerEntry>
+  const out: Record<string, LedgerEntry> = {}
+  for (const e of readAllEntries(ledger)) {
+    out[e.file] = e
+  }
+  return out
 }
 
 describe('mutation-control · 还原保障', () => {
@@ -144,7 +160,19 @@ describe('mutation-control · 还原保障', () => {
       expect(duringMutation, '变异没落地 —— 这条测试的前提不成立').not.toBe(original)
 
       child.kill('SIGTERM')
-      await new Promise((r) => setTimeout(r, 800))
+      // ⚠️ 必须等子进程**真正退出**，不能靠固定等待。
+      // 固定 800ms 在高负载（全量 7655 条单测并行）下不够 ——
+      // 进程还没退，登记里的 pid 仍被判定为「活着」→ 自愈跳过 → 脏树留着。
+      // （2026-12-05 实测踩到：快链里偶发红，单跑不复现。）
+      await new Promise<void>((resolve) => {
+        if (child.exitCode !== null || child.signalCode !== null) {
+          resolve()
+          return
+        }
+        child.on('exit', () => resolve())
+        // 兜底：万一 exit 事件丢了（Windows 上偶尔），最多等 10s
+        setTimeout(resolve, 10_000)
+      })
 
       // ⚠️ Windows 上 SIGTERM **不可捕获**（Node 直接以 143 退出，handler 从不运行）——
       // 所以「被杀时立刻还原」在 Windows 上做不到。真正兜底的是：
@@ -191,16 +219,14 @@ describe('mutation-control · 还原保障', () => {
       writeFileSync(backupPath, original)
       const mutatedText = original.replace(FIND, REPLACE)
       writeFileSync(file, mutatedText) // 文件处于变异态
-      const table2 = readLedgerTable(ledger)
-      table2[file] = {
-        backup: backupPath,
-        originalSha: sha(original),
-        mutatedSha: sha(mutatedText),
-        pid: 999999999, // 一个不存在的 pid → 主人已死，允许自愈
-        at: new Date().toISOString(),
-        beat: Date.now(),
-      }
-      writeFileSync(ledger, JSON.stringify(table2, null, 2))
+      // 用追加式 API 登记，但把 pid 设成一个不存在的 → 主人已死，允许自愈
+      registerPending(ledger, file, backupPath, sha(original), sha(mutatedText))
+      const entryPath = join(ledgerDir(ledger), `entry-${hashOf(file)}.json`)
+      const rec = JSON.parse(readFileSync(entryPath, 'utf8')) as LedgerEntry
+      writeFileSync(
+        entryPath,
+        JSON.stringify({ ...rec, pid: 999999999 }, null, 2),
+      )
 
       // 用户在残留期间手工改了文件（不是变异态，也不是原文）
       const manualEdit = original + '// 手工加的一行\n'
@@ -266,7 +292,19 @@ describe('mutation-control · 还原保障', () => {
 
       // A 结束时自己还原
       child.kill('SIGTERM')
-      await new Promise((r) => setTimeout(r, 800))
+      // ⚠️ 必须等子进程**真正退出**，不能靠固定等待。
+      // 固定 800ms 在高负载（全量 7655 条单测并行）下不够 ——
+      // 进程还没退，登记里的 pid 仍被判定为「活着」→ 自愈跳过 → 脏树留着。
+      // （2026-12-05 实测踩到：快链里偶发红，单跑不复现。）
+      await new Promise<void>((resolve) => {
+        if (child.exitCode !== null || child.signalCode !== null) {
+          resolve()
+          return
+        }
+        child.on('exit', () => resolve())
+        // 兜底：万一 exit 事件丢了（Windows 上偶尔），最多等 10s
+        setTimeout(resolve, 10_000)
+      })
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
@@ -281,16 +319,11 @@ describe('mutation-control · 还原保障', () => {
       writeFileSync(backupPath, original)
       const mutatedText = original.replace(FIND, REPLACE)
       writeFileSync(file, mutatedText)
-      const table = readLedgerTable(ledger)
-      table[file] = {
-        backup: backupPath,
-        originalSha: sha(original),
-        mutatedSha: sha(mutatedText),
-        pid: 999999999,
-        at: new Date().toISOString(),
-        beat: Date.now(),
-      }
-      writeFileSync(ledger, JSON.stringify(table, null, 2))
+      // 用追加式 API 登记，但把 pid 设成一个不存在的 → 主人已死，允许自愈
+      registerPending(ledger, file, backupPath, sha(original), sha(mutatedText))
+      const entryPath = join(ledgerDir(ledger), `entry-${hashOf(file)}.json`)
+      const rec = JSON.parse(readFileSync(entryPath, 'utf8')) as LedgerEntry
+      writeFileSync(entryPath, JSON.stringify({ ...rec, pid: 999999999 }, null, 2))
 
       // 手工改动 → 自愈必须拒绝覆盖
       writeFileSync(file, mutatedText + '// 手工加的一行\n')

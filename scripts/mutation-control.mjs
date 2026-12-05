@@ -58,7 +58,7 @@ import { join } from 'node:path'
 import {
   sha,
   HEARTBEAT_MS,
-  readLedger,
+  readAllEntries,
   registerPending,
   touchPending,
   clearPending,
@@ -120,7 +120,7 @@ if (process.argv.includes('--self-test')) {
   // F. 自测全程没碰全局登记表（否则会踩到真实审计）
   results.push({
     name: 'F 未污染全局登记表',
-    ok: !existsSync(LEDGER_DEFAULT) || !Object.keys(readLedger(LEDGER_DEFAULT)).some((k) => k.startsWith(dir)),
+    ok: !existsSync(LEDGER_DEFAULT) || !readAllEntries(LEDGER_DEFAULT).some((e) => e.backup?.startsWith(dir)),
     out: '',
   })
 

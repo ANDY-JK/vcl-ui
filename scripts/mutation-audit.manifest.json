@@ -2790,47 +2790,20 @@
     {
       "id": "mutation-ledger-keep-unhealed-entry",
       "file": "scripts/mutation-ledger.mjs",
-      "find": "    writeLedger(ledgerPath, remaining)\n    return healed",
-      "replace": "    writeLedger(ledgerPath, {})\n    return healed",
+      "find": "      console.error(`   原文备份在 ${rec.backup}，请手工比对后再决定要不要还原。`)\n      continue",
+      "replace": "      console.error(`   原文备份在 ${rec.backup}，请手工比对后再决定要不要还原。`)\n      clearPending(ledgerPath, file)\n      continue",
       "cmd": "npx vitest run tests/unit/mutation-control-restore.spec.ts --no-coverage",
       "expect": "red",
-      "note": "变异后：自愈把「没还原成功」的登记也抹掉 → 登记里记着的原文备份路径就此丢失，那个被手工改过的文件再也还原不了"
+      "note": "变异后：自愈拒绝覆盖后**顺手把登记也清掉** → 登记里记着的原文备份路径就此丢失，那个被手工改过的文件再也还原不了"
     },
     {
       "id": "mutation-ledger-check-mutated-sha",
       "file": "scripts/mutation-ledger.mjs",
-      "find": "      if (rec.mutatedSha !== undefined && currentSha !== rec.mutatedSha) {",
-      "replace": "      if (false) {",
+      "find": "if (rec.mutatedSha !== undefined && currentSha !== rec.mutatedSha) {",
+      "replace": "if (false) {",
       "cmd": "npx vitest run tests/unit/mutation-control-restore.spec.ts --no-coverage",
       "expect": "red",
       "note": "变异后：自愈不再校验「文件是否仍处于变异态」→ 有人在残留期间的手工修改被无条件覆盖，改动凭空消失（比留个脏文件更糟）"
-    },
-    {
-      "id": "mutation-ledger-write-retry",
-      "file": "scripts/mutation-ledger.mjs",
-      "find": "  for (let i = 0; i < attempts; i++) {",
-      "replace": "  for (let i = 0; i < 1; i++) {",
-      "cmd": "npx vitest run tests/unit/mutation-ledger-lock.spec.ts --no-coverage",
-      "expect": "red",
-      "note": "变异后：登记表写入不重试 → Windows 上 rename 撞到「目标正被别的进程持有句柄」就直接失败，那条登记凭空消失（2026-12-05 实测踩到：8 进程并发时有一个死在 binding.rename 上）"
-    },
-    {
-      "id": "mutation-ledger-exclusive-lock",
-      "file": "scripts/mutation-ledger.mjs",
-      "find": "        { flag: 'wx' },",
-      "replace": "        { flag: \"w\" },",
-      "cmd": "npx vitest run tests/unit/mutation-ledger-lock.spec.ts --no-coverage",
-      "expect": "red",
-      "note": "变异后：锁不再用独占创建 → 两个进程能同时拿到锁，登记表读-改-写互相覆盖，条目凭空消失"
-    },
-    {
-      "id": "mutation-ledger-release-checks-owner",
-      "file": "scripts/mutation-ledger.mjs",
-      "find": "    if (owner?.pid !== process.pid) return // 已经不是自己的了 → 绝不能动",
-      "replace": "    // 变异：不校验主人",
-      "cmd": "npx vitest run tests/unit/mutation-ledger-lock.spec.ts --no-coverage",
-      "expect": "red",
-      "note": "变异后：释放锁时不校验主人 → 会把**别人**的 owner.json 删掉，别人正在持有的锁变成无主，第三个进程直接进来，登记表互相覆盖"
     },
     {
       "id": "gate-port-vite-actual-port",
@@ -2903,6 +2876,51 @@
       "cmd": "npx vitest run tests/unit/gate-server-port.spec.ts --no-coverage",
       "expect": "red",
       "note": "变异后：ANSI 正则漏掉 ESC 字符 → 只吃掉 `[32m` 却留下前面的 ESC → 剥完变成「ESC + Local:」→ 正则匹配不到 → 探不出 vite 的实际端口 → 端口被别人占时闸口报「dev server 未就绪」（2026-12-05 实测踩到：端口空着时这条路径根本不触发，手动跑一次通过并不能证明它对）"
+    },
+    {
+      "id": "mutation-ledger-append-exclusive",
+      "file": "scripts/mutation-ledger.mjs",
+      "find": "    writeFileSync(entryPath, JSON.stringify(entry, null, 2), { flag: 'wx' })",
+      "replace": "    writeFileSync(entryPath, JSON.stringify(entry, null, 2))",
+      "cmd": "npx vitest run tests/unit/mutation-ledger-append.spec.ts --no-coverage",
+      "expect": "red",
+      "note": "变异后：登记不用独占创建 → 同一目标被两个进程登记时后写的覆盖先写的 → 那条登记的备份路径丢失，变异残留时再也还原不了"
+    },
+    {
+      "id": "mutation-ledger-append-no-overwrite",
+      "file": "scripts/mutation-ledger.mjs",
+      "find": "  } catch (e) {\n    if (e.code !== 'EEXIST') throw e\n    return\n  }\n  // 写完立刻回读校验：自己的条目必须还在（否则等于没登记）",
+      "replace": "  } catch (e) {\n    if (e.code !== 'EEXIST') throw e\n    // 变异：覆盖已有的登记（丢掉了先登记那条的备份路径）\n    writeFileSync(entryPath, JSON.stringify(entry, null, 2))\n    return\n  }\n  // 写完立刻回读校验：自己的条目必须还在（否则等于没登记）",
+      "cmd": "npx vitest run tests/unit/mutation-ledger-append.spec.ts --no-coverage",
+      "expect": "red",
+      "note": "变异后：同一目标被重复登记时**覆盖**而不是保留原条目 → 先登记那条的备份路径丢失 → 那个文件变异残留时再也还原不了"
+    },
+    {
+      "id": "mutation-ledger-append-heartbeat-independent",
+      "file": "scripts/mutation-ledger.mjs",
+      "find": "export function touchPending(ledgerPath, file) {\n  // 写自己的心跳文件 → 不碰任何共享状态 → 不会被别人的操作阻塞。",
+      "replace": "export function touchPending(ledgerPath, file) {\n  // 变异：心跳改回遍历整张表（旧设计：要拿共享锁）\n  for (const e of readAllEntries(ledgerPath)) {\n    try {\n      writeFileSync(e.beatFile, String(Date.now()))\n    } catch {\n      /* noop */\n    }\n  }\n  // 写自己的心跳文件 → 不碰任何共享状态 → 不会被别人的操作阻塞。",
+      "cmd": "npx vitest run tests/unit/mutation-ledger-append.spec.ts --no-coverage",
+      "expect": "red",
+      "note": "变异后：刷新心跳要遍历整张表 → **别人**的心跳也被刷新了 → 一个已经死掉的持有者的心跳被「续命」→ 它的残留变异永远不被自愈"
+    },
+    {
+      "id": "mutation-ledger-append-clear-own-only",
+      "file": "scripts/mutation-ledger.mjs",
+      "find": "export function clearPending(ledgerPath, file) {\n  // 删的是**自己那一条**的独立文件 → 不会误删别人的\n  try {\n    rmSync(entryPathOf(ledgerPath, file), { force: true })",
+      "replace": "export function clearPending(ledgerPath, file) {\n  // 变异：清掉整张表（会误删别人的登记）\n  for (const e of readAllEntries(ledgerPath)) {\n    try {\n      rmSync(entryPathOf(ledgerPath, e.file), { force: true })\n    } catch {\n      /* noop */\n    }\n  }\n  // 删的是**自己那一条**的独立文件 → 不会误删别人的\n  try {\n    rmSync(entryPathOf(ledgerPath, file), { force: true })",
+      "cmd": "npx vitest run tests/unit/mutation-ledger-append.spec.ts --no-coverage",
+      "expect": "red",
+      "note": "变异后：清除一条时把**所有**登记都清掉 → 别人的登记（及其备份路径）一起没了 → 那些变异残留时再也还原不了"
+    },
+    {
+      "id": "mutation-ledger-append-abs-path",
+      "file": "scripts/mutation-ledger.mjs",
+      "find": "export function ledgerDir(ledgerPath) {\n  return `${resolve(ledgerPath)}.d`\n}",
+      "replace": "export function ledgerDir(ledgerPath) {\n  return `${ledgerPath}.d`\n}",
+      "cmd": "npx vitest run tests/unit/mutation-ledger-append.spec.ts --no-coverage",
+      "expect": "red",
+      "note": "变异后：登记目录不再绝对化 → 传相对 ledger 名时目录落在**当前工作目录**（跑测试时就是仓库根）→ 仓库根凭空多出 register.d/（实测 8 条 pid 已死、备份已删的僵尸登记），污染工作树、且让人误以为有活人在跑变异"
     }
   ]
 }
