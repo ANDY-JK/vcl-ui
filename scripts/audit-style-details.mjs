@@ -4,15 +4,30 @@
  * 判据（全部机械可复现，阈值见探针内注释）：
  *   V1 flex 居中残差     ：父声明 align-items:center（行向）或 justify-content:center（列向），
  *                          子元素中心 Y 与父内容盒中心 Y 偏差 >1.5px
- *   V2 图标-文本对中残差 ：同一 flex 容器内 svg 图标与直接文本中心 Y 偏差 >2.2px 立案
+ *   V2 图标-文本对中残差 ：同一 flex 容器内**唯一**一个 svg 图标与直接文本中心 Y 偏差 >2.2px 立案
  *                          （0.9~2.2px 属全站字体墨迹现象=Segoe UI ascent 重，登记不立案）
- *   A1 图片走形         ：img 盒子宽高比与 natural 宽高比偏差 >3%（object-fit:fill/none/默认）
+ *                          ⚠️ 2026-12-06 校准：只量「容器里只有一个 svg」的情况。多图标容器
+ *                          （如 DataTable 卡片视图排序的上下双 chevron 堆叠）里「哪个图标
+ *                          该和文字对齐」本身无定义 —— 实测该组中心与文字中心差 0.25px 已对齐，
+ *                          但探针取的是堆叠里**上面**那支，天然偏高 2.46px → 纯误报。见
+ *                          `scripts/evidence-style-hits.mjs` 的 chevron 取证。
+ *   A1 图片走形         ：img 盒子宽高比与 natural 宽高比偏差 >3%（且 object-fit 为 fill/默认）
+ *                          ⚠️ 校准：`scale-down` / `none` 不拉伸（缩放/原尺寸，可能留白/溢出但不走形），
+ *                          不再计入；image 演示页**故意**展示 fill/none 的差异，属被演示行为。
  *   A2 应正方偏离       ：avatar/qr/spinner/dot 等应正方元素 |w-h| > 1px
+ *                          ⚠️ 校准：跳过 `td` / `th` —— 表格**单元格**类名常含 checkbox/radio，
+ *                          但单元格本身不是方形控件（实测 td-checkbox 41×26.9、内部复选框 10.8×10.8 是正方）。
+ *                          另：`badge` 已从应正方名单移除 —— 文字徽标是**胶囊**（实测 43×16），并非方形。
  *   A3 图标尺度离群      ：同页 svg 图标尺寸分布，离群值 ≥ 中位数 1.8 倍且 ≥2 个（"太大"）
  *   S1 家族高度离群      ：同类名元素（≥4 个）高度偏离中位数 >25% 且 >4.5px（不协调）
- *   S2 兄弟间距抖动      ：flex 行内相邻子间距偏离中位间距 ±35% 且 ≥3px
+ *                          （fl-container / te-inputs 的高值来自多行/错误态变体，属设计差异，复核时按变体看）
+ *   S2 兄弟间距抖动      ：flex 行内相邻子间距不规则（≥3 种取值且无远大于中位的外壳空档）
  *   O7 子撑破父         ：子元素可视边缘越过父 border-box >2px 且父 overflow visible
- *   F1 文字过小         ：可见文本 computed font-size < 11.5px（桌面）/ 11px（移动）
+ *   F1 文字过小         ：可见文本 design font-size（computed/scale）< 11px
+ *                          ⚠️ 校准：契约 §3 的 caption 角色就是 11px，原阈值 11.5 把合法的
+ *                          caption 也误报；9/10 是「可读性下限」恒定档（契约明文允许，角标等）。
+ *                          故只判**低于 caption 角色(11)** 的；残留 10px 命中在 demo 层（src/demos
+ *                          内联 calc(10px*scale) 小标注）属演示壳，不在库面契约内。
  *
  * 探针必须自包含（page.evaluate 只序列化函数源码，不带 Node 侧闭包），故单一 PROBE，
  * 与 audit-viewports.mjs 同形——这是该约束下的既定仓库先例，不受 50 行规则约束。
@@ -84,7 +99,7 @@ const PROBE = () => {
     return false
   }
   const inShell = (el) => !!el.closest('#app')
-  const SQUARE_RE = /avatar|qr-|spinner|spin|loading|dot-|-dot|badge|checkbox|radio/i
+  const SQUARE_RE = /avatar|qr-|spinner|spin|loading|dot-|-dot|checkbox|radio/i
 
   // ---------- V1 flex 居中残差（行向看 align-items，列向看 justify-content，都映射到 Y 轴） ----------
   for (const el of document.querySelectorAll('body *')) {
@@ -118,6 +133,9 @@ const PROBE = () => {
     if (r.height < 20 || r.height > 140) continue
     const svgs = [...el.querySelectorAll('svg')].filter((s) => s.getBoundingClientRect().width > 4)
     if (!svgs.length) continue
+    // 只量「唯一图标」的容器：多图标（上下双 chevron 堆叠等）里没有「哪个该和文字居中」的定义，
+    // 实测取堆叠首支会天然偏高 2.46px → 纯误报（见文件头 V2 校准说明）。
+    if (svgs.length !== 1) continue
     const textKids = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim().length > 0)
     if (!textKids.length) continue
     const rects = []
@@ -139,7 +157,9 @@ const PROBE = () => {
   for (const img of document.querySelectorAll('img')) {
     if (!inShell(img) || !isVisible(img) || isSrOnly(img)) continue
     const fit = getComputedStyle(img).objectFit
-    if (fit === 'cover' || fit === 'contain') continue // 裁切/留白设计，非走形
+    // cover/contain = 裁切/留白设计；scale-down/none = 缩放/原尺寸，都不拉伸走形，跳过。
+    // 只有 fill（及默认）才会把图拉伸变形，才是真走形。
+    if (fit === 'cover' || fit === 'contain' || fit === 'scale-down' || fit === 'none') continue
     const r = img.getBoundingClientRect()
     if (img.naturalWidth > 1 && img.naturalHeight > 1) {
       const boxA = r.width / r.height
@@ -164,6 +184,9 @@ const PROBE = () => {
   }
   for (const el of document.querySelectorAll('body *')) {
     if (!inShell(el) || !isVisible(el) || isSrOnly(el)) continue
+    // 表格单元格不是方形控件，即便类名含 checkbox/radio（实测 td.td-checkbox 41×26.9，
+    // 内部真复选框 10.8×10.8 是正方）——跳过，见文件头 A2 校准说明。
+    if (el.tagName === 'TD' || el.tagName === 'TH') continue
     if (!SQUARE_RE.test(tokenOf(el))) continue
     if (el.querySelector('img,svg,video') || el.children.length > 2) continue
     scanSquare(el)
@@ -231,6 +254,11 @@ const PROBE = () => {
     if (!gs.length) continue
     const med = gs[Math.floor(gs.length / 2)]
     if (med < 2.5) continue
+    // 「抖动」= 间距不规则。以下两种是**有意分组**而非抖动，跳过（2026-12-06 实测）：
+    //  · 间距只有 1~2 种取值（全等，或「组内小 / 组间大」双峰，如 .topbar-tools 的 5.4 / 17.2）
+    //  · 存在一个远大于中位的空档（>4×中位，如外壳 .vcl-content-topbar 标题与右侧工具组之间的弹性空档 745px）
+    if (new Set(gaps.map((g) => Math.round(g))).size <= 2) continue
+    if (Math.max(...gaps) > 4 * med) continue
     const off = gaps.map((g, i) => ({ i, dev: g - med })).filter((x) => Math.abs(x.dev) > 0.35 * med && Math.abs(x.dev) >= 3)
     if (off.length) {
       out.s2.push({ at: descOf(el), med: Math.round(med * 10) / 10, off: off.slice(0, 3).map((o) => ({ i: o.i, g: Math.round((gaps[o.i] || 0) * 10) / 10 })) })
@@ -262,7 +290,6 @@ const PROBE = () => {
   }
 
   // ---------- F1 文字过小（设计值口径：computed/scale，避免缩放档误报）----------
-  const mobile = document.documentElement.clientWidth < 600
   const probeEl = document.createElement('i')
   probeEl.style.cssText = 'position:absolute;visibility:hidden;font-size:calc(1px * var(--vcl-scale))'
   document.body.appendChild(probeEl)
@@ -274,7 +301,8 @@ const PROBE = () => {
     if (txt.length < 2) continue
     const fsRaw = parseFloat(getComputedStyle(el).fontSize)
     const fs = Math.round((fsRaw / scl) * 100) / 100
-    if (fsRaw > 0 && fs < (mobile ? 11 : 11.5)) out.f1.push({ at: descOf(el, txt.slice(0, 18)), fs })
+    // 低于 caption 角色(11px) 才算「过小」；9/10 是契约明文允许的可读性下限恒定档。
+    if (fsRaw > 0 && fs < 11) out.f1.push({ at: descOf(el, txt.slice(0, 18)), fs })
     if (out.f1.length > 200) break
   }
 
