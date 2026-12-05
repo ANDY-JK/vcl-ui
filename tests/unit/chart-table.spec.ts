@@ -114,7 +114,10 @@ describe('ChartTable · 纵向堆叠清掉外层 min-height', () => {
       if (block === null) return false
       const minH = minHeightOf(block)
       const knob = block.match(/--vcl-chart-canvas-min-h\s*:\s*([^;]+);/)
-      return minH === '0' || (knob !== null && knob[1]!.trim() === '0')
+      if (minH === '0') return true
+      if (knob === null) return false
+      // 值必须是 0（允许带 !important）
+      return knob[1]!.trim().replace(/\s*!important\s*$/, '') === '0'
     }
 
     const verticalDeep = declarationsOrNull(css, '.ct-body.vertical .ct-chart :deep(.chart-canvas-area)')
@@ -133,6 +136,27 @@ describe('ChartTable · 纵向堆叠清掉外层 min-height', () => {
     ).toBe(true)
   })
 
+  it('旋钮覆盖必须带 !important（否则宿主能覆盖它、堆叠态契约被破）', () => {
+    // 为什么：--vcl-chart-canvas-min-h 是 theming.md 列出的**公开可覆盖**旋钮，
+    // 宿主写 `.chart-canvas-area { --vcl-chart-canvas-min-h: 250px !important }`
+    // 就能把 120px 保底塞回堆叠态 —— 而堆叠态的「归零」是布局硬约束
+    // （画布会顶进表格区）。实测（Chromium）：加 !important 前宿主覆盖后
+    // computed min-height 变 250px（契约被破），加后仍为 0px。
+    // 若将来改回「直接穿透改 min-height」，这条自动失效（那时不存在旋钮可被夺）。
+    const knobBlocks = [
+      declarationsOrNull(css, '.ct-body.vertical .ct-chart > * > *'),
+      declarationsOrNull(container ?? '', '.ct-body.has-table .ct-chart > * > *'),
+    ].filter((b): b is string => b !== null)
+
+    expect(knobBlocks.length, '没找到用旋钮覆盖的规则（若已改回 :deep 写法，本条自动跳过）').toBeGreaterThan(0)
+    for (const block of knobBlocks) {
+      expect(
+        /--vcl-chart-canvas-min-h\s*:[^;]*!important\s*;/.test(block),
+        '旋钮覆盖必须带 !important —— 否则宿主可覆盖它并打破堆叠态布局契约：\n' + block,
+      ).toBe(true)
+    }
+  })
+
   it('vertical 规则的选择器特异性高于基础规则（否则 min-height:0 覆盖不掉）', () => {
     const classCount = (selector: string) =>
       selector.split(/\s+/).reduce((n, part) => n + (part.match(/\./g) ?? []).length, 0)
@@ -146,7 +170,9 @@ describe('ChartTable · 纵向堆叠清掉外层 min-height', () => {
       if (block === null) return false
       const minH = minHeightOf(block)
       const knob = block.match(/--vcl-chart-canvas-min-h\s*:\s*([^;]+);/)
-      return minH === '0' || (knob !== null && knob[1]!.trim() === '0')
+      if (minH === '0') return true
+      if (knob === null) return false
+      return knob[1]!.trim().replace(/\s*!important\s*$/, '') === '0'
     }
     // 规则还在，但没归零（保留 120px 保底）→ 必须判红
     expect(zeroed('.ct-body.vertical .ct-chart > * > * { --vcl-chart-canvas-min-h: calc(120px * var(--vcl-scale)); }')).toBe(false)

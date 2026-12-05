@@ -46,9 +46,16 @@
        —— .chart-canvas-area 上没有 ChartTable 的 scope id，普通后代选择器选不中，
        只能用结构位置（> * > *）命中；这与 AmapWidget 的 .amap-widget > * 是同一路子。
      ⚠ > * 是宽泛选择器：.chart-root 下将来若加别的子元素，会被一起归零。
-       故约定 .chart-root 下只有画布与图例两个子元素；确需新增时把选择器收窄。 */
+       故约定 .chart-root 下只有画布与图例两个子元素；确需新增时把选择器收窄。
+     ⚠⚠ 这里必须带 !important：这条不是「可选样式」，是**堆叠态的布局硬约束**
+       （画布 120px 保底会顶进表格区）。若不加 !important，宿主写
+       `.chart-canvas-area { --vcl-chart-canvas-min-h: 250px !important }`
+       就能把保底塞回堆叠态 —— 而 theming.md 正把这个旋钮列为「公开可覆盖」，
+       属于文档鼓励的用法，不能让它反过来打破布局契约。
+       实测（Chromium）：加 !important 前宿主覆盖后 min-height 变 250px（契约被破），
+       加后仍为 0px。 */
   .ct-body.has-table .ct-chart > * > * {
-    --vcl-chart-canvas-min-h: 0;
+    --vcl-chart-canvas-min-h: 0 !important;
   }
   .ct-body.has-table .ct-table {
     width: 100% !important;
@@ -146,9 +153,10 @@
   min-width: 0;
 }
 /* 同 @container 分支：内层画布的 120px 保底也要让位，否则图例/画布会压到表格上。
-   改用 L4 旋钮覆盖（不 :deep() 穿 Chart.vue 内部类名），理由见 @container 分支内的注释 */
+   改用 L4 旋钮覆盖（不 :deep() 穿 Chart.vue 内部类名），理由见 @container 分支内的注释。
+   同样带 !important —— 这是布局硬约束，不容宿主覆盖（理由同上）。 */
 .ct-body.vertical .ct-chart > * > * {
-  --vcl-chart-canvas-min-h: 0;
+  --vcl-chart-canvas-min-h: 0 !important;
 }
 .ct-body.vertical .ct-table {
   width: 100% !important;

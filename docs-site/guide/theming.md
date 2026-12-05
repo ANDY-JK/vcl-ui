@@ -180,7 +180,7 @@ L3 是「组件直接消费」的一层：组件只引令牌，不写裸值。�
 | 导航 | Menu（`.menu`） | `--vcl-menu-item-pad-x/pad-y/gap/radius/submenu-min-w` |
 | 导航 | Breadcrumb（`.breadcrumb`） | `--vcl-breadcrumb-gap/font-size` |
 | 图表 | BaseChart（`.base-chart-frame`） | `--vcl-chart-tool-btn-size/toolbar-gap/empty-radius` |
-| 图表 | Chart（`.chart-canvas-area`） | `--vcl-chart-canvas-min-h` |
+| 图表 | Chart（`.chart-canvas-area`） | `--vcl-chart-canvas-min-h`（⚠️ 在 ChartTable 的纵向堆叠态下不可覆盖 —— 该态是布局硬约束，ChartTable 用 `!important` 锁死归零） |
 | 图表 | ChartLegend（`.cl-root`） | `--vcl-legend-max-h/dot-size/text-max-w/radius` |
 | 图表 | ChartTable（`.ct-root`） | `--vcl-ct-min-h/chart-min/table-min-w/toggle-radius` |
 | 布局 | AppLayout（`.vcl-app-layout`） | `--vcl-app-content-pad/topbar-pad-y/topbar-pad-x/bar-radius/bottombar-pad-y` |
