@@ -60,6 +60,7 @@
     "check:test-skips": "node scripts/check-test-skips.mjs",
     "changelog": "node scripts/gen-changelog.mjs",
     "check:css-tokens": "node scripts/check-css-tokens.mjs",
+    "check:hardcoded-colors": "node scripts/check-hardcoded-colors.mjs",
     "check:contrast": "node scripts/contrast-audit.mjs",
     "check:css-breakpoints": "node scripts/check-css-breakpoints.mjs",
     "check:responsive": "node scripts/check-responsive.mjs",

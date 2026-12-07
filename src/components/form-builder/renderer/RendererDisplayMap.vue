@@ -14,7 +14,7 @@
 -->
 <script setup lang="ts">
 import { computed } from 'vue'
-import AmapWidget from '@/components/amap/AmapWidget.vue'
+import { AmapWidget } from '@/components/amap'
 import Empty from '@/components/data/Empty.vue'
 import Skeleton from '@/components/data/Skeleton.vue'
 import { useDisplayData } from '../display-data-source'

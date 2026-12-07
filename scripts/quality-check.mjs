@@ -132,6 +132,9 @@ const STEPS = [
   ['check:demo-routes', 'npm run check:demo-routes'],
   ['check:gate-wiring', 'npm run check:gate-wiring'],
   ['check:css-tokens', 'npm run check:css-tokens'],
+  // 深色面硬编码颜色棘轮（2026-12-07）：check:css-tokens 只查「引用了不存在的令牌」，
+  // 查不到「根本没用令牌、把 rgba 写死」。这条补上反向缺口。
+  ['check:hardcoded-colors', 'npm run check:hardcoded-colors'],
   ['check:contrast', 'node scripts/contrast-audit.mjs'],
   ['check:css-breakpoints', 'npm run check:css-breakpoints'],
   // 窄屏适配与触控热区闸口（2026-11-25）：100vw 溢出源 / 无上限固定宽容器 /
@@ -219,7 +222,8 @@ const QUICK_STEPS = ['typecheck', 'lint', 'check:constants', 'check:result-consu
     // "API 文档没重新生成"的闸口 —— 单测/类型/lint 全绿也覆盖不到这一层
     // 窄屏/触控闸口进快链（2026-11-25）：它是静态检查（<1s），却守着整条移动端适配的
     // 防回退线 —— 改一行 CSS 把 44px 热区缩回 18px，其它 26 道闸口和单测全绿也发现不了。
-    'check:responsive', 'check:docs', 'check:chain-doc', 'check:css-tokens', 'check:i18n', 'test:unit']
+    // 硬编码颜色棘轮也进快链（2026-12-07）：同样 <1s，守着「新代码别再把 rgba 写死」这条线。
+    'check:responsive', 'check:docs', 'check:chain-doc', 'check:css-tokens', 'check:hardcoded-colors', 'check:i18n', 'test:unit']
 const quick = args.includes('--quick')
 if (args.includes('--list')) {
   STEPS.forEach(([n, c], i) => console.log(`${String(i + 1).padStart(2)}. ${n.padEnd(24)} ${c}`))

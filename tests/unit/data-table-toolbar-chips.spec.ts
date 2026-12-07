@@ -423,7 +423,7 @@ describe('DataTableToolbar · 窄屏单排横向滚动契约', () => {
     const path = await import('node:path')
     const cssPath = path.resolve(
       process.cwd(),
-      'src/components/data/composables/data-table-toolbar.css',
+      'src/components/data/data-table-toolbar.css',
     )
     const css = fs.readFileSync(cssPath, 'utf-8')
 

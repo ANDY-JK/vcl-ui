@@ -12,12 +12,29 @@
      --vcl-app-topbar-pad-y    顶栏纵向内距（默认 12px）
      --vcl-app-topbar-pad-x    顶栏横向内距（默认 16px）
      --vcl-app-bar-radius      顶/底栏圆角（默认 8px）
-     --vcl-app-bottombar-pad-y 底栏纵向内距（默认 8px） */
+     --vcl-app-bottombar-pad-y 底栏纵向内距（默认 8px）
+     --vcl-app-scrim           移动端侧栏遮罩底色（契约 §6 scrim）
+     --vcl-app-hairline        顶栏恒深色面上的发丝线（契约 §6 hairline）
+     --vcl-app-on-dark-weak    深色面上的微白悬浮底（按钮默认态）
+     --vcl-app-on-dark-strong  深色面上的强一档白底（hover 态）
+     --vcl-app-danger-on-dark  深色面上的 danger 文字（亮红，恒深色顶栏专用） */
   --vcl-app-content-pad: var(--vcl-space-8px);
   --vcl-app-topbar-pad-y: var(--vcl-space-12px);
   --vcl-app-topbar-pad-x: var(--vcl-space-16px);
   --vcl-app-bar-radius: var(--vcl-radius-md);
   --vcl-app-bottombar-pad-y: var(--vcl-space-8px);
+  /* 顶栏/侧栏是**恒深色**区域：不跟随亮暗主题，所以这几个值刻意不引用 --vcl-color-*。
+     抽成令牌的目的是「改一处、全组件生效」，不是让它们随主题翻转。 */
+  --vcl-app-scrim: rgba(0, 0, 0, 0.45);
+  --vcl-app-hairline: rgba(255, 255, 255, 0.08);
+  --vcl-app-on-dark-weak: rgba(255, 255, 255, 0.04);
+  --vcl-app-on-dark-strong: rgba(255, 255, 255, 0.08);
+  --vcl-app-danger-on-dark: #fca5a5;
+  /* danger 悬浮/按下的底色与描边：深色面上 danger 需要比亮色主题更亮的底，
+     三处（顶栏工具按钮 / 导航项 / 底栏按钮）此前各抄一份，抽两个令牌收口。 */
+  --vcl-app-danger-wash: rgba(248, 113, 113, 0.16);
+  --vcl-app-danger-edge: rgba(239, 68, 68, 0.2);
+  --vcl-app-danger-press: rgba(239, 68, 68, 0.12);
 
   display: flex;
   height: 100vh;
@@ -32,7 +49,7 @@
   position: fixed;
   inset: 0;
   z-index: calc(var(--vcl-z-sticky) - 10);
-  background: rgba(0, 0, 0, 0.45);
+  background: var(--vcl-app-scrim);
   backdrop-filter: blur(2px);
 }
 
@@ -79,7 +96,7 @@
   gap: var(--vcl-space-12px);
   padding: var(--vcl-space-20px) var(--vcl-space-16px);
   min-height: calc(56px * var(--vcl-scale));
-  border-bottom: var(--vcl-border-w) solid rgba(255, 255, 255, 0.06);
+  border-bottom: var(--vcl-border-w) solid var(--vcl-app-hairline);
   color: var(--vcl-color-sidebar-text-active);
 }
 
@@ -221,7 +238,17 @@
   color: var(--vcl-color-text-secondary);
   cursor: pointer;
   flex-shrink: 0;
-  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, width var(--vcl-duration-fast) ease, height var(--vcl-duration-fast) ease, min-height var(--vcl-duration-fast) ease, margin var(--vcl-duration-fast) ease;
+  transition:
+    color var(--vcl-duration-fast) ease,
+    background-color var(--vcl-duration-fast) ease,
+    border-color var(--vcl-duration-fast) ease,
+    box-shadow var(--vcl-duration-fast) ease,
+    opacity var(--vcl-duration-fast) ease,
+    transform var(--vcl-duration-fast) ease,
+    width var(--vcl-duration-fast) ease,
+    height var(--vcl-duration-fast) ease,
+    min-height var(--vcl-duration-fast) ease,
+    margin var(--vcl-duration-fast) ease;
 }
 @media (hover: hover) {
   .vcl-topbar-hamburger:hover {
@@ -329,12 +356,21 @@
   width: calc(32px * var(--vcl-scale));
   height: calc(32px * var(--vcl-scale));
   padding: 0;
-  border: var(--vcl-border-w) solid rgba(255, 255, 255, 0.08); /* 微弱亮边，框出按钮区域 */
+  border: var(--vcl-border-w) solid var(--vcl-app-on-dark-strong); /* 微弱亮边，框出按钮区域 */
   border-radius: var(--vcl-radius-sm);
-  background: rgba(255, 255, 255, 0.04); /* 默认微白底 — 告知用户这里有功能 */
+  background: var(--vcl-app-on-dark-weak); /* 默认微白底 — 告知用户这里有功能 */
   color: var(--vcl-color-text-secondary); /* 与 hamburger 一致的暗色图标 */
   cursor: pointer;
-  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, width var(--vcl-duration-fast) ease, height var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
+  transition:
+    color var(--vcl-duration-fast) ease,
+    background-color var(--vcl-duration-fast) ease,
+    border-color var(--vcl-duration-fast) ease,
+    box-shadow var(--vcl-duration-fast) ease,
+    opacity var(--vcl-duration-fast) ease,
+    transform var(--vcl-duration-fast) ease,
+    width var(--vcl-duration-fast) ease,
+    height var(--vcl-duration-fast) ease,
+    padding var(--vcl-duration-fast) ease;
   flex-shrink: 0;
   position: relative;
 }
@@ -381,15 +417,15 @@
 @media (hover: hover) {
   /* 危险操作变体 — 红色激活 */
   .topbar-tool-btn.is-danger:hover {
-    color: #fca5a5; /* 2026-10-01 顶栏恒深色，danger hover 用亮红 */
-    background: rgba(248, 113, 113, 0.16);
-    border-color: rgba(239, 68, 68, 0.2);
+    color: var(--vcl-app-danger-on-dark); /* 2026-10-01 顶栏恒深色，danger hover 用亮红 */
+    background: var(--vcl-app-danger-wash);
+    border-color: var(--vcl-app-danger-edge);
   }
 }
 .topbar-tool-btn.is-danger.active {
   color: var(--vcl-color-danger-on-surface);
-  background: rgba(239, 68, 68, 0.12);
-  border-color: rgba(239, 68, 68, 0.25);
+  background: var(--vcl-app-danger-press);
+  border-color: var(--vcl-app-danger-edge);
 }
 
 /* 工具栏按钮组之间的竖线分隔 */
@@ -397,7 +433,7 @@
   width: 1px;
   height: calc(18px * var(--vcl-scale));
   margin: 0 var(--vcl-space-4px);
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--vcl-app-on-dark-strong);
   flex-shrink: 0;
   border-radius: 1px;
 }
@@ -408,16 +444,25 @@
   align-items: center;
   height: calc(32px * var(--vcl-scale));
   padding: 0 var(--vcl-space-12px);
-  border: var(--vcl-border-w) solid rgba(255, 255, 255, 0.08);
+  border: var(--vcl-border-w) solid var(--vcl-app-on-dark-strong);
   border-radius: var(--vcl-radius-sm);
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--vcl-app-on-dark-weak);
   color: var(--vcl-color-text-muted);
   font-size: var(--vcl-font-15);
   font-weight: 500;
   letter-spacing: 0.2px;
   white-space: nowrap;
   cursor: pointer;
-  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, height var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease, font-weight var(--vcl-duration-fast) ease;
+  transition:
+    color var(--vcl-duration-fast) ease,
+    background-color var(--vcl-duration-fast) ease,
+    border-color var(--vcl-duration-fast) ease,
+    box-shadow var(--vcl-duration-fast) ease,
+    opacity var(--vcl-duration-fast) ease,
+    transform var(--vcl-duration-fast) ease,
+    height var(--vcl-duration-fast) ease,
+    padding var(--vcl-duration-fast) ease,
+    font-weight var(--vcl-duration-fast) ease;
   flex-shrink: 0;
   position: relative;
 }
@@ -433,8 +478,8 @@
 @media (hover: hover) {
   .topbar-tool-text:hover {
     color: var(--vcl-color-sidebar-text-active);
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.15);
+    background: var(--vcl-app-on-dark-strong);
+    border-color: var(--vcl-app-on-dark-strong);
   }
 }
 .topbar-tool-text:active {
@@ -461,15 +506,15 @@
 @media (hover: hover) {
   /* 文字按钮 — 危险红色 */
   .topbar-tool-text.is-danger:hover {
-    color: #fca5a5; /* 2026-10-01 顶栏恒深色，danger hover 用亮红 */
-    background: rgba(248, 113, 113, 0.16);
-    border-color: rgba(239, 68, 68, 0.2);
+    color: var(--vcl-app-danger-on-dark); /* 2026-10-01 顶栏恒深色，danger hover 用亮红 */
+    background: var(--vcl-app-danger-wash);
+    border-color: var(--vcl-app-danger-edge);
   }
 }
 .topbar-tool-text.is-danger.active {
   color: var(--vcl-color-danger-on-surface);
-  background: rgba(239, 68, 68, 0.12);
-  border-color: rgba(239, 68, 68, 0.25);
+  background: var(--vcl-app-danger-press);
+  border-color: var(--vcl-app-danger-edge);
 }
 
 /* 工具栏图标+文字按钮 — 图标左、文字右；触屏热区通过 ::before 扩展 */
@@ -480,15 +525,24 @@
   flex-wrap: nowrap; /* 绝不换行 —— 图标和文字始终同排 */
   height: calc(32px * var(--vcl-scale));
   padding: 0 var(--vcl-space-12px) 0 var(--vcl-space-8px);
-  border: var(--vcl-border-w) solid rgba(255, 255, 255, 0.08);
+  border: var(--vcl-border-w) solid var(--vcl-app-on-dark-strong);
   border-radius: var(--vcl-radius-sm);
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--vcl-app-on-dark-weak);
   color: var(--vcl-color-text-muted);
   font-size: var(--vcl-font-15);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, height var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease, font-weight var(--vcl-duration-fast) ease;
+  transition:
+    color var(--vcl-duration-fast) ease,
+    background-color var(--vcl-duration-fast) ease,
+    border-color var(--vcl-duration-fast) ease,
+    box-shadow var(--vcl-duration-fast) ease,
+    opacity var(--vcl-duration-fast) ease,
+    transform var(--vcl-duration-fast) ease,
+    height var(--vcl-duration-fast) ease,
+    padding var(--vcl-duration-fast) ease,
+    font-weight var(--vcl-duration-fast) ease;
   flex-shrink: 0;
   position: relative;
 }
@@ -517,8 +571,8 @@
 @media (hover: hover) {
   .topbar-tool-label:hover {
     color: var(--vcl-color-sidebar-text-active);
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.15);
+    background: var(--vcl-app-on-dark-strong);
+    border-color: var(--vcl-app-on-dark-strong);
   }
 }
 @media (hover: hover) {
@@ -550,9 +604,9 @@
 @media (hover: hover) {
   /* 图标+文字按钮 — 危险红色 */
   .topbar-tool-label.is-danger:hover {
-    color: #fca5a5; /* 2026-10-01 顶栏恒深色，danger hover 用亮红 */
-    background: rgba(248, 113, 113, 0.16);
-    border-color: rgba(239, 68, 68, 0.2);
+    color: var(--vcl-app-danger-on-dark); /* 2026-10-01 顶栏恒深色，danger hover 用亮红 */
+    background: var(--vcl-app-danger-wash);
+    border-color: var(--vcl-app-danger-edge);
   }
 }
 @media (hover: hover) {
@@ -562,8 +616,8 @@
 }
 .topbar-tool-label.is-danger.active {
   color: var(--vcl-color-danger-on-surface);
-  background: rgba(239, 68, 68, 0.12);
-  border-color: rgba(239, 68, 68, 0.25);
+  background: var(--vcl-app-danger-press);
+  border-color: var(--vcl-app-danger-edge);
 }
 
 .vcl-user-info {
@@ -602,18 +656,27 @@
   /* 触控热区：桌面 32px，窄屏/触屏 44px */
   min-width: var(--vcl-touch-target);
   min-height: var(--vcl-touch-target);
-  border: var(--vcl-border-w) solid rgba(255, 255, 255, 0.1);
+  border: var(--vcl-border-w) solid var(--vcl-app-hairline);
   border-radius: var(--vcl-radius-md);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--vcl-app-on-dark-weak);
   color: var(--vcl-color-text-secondary);
   cursor: pointer;
-  transition: color var(--vcl-duration-normal) ease, background-color var(--vcl-duration-normal) ease, border-color var(--vcl-duration-normal) ease, box-shadow var(--vcl-duration-normal) ease, opacity var(--vcl-duration-normal) ease, transform var(--vcl-duration-normal) ease, width var(--vcl-duration-normal) ease, height var(--vcl-duration-normal) ease, min-height var(--vcl-duration-normal) ease;
+  transition:
+    color var(--vcl-duration-normal) ease,
+    background-color var(--vcl-duration-normal) ease,
+    border-color var(--vcl-duration-normal) ease,
+    box-shadow var(--vcl-duration-normal) ease,
+    opacity var(--vcl-duration-normal) ease,
+    transform var(--vcl-duration-normal) ease,
+    width var(--vcl-duration-normal) ease,
+    height var(--vcl-duration-normal) ease,
+    min-height var(--vcl-duration-normal) ease;
 }
 @media (hover: hover) {
   .vcl-logout-btn:hover {
     color: var(--vcl-color-danger-on-surface);
-    border-color: rgba(239, 68, 68, 0.3);
-    background: rgba(239, 68, 68, 0.06);
+    border-color: var(--vcl-app-danger-edge);
+    background: var(--vcl-app-danger-press);
   }
 }
 
@@ -651,21 +714,29 @@
   padding: calc(7px * var(--vcl-scale)) var(--vcl-space-16px);
   /* 触控热区：桌面 32px（现状 36px 不变），窄屏/触屏 44px */
   min-height: var(--vcl-touch-target);
-  border: var(--vcl-border-w) solid rgba(255, 255, 255, 0.1);
+  border: var(--vcl-border-w) solid var(--vcl-app-hairline);
   border-radius: var(--vcl-radius-md);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--vcl-app-on-dark-weak);
   color: var(--vcl-color-sidebar-text);
   font-size: var(--vcl-font-15);
   font-weight: 500;
   cursor: pointer;
-  transition: color var(--vcl-duration-normal) ease, background-color var(--vcl-duration-normal) ease, border-color var(--vcl-duration-normal) ease, box-shadow var(--vcl-duration-normal) ease, opacity var(--vcl-duration-normal) ease, transform var(--vcl-duration-normal) ease, min-height var(--vcl-duration-normal) ease, padding var(--vcl-duration-normal) ease;
+  transition:
+    color var(--vcl-duration-normal) ease,
+    background-color var(--vcl-duration-normal) ease,
+    border-color var(--vcl-duration-normal) ease,
+    box-shadow var(--vcl-duration-normal) ease,
+    opacity var(--vcl-duration-normal) ease,
+    transform var(--vcl-duration-normal) ease,
+    min-height var(--vcl-duration-normal) ease,
+    padding var(--vcl-duration-normal) ease;
 }
 @media (hover: hover) {
   .vcl-nav-btn:hover {
     color: var(--vcl-color-surface);
-    border-color: rgba(255, 255, 255, 0.25);
-    background: rgba(255, 255, 255, 0.08);
-    box-shadow: 0 0 16px rgba(255, 255, 255, 0.06);
+    border-color: var(--vcl-app-on-dark-strong);
+    background: var(--vcl-app-on-dark-strong);
+    box-shadow: 0 0 16px var(--vcl-app-hairline);
     transform: translateY(-1px);
   }
 }

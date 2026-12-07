@@ -134,6 +134,12 @@
 .ldc-card.dragging {
   opacity: 0.25;
 }
+/* 键盘焦点环：卡片可 Tab 聚焦（tabindex="0"），没有可见焦点时键盘用户不知道选中的是哪张卡。
+   用共享焦点环令牌，不另写一套颜色。outline 内缩，避免与外层 .ldc-card-wrapper 的边框重叠。 */
+.ldc-card:focus-visible {
+  outline: var(--vcl-focus-ring);
+  outline-offset: calc(-2px * var(--vcl-scale));
+}
 
 /* 拖拽指示线 — 绝对定位，不参与布局（避免拖拽时列表抖动） */
 .ldc-drop-indicator {

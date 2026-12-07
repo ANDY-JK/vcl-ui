@@ -56,7 +56,7 @@ describe('移动端安全区 · 契约', () => {
 
   it('安全区写法集中在 feedback 目录（不改数据域布局）', () => {
     // 防止有人把 env() 加进表格/表单的普通容器里污染桌面观感
-    const dataCss = readFileSync('src/components/data/composables/data-table-scoped.css', 'utf8')
+    const dataCss = readFileSync('src/components/data/data-table-scoped.css', 'utf8')
     expect(dataCss, '表格不该出现 safe-area（桌面端为主，加了会压缩内容区）').not.toContain('safe-area-inset')
   })
 })

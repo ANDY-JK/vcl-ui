@@ -5,11 +5,8 @@
      这样整个 24px 都在 sticky top-bar 内，不会向下溢出覆盖表头（复核 #2/#5）。 */
   /* a11y-target：热区固定 24px，不随 --vcl-scale 缩水 */
   height: 24px;
-  background: linear-gradient(
-      var(--vcl-color-border-light),
-      var(--vcl-color-border-light)
-    )
-    center / 100% calc(6px * var(--vcl-scale)) no-repeat;
+  background: linear-gradient(var(--vcl-color-border-light), var(--vcl-color-border-light)) center / 100%
+    calc(6px * var(--vcl-scale)) no-repeat;
   border-radius: var(--vcl-radius-sm);
   cursor: pointer;
   overflow: visible;
@@ -18,11 +15,8 @@
 }
 @media (hover: hover) {
   .table-progress-track:hover {
-    background: linear-gradient(
-        var(--vcl-color-border),
-        var(--vcl-color-border)
-      )
-      center / 100% calc(6px * var(--vcl-scale)) no-repeat;
+    background: linear-gradient(var(--vcl-color-border), var(--vcl-color-border)) center / 100%
+      calc(6px * var(--vcl-scale)) no-repeat;
   }
 }
 .table-progress-track:active {
@@ -302,7 +296,15 @@
   background: none;
   color: var(--vcl-color-text-muted);
   cursor: pointer;
-  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, min-height var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
+  transition:
+    color var(--vcl-duration-fast) ease,
+    background-color var(--vcl-duration-fast) ease,
+    border-color var(--vcl-duration-fast) ease,
+    box-shadow var(--vcl-duration-fast) ease,
+    opacity var(--vcl-duration-fast) ease,
+    transform var(--vcl-duration-fast) ease,
+    min-height var(--vcl-duration-fast) ease,
+    padding var(--vcl-duration-fast) ease;
 }
 @media (hover: hover) {
   .global-search-toggle:hover {
@@ -337,7 +339,16 @@
   background: none;
   color: var(--vcl-color-text-muted);
   cursor: pointer;
-  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, height var(--vcl-duration-fast) ease, min-height var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
+  transition:
+    color var(--vcl-duration-fast) ease,
+    background-color var(--vcl-duration-fast) ease,
+    border-color var(--vcl-duration-fast) ease,
+    box-shadow var(--vcl-duration-fast) ease,
+    opacity var(--vcl-duration-fast) ease,
+    transform var(--vcl-duration-fast) ease,
+    height var(--vcl-duration-fast) ease,
+    min-height var(--vcl-duration-fast) ease,
+    padding var(--vcl-duration-fast) ease;
 }
 @media (hover: hover) {
   .toolbar-export-btn:hover {

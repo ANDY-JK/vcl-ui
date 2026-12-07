@@ -14,7 +14,8 @@
      --vcl-codecap-glass         结果浮层玻璃底（.82 深蓝黑）
      --vcl-codecap-hairline      白底半透明发丝线（.14 白）
      --vcl-codecap-ok-bg         识别成功绿（#22c55e）
-     --vcl-codecap-err-bg        删除警示红（#f87171） */
+     --vcl-codecap-err-bg        删除警示红（#f87171）
+     --vcl-codecap-on-scrim      叠在黑/玻璃底上的主文字（.85 白） */
   --vcl-codecap-bg: #000;
   --vcl-codecap-idle-bg: #0b0d12;
   --vcl-codecap-scrim: rgba(0, 0, 0, 0.55);
@@ -22,6 +23,7 @@
   --vcl-codecap-hairline: rgba(255, 255, 255, 0.14);
   --vcl-codecap-ok-bg: #22c55e;
   --vcl-codecap-err-bg: #f87171;
+  --vcl-codecap-on-scrim: rgba(255, 255, 255, 0.85);
 
   position: fixed;
   inset: 0;
@@ -53,8 +55,7 @@
   align-items: center;
   gap: var(--vcl-space-8px);
   /* 上 14 / 左右 20（2026-09-30 用户走查：原 10/16 偏紧，左与上加厚） */
-  padding: calc(14px * var(--vcl-scale) + env(safe-area-inset-top)) var(--vcl-space-20px)
-    var(--vcl-space-10px);
+  padding: calc(14px * var(--vcl-scale) + env(safe-area-inset-top)) var(--vcl-space-20px) var(--vcl-space-10px);
   z-index: 3;
 }
 .codecap-iconbtn {
@@ -67,19 +68,19 @@
   justify-content: center;
   border: none;
   border-radius: var(--vcl-radius-circle);
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--vcl-codecap-hairline);
   color: var(--vcl-color-text-inverse);
   cursor: pointer;
   backdrop-filter: blur(4px);
 }
 @media (hover: hover) {
   .codecap-iconbtn:hover {
-    background: rgba(255, 255, 255, 0.26);
+    background: var(--vcl-codecap-hairline);
   }
 }
 
 .codecap-iconbtn:active {
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--vcl-codecap-hairline);
 }
 .codecap-title {
   flex: 1;
@@ -242,7 +243,7 @@
 .codecap-spinner {
   width: calc(22px * var(--vcl-scale));
   height: calc(22px * var(--vcl-scale));
-  border: calc(3px * var(--vcl-scale)) solid rgba(255, 255, 255, 0.3);
+  border: calc(3px * var(--vcl-scale)) solid var(--vcl-codecap-hairline);
   border-top-color: var(--vcl-color-text-inverse);
   border-radius: var(--vcl-radius-circle);
   animation: codecap-spin 0.7s linear infinite;
@@ -354,7 +355,7 @@
   color: var(--vcl-color-success-text);
   box-shadow:
     var(--vcl-shadow-md),
-    0 0 0 2px rgba(255, 255, 255, 0.85);
+    0 0 0 2px var(--vcl-codecap-on-scrim);
 }
 .codecap-frozen-chip {
   margin-top: var(--vcl-space-4px);
@@ -418,7 +419,7 @@
   padding: var(--vcl-space-6px) 0;
   border: none;
   background: transparent;
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--vcl-codecap-on-scrim);
   font-size: var(--vcl-font-11);
   line-height: var(--vcl-text-caption-line);
   font-family: inherit;
@@ -461,7 +462,7 @@
   font-size: var(--vcl-font-13);
   line-height: var(--vcl-text-body-line);
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--vcl-codecap-on-scrim);
   margin-bottom: var(--vcl-space-6px);
 }
 .codecap-results-head button {

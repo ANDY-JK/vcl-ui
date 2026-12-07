@@ -713,6 +713,20 @@ describe('容器内子卡交互透传', () => {
       expect(ev('select'), `${kind} 的 select 应透传`).toBeTruthy()
       expect(ev('select')[0]![0]).toBe(childId)
     })
+
+    // 与顶层字段卡片同一契约（见「选中交互」的 Enter/Space 用例）：
+    // 子卡此前只有 @click，键盘用户进不去容器内部，属「同一组件两种卡片行为不一致」。
+    it(`**${kind} 容器：子卡键盘 Enter / Space 也能选中**`, async () => {
+      const { node, childId } = make()
+      const c = mountCanvas([node])
+      const child = c.findAll('.ldc-card').find((el) => el.classes().includes('ldc-card'))
+      expect(child!.attributes('tabindex'), '子卡必须可 Tab 聚焦').toBe('0')
+      expect(child!.attributes('role'), '子卡必须有列表项语义').toBe('listitem')
+      await child!.trigger('keydown.enter')
+      await child!.trigger('keydown.space')
+      expect(ev('select').length, '两种键都应派发').toBe(2)
+      expect(ev('select')[0]![0]).toBe(childId)
+    })
   }
 
   it('**card 容器：子卡操作按钮与排序事件都透传**', async () => {

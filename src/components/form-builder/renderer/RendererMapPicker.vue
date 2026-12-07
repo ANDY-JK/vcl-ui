@@ -14,7 +14,7 @@
 -->
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import AmapWidget from '@/components/amap/AmapWidget.vue'
+import { AmapWidget } from '@/components/amap'
 import { reverseGeocode } from '@/components/amap/amap-service'
 import { useT } from '@/components/_internal/i18n'
 import { reportEvent } from '@/components/_internal/runtime-observer'

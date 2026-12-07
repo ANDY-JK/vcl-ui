@@ -40,7 +40,7 @@ const DEEP_BASELINE: Record<string, number> = {
 const GLOBAL_CSS_PREFIXES: Record<string, string[]> = {
   'components/tokens.css': ['.vcl-', '.data-table'],
   'components/type-scale.css': ['.vcl-'],
-  'components/data/composables/data-table-global.css': ['.dt-'],
+  'components/data/data-table-global.css': ['.dt-'],
   'components/form/code-capture.css': ['.codecap-'],
 }
 

@@ -800,6 +800,22 @@ html {
   outline-offset: var(--vcl-focus-ring-offset);
 }
 
+/* ===== 禁用态兜底 =====
+   背景：`opacity: var(--vcl-disabled-opacity); cursor: not-allowed` 这对声明在 14 个
+   css 文件里逐字重复（button / input / select / tree / toggle-list / pagination /
+   data-table / notification-center / camera-capture / segmented-control / designer-*）。
+   改禁用淡出度要改 14 处，且各文件写法有出入（有的漏 cursor）。
+   口径与焦点环兜底一致：
+   - 选择器整体包在 :where() 里（特异性 0），组件自己写的 disabled 规则仍能覆盖；
+   - 只覆盖**原生 disabled 元素**与 .is-disabled 工具类，不猜 role/aria-disabled
+     （aria-disabled 的组件常常仍要可聚焦，统一淡出会误伤）；
+   - 不动 pointer-events：部分组件靠它触发「点击禁用项给出提示」，统一关掉会改变行为。 */
+:where(button, input, select, textarea, [role='option'], [role='checkbox'], [role='radio'], [role='switch']):disabled,
+:where(.is-disabled) {
+  opacity: var(--vcl-disabled-opacity);
+  cursor: not-allowed;
+}
+
 /* ===== 打印（2026-10-21 补，审查 6.3 第 3 项 / R5-A19）=====
  *
  * 为什么需要：库定位偏「交互式中后台 SPA」，打印从未列入场景 —— 实测全 `src` 只有

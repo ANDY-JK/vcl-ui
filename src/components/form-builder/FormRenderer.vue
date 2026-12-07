@@ -55,6 +55,7 @@ import RendererToggleList from './renderer/RendererToggleList.vue'
 import { getComponentCategory, isLayoutField, getComponentType } from './fieldRegistry'
 import { useT } from '@/components/_internal/i18n'
 import { formatFieldValue } from './_internal/format-value'
+import { toSizeToken, type SizeToken } from './_internal/size-token'
 import type { FormField } from './types'
 import type { Option } from '@/components/shared/types'
 import type { UploadFile } from '@/components/form/Upload.vue'
@@ -176,7 +177,6 @@ const addressDataProp = computed(
 /** 表单级禁用（查看模式只读等）与字段级 field.disabled 合并 */
 const effectiveDisabled = computed(() => props.disabled || props.field.disabled)
 
-
 /** 字段的 props 透传（field.props 中的属性直接展开到组件上） */
 const extraProps = computed(() => props.field.props ?? {})
 
@@ -275,17 +275,8 @@ const styleConfig = computed<StyleConfig>(() => {
   return (props.field.props?.styleConfig as StyleConfig) ?? {}
 })
 
-/** 原子组件尺寸映射：small→sm / default→md / large→lg */
-const styleSize = computed<'sm' | 'md' | 'lg' | undefined>(() => {
-  switch (styleConfig.value.size) {
-    case 'small':
-      return 'sm'
-    case 'large':
-      return 'lg'
-    default:
-      return 'md'
-  }
-})
+/** 原子组件尺寸映射：统一走 toSizeToken（small/default/large 与 sm/md/lg 都认） */
+const styleSize = computed<SizeToken>(() => toSizeToken(styleConfig.value.size))
 
 /** 根容器 class（customClass） */
 const styleClass = computed(() => styleConfig.value.customClass ?? '')

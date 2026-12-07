@@ -276,7 +276,7 @@ const { ZOOM_MIN, ZOOM_MAX, zoom, zoomPercent, zoomStyle, zoomIn, zoomOut, reset
         </div>
 
         <!-- 节点列表 -->
-        <div v-else class="ldc-fields">
+        <div v-else class="ldc-fields" role="list">
           <div v-for="node in nodes" :key="node.id" class="ldc-node-wrapper">
             <!-- 落点指示线（插入到该节点之前） -->
             <div v-if="showIndicator(node.id, 'before')" class="ldc-drop-indicator is-before" />

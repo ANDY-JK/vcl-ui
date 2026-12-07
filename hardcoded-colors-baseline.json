@@ -1,0 +1,28 @@
+{
+  "_comment": "深色面硬编码颜色棘轮基线。只许减不许增：改小后跑 --update 固化；新增文件或增加数量即判红。见 docs/样式统一契约.md §7.1。",
+  "updatedAt": "2026-12-07",
+  "total": 78,
+  "byFile": {
+    "src/components/data/card-scoped.css": 1,
+    "src/components/data/data-table-scoped.css": 4,
+    "src/components/data/data-table-toolbar.css": 9,
+    "src/components/data/progress-bar-scoped.css": 3,
+    "src/components/form/camera-capture-scoped.css": 9,
+    "src/components/form/code-capture.css": 18,
+    "src/components/form-builder/designer/designer-containers.css": 2,
+    "src/components/form-builder/designer/designer-outline.css": 2,
+    "src/components/form-builder/designer/designer-panel.css": 1,
+    "src/components/form-builder/designer/designer-props-extras.css": 5,
+    "src/components/form-builder/designer/designer-props.css": 2,
+    "src/components/form-builder/designer/designer-settings.css": 4,
+    "src/components/form-builder/designer/designer-shell.css": 4,
+    "src/components/form-builder/designer/designer-steps.css": 3,
+    "src/components/form-builder/designer/SavedFormsDrawer.css": 1,
+    "src/components/form-builder/form-target-collect-scoped.css": 1,
+    "src/components/form-builder/FormCollect.css": 3,
+    "src/components/form-builder/renderer/renderer-richtext-scoped.css": 1,
+    "src/components/form-builder/renderer/renderer-subform-scoped.css": 3,
+    "src/components/form-builder/renderer/richtext-toolbar-scoped.css": 1,
+    "src/components/route-planner/store-panel-scoped.css": 1
+  }
+}

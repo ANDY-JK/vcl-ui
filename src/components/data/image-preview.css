@@ -18,6 +18,16 @@
   --vcl-ipreview-scrim: rgba(0, 0, 0, 0.55);
   --vcl-ipreview-surface: rgba(20, 20, 22, 0.96);
   --vcl-ipreview-hairline: rgba(255, 255, 255, 0.06);
+  --vcl-ipreview-scrim-weak: rgba(0, 0, 0, 0.35);
+  --vcl-ipreview-shadow: rgba(0, 0, 0, 0.5);
+  /* 深色面上的文字三级与悬浮底：此前散在 26 行里逐处写死，改一档要改十几处 */
+  --vcl-ipreview-text-strong: rgba(255, 255, 255, 0.9);
+  --vcl-ipreview-text-muted: rgba(255, 255, 255, 0.55);
+  --vcl-ipreview-text-faint: rgba(255, 255, 255, 0.45);
+  --vcl-ipreview-on-dark-weak: rgba(255, 255, 255, 0.04);
+  --vcl-ipreview-on-dark: rgba(255, 255, 255, 0.1);
+  --vcl-ipreview-on-dark-strong: rgba(255, 255, 255, 0.15);
+  --vcl-ipreview-on-dark-press: rgba(255, 255, 255, 0.3);
 
   position: fixed;
   inset: 0;
@@ -39,8 +49,8 @@
   border-radius: var(--vcl-ipreview-radius);
   overflow: hidden;
   box-shadow:
-    0 var(--vcl-space-8px) clamp(28px, 5cqw, 40px) rgba(0, 0, 0, 0.5),
-    0 0 0 1px rgba(255, 255, 255, 0.08);
+    0 var(--vcl-space-8px) clamp(28px, 5cqw, 40px) var(--vcl-ipreview-shadow),
+    0 0 0 1px var(--vcl-ipreview-hairline);
   outline: none;
   container-type: inline-size;
   container-name: image-preview;
@@ -58,12 +68,12 @@
   min-height: var(--vcl-ipreview-header-height);
   padding: 0 var(--vcl-space-12px) 0 var(--vcl-space-16px);
   flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--vcl-ipreview-on-dark-weak);
   border-bottom: var(--vcl-border-w) solid var(--vcl-ipreview-hairline);
 }
 .ip-title {
   font-size: var(--vcl-ctrl-font-size);
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--vcl-ipreview-text-strong);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -77,7 +87,7 @@
 }
 .ip-counter-header {
   font-size: var(--vcl-ctrl-font-size);
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--vcl-ipreview-text-muted);
   white-space: nowrap;
 }
 .ip-hdr-btn {
@@ -86,19 +96,27 @@
   border: none;
   border-radius: var(--vcl-radius-md);
   background: transparent;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--vcl-ipreview-text-muted);
   font-size: var(--vcl-font-22);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, width var(--vcl-duration-fast) ease, height var(--vcl-duration-fast) ease;
+  transition:
+    color var(--vcl-duration-fast) ease,
+    background-color var(--vcl-duration-fast) ease,
+    border-color var(--vcl-duration-fast) ease,
+    box-shadow var(--vcl-duration-fast) ease,
+    opacity var(--vcl-duration-fast) ease,
+    transform var(--vcl-duration-fast) ease,
+    width var(--vcl-duration-fast) ease,
+    height var(--vcl-duration-fast) ease;
 }
 @media (hover: hover) {
   .ip-hdr-btn:hover,
   .ip-hdr-btn.active {
     color: var(--vcl-color-text-inverse);
-    background: rgba(255, 255, 255, 0.12);
+    background: var(--vcl-ipreview-on-dark);
   }
 }
 /* 按下：深色浮层上的钮，悬停已换底色，按下用透明度压一档做独立反馈（契约 §7） */
@@ -113,7 +131,7 @@
   min-height: var(--vcl-touch-target);
   border: none;
   border-radius: var(--vcl-radius-circle);
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--vcl-ipreview-on-dark-strong);
   color: var(--vcl-color-text-inverse);
   font-size: var(--vcl-font-22);
   cursor: pointer;
@@ -124,7 +142,7 @@
 }
 @media (hover: hover) {
   .ip-close:hover {
-    background: rgba(255, 255, 255, 0.3);
+    background: var(--vcl-ipreview-on-dark-press);
   }
 }
 .ip-close:active {
@@ -214,7 +232,7 @@
 .ip-spinner {
   width: clamp(32px * var(--vcl-scale), 5cqw, 40px * var(--vcl-scale));
   height: clamp(32px * var(--vcl-scale), 5cqw, 40px * var(--vcl-scale));
-  border: calc(3px * var(--vcl-scale)) solid rgba(255, 255, 255, 0.2);
+  border: calc(3px * var(--vcl-scale)) solid var(--vcl-ipreview-on-dark-strong);
   border-top-color: var(--vcl-color-text-inverse);
   border-radius: var(--vcl-radius-circle);
   animation: ip-spin 0.8s linear infinite;
@@ -225,7 +243,7 @@
   }
 }
 .ip-error {
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--vcl-ipreview-text-muted);
   font-size: var(--vcl-ctrl-font-size);
 }
 
@@ -242,7 +260,7 @@
   min-height: var(--vcl-touch-target);
   border: none;
   border-radius: var(--vcl-radius-circle);
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--vcl-ipreview-on-dark);
   color: var(--vcl-color-text-inverse);
   font-size: calc(26px * var(--vcl-scale));
   cursor: pointer;
@@ -271,11 +289,11 @@
 }
 @media (hover: hover) {
   .ip-arrow:hover {
-    background: rgba(255, 255, 255, 0.25);
+    background: var(--vcl-ipreview-on-dark-press);
   }
 }
 .ip-arrow:active:not(:disabled) {
-  background: rgba(255, 255, 255, 0.35);
+  background: var(--vcl-ipreview-on-dark-press);
 }
 .ip-arrow:disabled {
   opacity: 0.15;
@@ -295,18 +313,18 @@
   overflow-y: auto;
   overflow-x: hidden;
   padding: var(--vcl-space-8px) var(--vcl-space-4px);
-  background: rgba(0, 0, 0, 0.35);
+  background: var(--vcl-ipreview-scrim-weak);
   display: flex;
   flex-direction: column;
   gap: var(--vcl-space-8px);
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+  scrollbar-color: var(--vcl-ipreview-on-dark-strong) transparent;
 }
 .ip-thumbs::-webkit-scrollbar {
   width: var(--vcl-space-4px);
 }
 .ip-thumbs::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--vcl-ipreview-on-dark-strong);
   border-radius: var(--vcl-radius-sm);
 }
 .ip-thumb {
@@ -336,7 +354,7 @@
 @media (hover: hover) {
   .ip-thumb:hover {
     opacity: 0.85;
-    border-color: rgba(255, 255, 255, 0.3);
+    border-color: var(--vcl-ipreview-on-dark-press);
   }
 }
 /* 按下：比悬停的不透明度（0.85）再压一档（契约 §7） */
@@ -356,7 +374,7 @@
 }
 .ip-thumb-label {
   font-size: var(--vcl-font-13);
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--vcl-ipreview-text-muted);
   padding: var(--vcl-space-4px);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -367,7 +385,7 @@
   flex-shrink: 0;
 }
 .ip-thumb.active .ip-thumb-label {
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--vcl-ipreview-text-strong);
 }
 
 /* ===== 底部工具栏 ===== */
@@ -383,7 +401,7 @@
   height: var(--vcl-ipreview-toolbar-height);
   padding: 0 var(--vcl-space-16px);
   flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--vcl-ipreview-on-dark-weak);
   border-top: var(--vcl-border-w) solid var(--vcl-ipreview-hairline);
   /* 按钮多、窄屏放不下：横向滚动而不是被裁掉（被裁掉的按钮点不到） */
   overflow-x: auto;
@@ -406,7 +424,7 @@
   flex-shrink: 0;
   border: none;
   border-radius: var(--vcl-radius-circle);
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--vcl-ipreview-on-dark);
   color: var(--vcl-color-text-inverse);
   font-size: var(--vcl-font-15);
   cursor: pointer;
@@ -417,23 +435,23 @@
 }
 @media (hover: hover) {
   .ip-toolbar > button:hover {
-    background: rgba(255, 255, 255, 0.25);
+    background: var(--vcl-ipreview-on-dark-press);
   }
 }
 .ip-toolbar > button:active {
   opacity: 0.82;
 }
 .ip-toolbar > button.active {
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--vcl-ipreview-on-dark-press);
 }
 .ip-toolbar-sep {
   width: 1px;
   height: clamp(16px * var(--vcl-scale), 3cqw, 20px * var(--vcl-scale));
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--vcl-ipreview-on-dark-strong);
   margin: 0 var(--vcl-space-4px);
 }
 .ip-counter {
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--vcl-ipreview-text-faint);
   font-size: var(--vcl-ctrl-font-size);
   margin: 0 var(--vcl-space-8px);
 }
@@ -536,10 +554,10 @@
     flex-direction: row;
     overflow-x: auto;
     overflow-y: hidden;
-    background: rgba(0, 0, 0, 0.55);
+    background: var(--vcl-ipreview-scrim);
     padding: var(--vcl-space-8px);
     gap: var(--vcl-space-8px);
-    border-top: var(--vcl-border-w) solid rgba(255, 255, 255, 0.06);
+    border-top: var(--vcl-border-w) solid var(--vcl-ipreview-hairline);
   }
   .ip-thumb {
     width: clamp(64px * var(--vcl-scale), 8cqw, 84px * var(--vcl-scale));

@@ -11,6 +11,7 @@
 <script setup lang="ts">
 import Loading from '@/components/feedback/Loading.vue'
 import type { FormField } from '../types'
+import { toSizeToken } from '../_internal/size-token'
 
 const props = defineProps<{
   /** 字段定义（可选 variant/size 覆盖） */
@@ -19,7 +20,9 @@ const props = defineProps<{
 
 const variant = (): 'spinner' | 'skeleton' =>
   (props.field as { loadingVariant?: 'spinner' | 'skeleton' }).loadingVariant ?? 'spinner'
-const size = (): 'sm' | 'md' | 'lg' => (props.field as { size?: 'sm' | 'md' | 'lg' }).size ?? 'md'
+// 尺寸走统一归一化：持久化数据可能带 small/default/large，Loading 只认 sm/md/lg，
+// 原样强转会渲染出不存在的 spinner-small 类名（设置不生效且不报错）。
+const size = () => toSizeToken((props.field as { size?: unknown }).size)
 </script>
 
 <template>

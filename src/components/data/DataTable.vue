@@ -50,7 +50,7 @@ import { useFillHandleDrag } from './composables/useFillHandleDrag'
 import { useTableFullscreenOrchestration } from './composables/useTableFullscreenOrchestration'
 // 矩形选区的指针编排（长按判定/拖拽阈值/边缘自动滚动/click 抑制）—— M3 第十二刀下沉
 import { useRangePointer } from './composables/useRangePointer'
-import './composables/data-table-global.css'
+import './data-table-global.css'
 import { sanitizeHTML } from '../_internal/sanitize'
 import { BP_MD } from '@/components/_internal/breakpoints'
 import {
@@ -2671,4 +2671,4 @@ provideDataTableContext({
 </template>
 
 <style src="../_internal/scroll-edge.css"></style>
-<style src="./composables/data-table-scoped.css" scoped></style>
+<style src="./data-table-scoped.css" scoped></style>

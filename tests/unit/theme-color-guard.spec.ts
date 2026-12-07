@@ -391,7 +391,7 @@ describe('主题适配护栏 · 实心语义底色与白字对比度', () => {
 // 曾把**所有**选中统一改成紫色 → 失去区分能力，被用户判为「搞错了」。
 // 本用例锁住分色方向，防止回退成「一律同色」。
 describe('主题适配护栏 · 表格选中按可编辑性分色', () => {
-  const scoped = readFileSync(join(SRC, 'components', 'data', 'composables', 'data-table-scoped.css'), 'utf8')
+  const scoped = readFileSync(join(SRC, 'components', 'data', 'data-table-scoped.css'), 'utf8')
 
   /** 取某选择器规则块的声明文本。
    *  ⚠️ 不能只用 indexOf(selector)：`td.cell-selected {` 与 `td.cell-selected:not(...)` 会互相干扰，
