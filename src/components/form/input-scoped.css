@@ -150,6 +150,11 @@
   border: none;
   background: transparent;
   font-size: var(--vcl-ctrl-font-size);
+  /* 2026-12-10 用户复判「控件内文字偏上/偏下」：原生单行 input 的文字基线会被
+     整像素吸附，line-height 等于盒高时正文实测仍偏低 1.0~1.5px（1228/1440/1680 三档）。
+     把行盒抬高 2px 后文字上移半行、四个宽度（1228/1440/1680/1920）偏差全部收到 ±0.5px。
+     行高不参与 input 盒高（height 已定），不影响布局。 */
+  line-height: calc(var(--vcl-input-height) + 2px);
   color: var(--vcl-color-text);
   outline: none;
 }
@@ -158,7 +163,7 @@
 }
 
 /* 触屏：输入框整体提到触控热区下限（44px）—— 纯输入型控件，放大视觉是合理的 */
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 768px) {
   .fl-wrap {
     min-height: var(--vcl-touch-target);
   }

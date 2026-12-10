@@ -108,6 +108,18 @@ describe('Select · 搜索过滤', () => {
     expect(w.find('.panel-status').exists()).toBe(true)
     expect(w.find('.panel-status').text()).toContain('不存在的城市')
   })
+
+  it('拼音搜索按 label 命中，不被 value 的拼音带偏（sh 不应显示全部城市）', async () => {
+    // 用户 2026-12-10 实测：城市 value 是「北京市」，拼音含 shi；label 与 value 并集
+    // 会让 "sh" 命中全部城市。现在 label 有命中就不再回退 value。
+    const w = mountSelect()
+    const input = w.find('input.trigger-input')
+    await input.trigger('click')
+    await input.setValue('sh')
+    await waitSearch()
+    const labels = w.findAll('.panel-item .item-label').map((n) => n.text())
+    expect(labels).toEqual(['上海', '深圳'])
+  })
 })
 
 describe('Select · 键盘导航', () => {

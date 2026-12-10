@@ -459,9 +459,12 @@ describe('DataTableToolbar · 窄屏单排横向滚动契约', () => {
     // filter-chip 不被压缩（nowrap 工具栏下否则文字竖排/撑高）
     expect(css).toMatch(/\.filter-chip\s*\{[^}]*flex-shrink:\s*0/)
 
-    // 44px 热区保留：工具栏按钮通过 --vcl-touch-target 保留 min-height/min-width
+    // 热区保留：桌面视觉盒走 --vcl-dt-toolbar-btn-h（24px × scale）跟随分辨率，
+    // 24/44px 点按区由 ::after + --vcl-touch-target 承担（2026-12-10 用户复判：
+    // 原来的固定 min-height 会把工具栏按钮钉死在 24px，1100→1920 不跟随缩放）。
     expect(css).toContain('--vcl-touch-target')
-    expect(css).toMatch(/\.toolbar-export-btn[\s\S]*?min-height:\s*var\(--vcl-touch-target\)/)
+    expect(css).toMatch(/\.toolbar-export-btn\s*\{[^}]*height:\s*var\(--vcl-dt-toolbar-btn-h\)/)
+    expect(css).toMatch(/\.toolbar-export-btn::after\s*\{[^}]*var\(--vcl-touch-target\)/)
 
     w.unmount()
   })

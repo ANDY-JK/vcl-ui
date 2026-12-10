@@ -247,7 +247,18 @@ function onChartReady(inst: ECharts) {
         />
       </div>
       <div v-if="showTableLocal" class="ct-table" :style="{ width: tableWidth }">
-        <DataTable :columns="columns" :data="tableData" :row-key="rowKey" :striped="true" dense auto-height />
+        <!-- cardBreakpoint 必须跟表格自己的最小可用宽走：表格区恒为宿主的 (1-chartRatio)，
+             默认的 BP_MD=768（近全宽表才该用的值）在这里永远进不去表格模式，表头整行不渲染。
+             传 tableMinWidth 后只在容器真的窄于「每列 60px」时才落卡片视图 -->
+        <DataTable
+          :columns="columns"
+          :data="tableData"
+          :row-key="rowKey"
+          :striped="true"
+          :card-breakpoint="tableMinWidth"
+          dense
+          auto-height
+        />
       </div>
     </div>
 

@@ -869,7 +869,7 @@ onUnmounted(() => {
 <style scoped>
 .cc-wrap {
   padding: calc(16px * var(--vcl-scale));
-  max-width: 1200px;
+  max-width: calc(1200px * var(--vcl-scale));
   margin: 0 auto;
 }
 

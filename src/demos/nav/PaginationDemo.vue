@@ -41,11 +41,34 @@ const page2 = ref(3)
     <Card title="Props" title-as="h2">
       <table style="width: 100%; font-size: calc(13px * var(--vcl-scale)); border-collapse: collapse">
         <tbody>
+          <!-- 表头 CJK 字面盒在 normal 行高下贴内容盒顶、盈余全落在字下方（窄档实测墨迹偏上 1.3px）：
+               上下内距各让 0.5px 把字移回单元格中心，行高/总内距不变。Prop 是拉丁字面盒，不加这半像素。 -->
           <tr style="border-bottom: 2px solid var(--vcl-color-border); text-align: left">
             <th style="padding: calc(4px * var(--vcl-scale)) calc(8px * var(--vcl-scale))">Prop</th>
-            <th style="padding: calc(4px * var(--vcl-scale)) calc(8px * var(--vcl-scale))">类型</th>
-            <th style="padding: calc(4px * var(--vcl-scale)) calc(8px * var(--vcl-scale))">默认</th>
-            <th style="padding: calc(4px * var(--vcl-scale)) calc(8px * var(--vcl-scale))">说明</th>
+            <th
+              style="
+                padding: calc(4px * var(--vcl-scale) + 0.5px) calc(8px * var(--vcl-scale))
+                  calc(4px * var(--vcl-scale) - 0.5px);
+              "
+            >
+              类型
+            </th>
+            <th
+              style="
+                padding: calc(4px * var(--vcl-scale) + 0.5px) calc(8px * var(--vcl-scale))
+                  calc(4px * var(--vcl-scale) - 0.5px);
+              "
+            >
+              默认
+            </th>
+            <th
+              style="
+                padding: calc(4px * var(--vcl-scale) + 0.5px) calc(8px * var(--vcl-scale))
+                  calc(4px * var(--vcl-scale) - 0.5px);
+              "
+            >
+              说明
+            </th>
           </tr>
           <tr>
             <td><code>modelValue</code></td>

@@ -27,12 +27,28 @@ const _AUTOFIT_DEBOUNCE_MS = 200
 // 表头图标尺寸常量（与 IconSvg size="sm" 对齐）
 const SORT_ARROW_W = 24 // 排序箭头图标 16 + sort-arrows padding 左右各 4
 const FILTER_ICON_W = 24 // 筛选图标宽
-const ICON_GAP = 2 // 标题→图标间距（对齐 .th-inner gap）
+const ICON_GAP = 2 // 标题→图标间距（对齐 .th-inner gap 的既有口径，改动会移动表头最小宽基线 71）
 const FILTER_GAP = 0 // 图标间微间距
 /** 全局列宽下限：任何路径写入的列宽都不低于此值（表头最小宽是逐列动态底线，
  *  这是兜底常数）——拖拽、双击自适应、autoFit 压缩、固定列偏移回退四处同口径，
  *  修复前拖拽/双击缺 60 下限，短标题列（关排序筛选）能写到 35px，与压缩口径分裂 */
 const GLOBAL_MIN_COL_W = 60
+
+/** 勾选列设计宽（scale=1 时的值）：与 CSS 的 `.th/.td-checkbox` 宽度公式
+ *  `max(24px, 40px*scale*zoomX)` 同源——24px 是 .dt-check-wrap 触控热区的恒定下限
+ *  （a11y-target，不随 scale / zoom 缩），低于 0.6 档时列宽托底 24px。CSS 改这条公式时这里必须同步。 */
+const CHECKBOX_COL_W = 40
+/** 勾选列渲染宽下限 = .dt-check-wrap 的 24px 热区（渲染像素，不随 scale / zoomX 缩） */
+const CHECKBOX_MIN_W = 24
+
+/** 勾选列的 sticky 起点（设计像素）：模板会再乘 zoomX，而 CSS 的 24px 地板是渲染像素、
+ *  不随 zoomX 缩，所以起点要折回设计像素 —— max(24/zoomX, 40*scale)，×zoomX 后
+ *  = max(24, 40*scale*zoomX)，与 `.th-checkbox/.td-checkbox` 的 width 公式逐字同口径。
+ *  此前用设计常量 40，窄档（scale 0.55 时列宽 24px）与记录序号列之间留出一段「空隙」，
+ *  横向滚动/分辨率越低越明显。 */
+function checkboxStickyW(scale: number, zoomX = 1): number {
+  return Math.max(CHECKBOX_MIN_W / zoomX, CHECKBOX_COL_W * scale)
+}
 
 export function useTableColumns(
   props: {
@@ -47,6 +63,8 @@ export function useTableColumns(
   tableWrapRef: Ref<HTMLElement | null>,
   displayData: ComputedRef<TableRow[]>,
   actionsWidth?: ComputedRef<number>,
+  /** 表格缩放（DataTable 的 _zoomX）：勾选列起点要折回设计像素，见 checkboxStickyW */
+  zoomX?: Ref<number>,
 ) {
   // --- 列显隐 ---
   const hiddenColumns = ref<Set<string>>(new Set())
@@ -205,7 +223,10 @@ export function useTableColumns(
   // --- 固定列偏移 ---
   const fixedLeftOffsets = computed(() => {
     const map: Record<string, number> = {}
-    let offset = props.selectable ? 40 : 0
+    // 勾选列 sticky 起点 = max(24/zoomX, 40*scale)，×zoomX 后与 CSS 列宽公式
+    // max(24px, 40px*scale*zoomX) 同口径（resize 时 _onWindowResize 刷新 _vclScale 后重算，
+    // 见 DataTable.vue）；设计常量 40 只在 scale=1 时成立
+    let offset = props.selectable ? checkboxStickyW(readVclScale(), zoomX?.value ?? 1) : 0
     for (const col of displayColumns.value) {
       if (isColumnFixed(col) === 'left') {
         map[col.key] = offset
@@ -248,7 +269,10 @@ export function useTableColumns(
     let w = textW
     if (col.sortable !== false || col.filterable !== false) w += ICON_GAP * s
     if (col.sortable !== false) w += SORT_ARROW_W * s
-    if (col.filterable !== false) w += (FILTER_GAP + FILTER_ICON_W) * s
+    // 筛选图标渲染宽 = max(24, FILTER_ICON_W*s)：.th-filter-icon 的 min-width/min-height 锁 24px
+    // （WCAG 2.5.8 触控热区，不随 --vcl-scale 缩），设计值 24*s 在 s<1 时低于该下限。
+    // 按渲染值计宽，窄列才不会把标题挤得省略截断（居中/右对齐整组贴边时尤甚）。
+    if (col.filterable !== false) w += FILTER_GAP * s + Math.max(24, FILTER_ICON_W * s)
     return Math.ceil(w + 21 * s) // TH padding 10px×2 + flex 子像素舍入 1px（同样乘 --vcl-scale）
   }
 
@@ -290,8 +314,9 @@ export function useTableColumns(
     const cols = visibleColumns.value
     if (cols.length === 0) return
 
-    // 扣掉元素边框/间距 + 复选框列宽
-    const selectW = props.selectable ? 40 : 0
+    // 扣掉元素边框/间距 + 复选框列宽（列渲染宽 = max(24, 40·scale·zoomX)，
+    // 与 `.th/.td-checkbox` CSS 公式同口径，见 checkboxStickyW 注释：此处要渲染值故再 ×zoomX）
+    const selectW = props.selectable ? checkboxStickyW(readVclScale(), zoomX?.value ?? 1) * (zoomX?.value ?? 1) : 0
     const actionsW = actionsWidth?.value ?? 0
     const borderOverhead = (props.bordered ? cols.length + 4 : 0) + 8
     const usableW = containerW - borderOverhead - selectW - actionsW
@@ -441,9 +466,14 @@ export function useTableColumns(
 
   const isCardView = computed(() => {
     if (!props.cardBreakpoint || props.cardBreakpoint <= 0) return false
+    // 断点按设计像素声明（BP_MD=768），而容器实测是渲染像素：整体缩放后两者差一个
+    // --vcl-scale。不折算的话，1100 档（0.55）会把「设计宽 768 以上、完全放得下表」的
+    // 容器（渲染 422px 起）误判成窄容器 —— 弹窗里的表在 1100 变卡片、1920 又变回表格，
+    // 同一界面两种形态。× scale 后判定与设计口径一致，各分辨率表现相同。
+    const bp = props.cardBreakpoint * readVclScale()
     const cw = _containerWidth.value
-    if (cw > 0) return cw < props.cardBreakpoint
-    return _windowWidth.value < props.cardBreakpoint
+    if (cw > 0) return cw < bp
+    return _windowWidth.value < bp
   })
 
   /** 写入容器宽；返回是否真的变了（变了才需要重算列宽） */

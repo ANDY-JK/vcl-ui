@@ -17,6 +17,22 @@ describe('usePinyinSearch', () => {
     expect(matchPinyin('北京', '上海')).toBe(false)
   })
 
+  it('matchPinyin 日期/编号只认子串，不做子序列模糊（2026-12-10 用户实测「筛选不准」）', () => {
+    // pinyin-pro match() 是子序列匹配：2024-01 曾误命中 2024-03-15
+    expect(matchPinyin('2024-03-15', '2024-01')).toBe(false)
+    expect(matchPinyin('2024-01-10', '2024-01')).toBe(true)
+    expect(matchPinyin('2024-03-15', '2024-03')).toBe(true)
+    expect(matchPinyin('SKU-1001', '1002')).toBe(false)
+    expect(matchPinyin('SKU-1001', '1001')).toBe(true)
+  })
+
+  it('matchPinyin 中文拼音只认全拼/首字母包含，不做跨音节子序列', () => {
+    expect(matchPinyin('研发部', 'yan')).toBe(true)
+    expect(matchPinyin('研发部', 'yanfa')).toBe(true)
+    expect(matchPinyin('研发部', 'yf')).toBe(true)
+    expect(matchPinyin('研发部', 'yfa')).toBe(false)
+  })
+
   it('createPinyinMatcher 文本匹配', () => {
     const matcher = createPinyinMatcher(() => true)
     expect(matcher.match('北京', '北京')).toBe(true)

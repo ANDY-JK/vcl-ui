@@ -24,7 +24,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--vcl-color-primary) 0%, var(--vcl-login-grad-mid) 50%, var(--vcl-login-grad-end) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--vcl-color-primary) 0%,
+    var(--vcl-login-grad-mid) 50%,
+    var(--vcl-login-grad-end) 100%
+  );
   padding: var(--vcl-space-20px);
   position: relative;
   overflow-x: hidden;
@@ -242,15 +247,23 @@
   justify-content: center;
   color: var(--vcl-color-text-inverse);
   background: var(--vcl-color-surface);
-  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, width var(--vcl-duration-fast) ease, height var(--vcl-duration-fast) ease;
+  transition:
+    color var(--vcl-duration-fast) ease,
+    background-color var(--vcl-duration-fast) ease,
+    border-color var(--vcl-duration-fast) ease,
+    box-shadow var(--vcl-duration-fast) ease,
+    opacity var(--vcl-duration-fast) ease,
+    transform var(--vcl-duration-fast) ease,
+    width var(--vcl-duration-fast) ease,
+    height var(--vcl-duration-fast) ease;
 }
 .checkbox-icon.checked {
   background: var(--vcl-color-primary);
   border-color: var(--vcl-color-primary);
 }
 .forgot-password {
-  /* 触屏热区：链接按钮只有一行文字（22px 高）；min-height 优先级高于 height，桌面视觉不变 */
-  min-height: var(--vcl-touch-target);
+  /* 2026-12-10：文字链接不再固定 24px 高（会把整行撑高且不随分辨率变）；
+     桌面视觉只跟字号/行高走，触屏 44px 由 @media 兜。 */
   color: var(--vcl-color-primary-on-surface);
   text-decoration: none;
   font-weight: 500;
@@ -283,7 +296,14 @@
   border-radius: var(--vcl-radius-md);
   background: var(--vcl-color-surface);
   cursor: pointer;
-  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
+  transition:
+    color var(--vcl-duration-fast) ease,
+    background-color var(--vcl-duration-fast) ease,
+    border-color var(--vcl-duration-fast) ease,
+    box-shadow var(--vcl-duration-fast) ease,
+    opacity var(--vcl-duration-fast) ease,
+    transform var(--vcl-duration-fast) ease,
+    padding var(--vcl-duration-fast) ease;
   user-select: none;
   font-family: inherit;
 }
@@ -315,8 +335,7 @@
   padding-top: var(--vcl-space-24px);
 }
 .register-link {
-  /* 触屏热区：链接按钮只有一行文字（22px 高）；min-height 优先级高于 height，桌面视觉不变 */
-  min-height: var(--vcl-touch-target);
+  /* 2026-12-10：文字链接不再固定 24px 高（同 .forgot-password） */
   color: var(--vcl-color-primary-on-surface);
   text-decoration: none;
   font-weight: 500;
@@ -326,6 +345,12 @@
   cursor: pointer;
   font-size: inherit;
   line-height: inherit;
+}
+@media (pointer: coarse), (max-width: 768px) {
+  .forgot-password,
+  .register-link {
+    min-height: var(--vcl-touch-target);
+  }
 }
 @media (hover: hover) {
   .register-link:hover {

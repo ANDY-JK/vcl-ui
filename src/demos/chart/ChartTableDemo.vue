@@ -568,12 +568,13 @@ const trendData = computed(() => {
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.12s;
-  /* 筛选芯片是真实控件：窄屏/触屏下热区撑到 44px（桌面视觉不变）。
+  /* 筛选芯片是真实控件：桌面按设计高 24px × scale 跟随分辨率（原固定 24px，
+     0.55~0.9 档高度不变），触屏 44px 由 @media 兜。
      等宽弹性基准：390px 下 6 个维度以前排成 4+1+1，最后两个孤零零各占一行，
      给 flex 基准后变成 3+3，按钮铺满行宽而不是散落。 */
   flex: 1 1 calc(88px * var(--vcl-scale));
   min-width: calc(88px * var(--vcl-scale));
-  min-height: var(--vcl-touch-target);
+  min-height: calc(24px * var(--vcl-scale));
 }
 .pill:hover {
   border-color: var(--vcl-color-primary-solid);
@@ -603,8 +604,8 @@ const trendData = computed(() => {
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.12s;
-  /* 窄屏/触屏热区 44px（桌面视觉不变） */
-  min-height: var(--vcl-touch-target);
+  /* 桌面按设计高 24px × scale 跟随分辨率，触屏 44px 由文件末尾 @media 兜 */
+  min-height: calc(24px * var(--vcl-scale));
 }
 .tbl-toggle:hover {
   border-color: var(--vcl-color-primary-solid);
@@ -676,11 +677,18 @@ const trendData = computed(() => {
   background: var(--vcl-color-bg);
   font-size: calc(10px * var(--vcl-scale));
   cursor: pointer;
-  /* 窄屏/触屏热区 44px（桌面视觉不变） */
-  min-height: var(--vcl-touch-target);
+  /* 桌面按设计高 24px × scale 跟随分辨率，触屏 44px 由文件末尾 @media 兜 */
+  min-height: calc(24px * var(--vcl-scale));
 }
 .gr-toggle.on {
   background: var(--vcl-color-primary-solid);
   color: #fff;
+}
+@media (pointer: coarse) {
+  .pill,
+  .tbl-toggle,
+  .gr-toggle {
+    min-height: var(--vcl-touch-target);
+  }
 }
 </style>

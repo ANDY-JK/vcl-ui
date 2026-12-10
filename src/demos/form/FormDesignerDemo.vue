@@ -78,7 +78,7 @@ const configPreview = computed(() => {
       </RouterLink>
     </p>
 
-    <FormDesigner v-model:nodes="nodes" v-model:meta="meta" height="560px" />
+    <FormDesigner v-model:nodes="nodes" v-model:meta="meta" height="calc(560px * var(--vcl-scale))" />
 
     <h2 class="fd-demo-sub">① 设计器产出的配置（这就是要存库的东西）</h2>
     <p class="fd-demo-note">
@@ -121,7 +121,9 @@ const configPreview = computed(() => {
   overflow: auto;
   padding: var(--vcl-space-12px);
   border-radius: calc(6px * var(--vcl-scale));
-  background: var(--vcl-color-fill-quaternary, #f6f8fa);
+  /* 2026-12-11 修：--vcl-color-fill-quaternary 不存在，fallback #f6f8fa 在暗色下仍是浅底，
+     浅色文字压浅底对比度 1.12（axe 暗色值守红）。改用双主题都存在的 bg-alt。 */
+  background: var(--vcl-color-bg-alt);
   border: 1px solid var(--vcl-color-border, #e5e7eb);
   font-size: calc(12px * var(--vcl-scale));
   line-height: 1.6;

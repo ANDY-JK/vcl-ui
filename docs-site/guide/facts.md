@@ -50,7 +50,7 @@ title: 事实清单（自动生成）
 
 | 事实 | 值 |
 | --- | --- |
-| 整链步数 | **56** |
+| 整链步数 | **57** |
 
 步清单（顺序即执行顺序）：
 
@@ -77,39 +77,40 @@ title: 事实清单（自动生成）
 21. `check:demo-routes`
 22. `check:gate-wiring`
 23. `check:css-tokens`
-24. `check:contrast`
-25. `check:css-breakpoints`
-26. `check:responsive`
-27. `check:css-fonts`
-28. `check:css-scale`
-29. `check:type-tokens`
-30. `check:offline`
-31. `check:i18n`
-32. `check:demo-props`
-33. `check:error-demo`
-34. `check:template-statements`
-35. `check:vendor-data`
-36. `check:vendor-vulns`
-37. `check:deps`
-38. `test:unit`
-39. `check:console-noise`
-40. `bench:check`
-41. `check:coverage-domains`
-42. `build`
-43. `smoke:entries`
-44. `verify:pkg`
-45. `check:licenses`
-46. `check:release-consistency`
-47. `docs:build`
-48. `check:docs`
-49. `check:doc-completeness`
-50. `gen:facts`
-51. `check:facts`
-52. `check:chain-doc`
-53. `check:tech-debt`
-54. `check:rtl`
-55. `check:rtl-semantics`
-56. `test:e2e`
+24. `check:hardcoded-colors`
+25. `check:contrast`
+26. `check:css-breakpoints`
+27. `check:responsive`
+28. `check:css-fonts`
+29. `check:css-scale`
+30. `check:type-tokens`
+31. `check:offline`
+32. `check:i18n`
+33. `check:demo-props`
+34. `check:error-demo`
+35. `check:template-statements`
+36. `check:vendor-data`
+37. `check:vendor-vulns`
+38. `check:deps`
+39. `test:unit`
+40. `check:console-noise`
+41. `bench:check`
+42. `check:coverage-domains`
+43. `build`
+44. `smoke:entries`
+45. `verify:pkg`
+46. `check:licenses`
+47. `check:release-consistency`
+48. `docs:build`
+49. `check:docs`
+50. `check:doc-completeness`
+51. `gen:facts`
+52. `check:facts`
+53. `check:chain-doc`
+54. `check:tech-debt`
+55. `check:rtl`
+56. `check:rtl-semantics`
+57. `test:e2e`
 
 ## 测试规模（读自最近一次整链留痕）
 

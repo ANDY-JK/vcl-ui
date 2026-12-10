@@ -4,13 +4,13 @@
      --vcl-dt-surface        表格外框底色（默认 surface，跟随主题）
      --vcl-dt-radius         表格外框圆角（默认 12px）
      --vcl-dt-shadow         表格外框阴影（默认 sm）
-     --vcl-dt-header-pad-y   表头纵向内距（默认 10px）
+     --vcl-dt-header-pad-y   表头纵向内距（默认 8px）
      --vcl-dt-cell-pad-y     单元格纵向内距（默认 8px）
      --vcl-dt-cell-pad-x     单元格横向内距（默认 10px） */
   --vcl-dt-surface: var(--vcl-color-surface);
   --vcl-dt-radius: var(--vcl-radius-lg);
   --vcl-dt-shadow: var(--vcl-shadow-sm);
-  --vcl-dt-header-pad-y: var(--vcl-space-10px);
+  --vcl-dt-header-pad-y: var(--vcl-space-8px);
   --vcl-dt-cell-pad-y: var(--vcl-space-8px);
   --vcl-dt-cell-pad-x: var(--vcl-space-10px);
 
@@ -206,45 +206,30 @@ thead th {
   user-select: none;
 }
 
+/* 有排序/筛选图标：标题区占满「图标区之外的剩余宽度」，文字按列对齐，
+   图标区恒贴列右缘（用户定案：文字左/中/右随意，排序筛选必须靠右）。
+   gap 归零——图标自身已有左右 4px 内边距，再叠 flex gap 会超出 JS 侧
+   headerMinW 的 ICON_GAP 预算，窄列标题凭空多出省略号。 */
+.th-inner.has-actions {
+  gap: 0;
+}
 .th-title {
+  /* 占满图标区之外的剩余宽度：标题文字对齐由下面 th-align-* 决定，
+     图标区不再跟着文字跑，始终锚在列右缘 */
+  flex: 1 1 auto;
   white-space: nowrap;
   min-width: 0;
+  /* 列被拖窄/容器封顶时标题省略号截断，不溢出进右侧图标区（flex 子项 min-width:0 允许收缩） */
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* 居中/右对齐列：图标绝对定位、脱离 flex 流，标题按 th 的 text-align 真正居中/贴右对齐。
-   注意不能给 .th-inner 加 inline padding —— 那会把标题中心/右缘整体推离列内容对齐线。
-   居中列图标在右缘（文本为空时可容纳）；右对齐列图标移到左缘，避免压住右对齐的数字标题。 */
-th.th-align-center .th-inner.has-actions,
-th.th-align-right .th-inner.has-actions {
-  position: relative;
-  gap: 0;
+/* 标题文字按列对齐（只影响文字，不影响图标区位置） */
+th.th-align-center .th-inner.has-actions .th-title {
+  text-align: center;
 }
-th.th-align-center .th-inner.has-actions {
-  justify-content: center;
-}
-th.th-align-right .th-inner.has-actions {
-  justify-content: flex-end;
-}
-th.th-align-center .th-inner.has-actions .th-actions {
-  position: absolute;
-  inset-inline-end: 0;
-  margin-inline-start: 0;
-}
-th.th-align-right .th-inner.has-actions .th-actions {
-  position: absolute;
-  inset-inline-start: 0;
-  margin-inline-start: 0;
-}
-/* 左对齐列同理：图标区脱离 flex 流，标题真正贴内容左缘（此前被图标推开 28~29px）。 */
-th.th-align-left .th-inner.has-actions {
-  position: relative;
-  justify-content: flex-start;
-  gap: 0;
-}
-th.th-align-left .th-inner.has-actions .th-actions {
-  position: absolute;
-  inset-inline-end: 0;
-  margin-inline-start: 0;
+th.th-align-right .th-inner.has-actions .th-title {
+  text-align: right;
 }
 
 th.sortable {
@@ -371,8 +356,8 @@ tbody td {
 
 /* 紧凑模式 */
 .data-table.dense thead th {
-  padding-top: var(--vcl-space-8px);
-  padding-bottom: var(--vcl-space-8px);
+  padding-top: var(--vcl-space-6px);
+  padding-bottom: var(--vcl-space-6px);
 }
 .data-table.dense tbody td {
   padding-top: var(--vcl-space-4px);
@@ -829,8 +814,12 @@ td.cell-has-note {
 /* 选择框列 */
 .th-checkbox,
 .td-checkbox {
-  width: calc(var(--dt-checkbox-w, 40px * var(--vcl-scale)) * var(--dt-zoom-x, 1)) !important;
-  min-width: calc(var(--dt-checkbox-w, 40px * var(--vcl-scale)) * var(--dt-zoom-x, 1)) !important;
+  /* 热区 .dt-check-wrap 固定 24px 不缩（a11y-target）。此前列宽 = 40px*scale，
+     缩放地板 0.55 下只有 22px < 24px 热区 → 热区被单元格挤窄，勾选框视觉偏位、
+     与「记录序号」列之间出现一段空隙。列宽下限锁到 24px 与热区同口径；
+     大缩放档仍按 40px*scale 走，视觉不变。 */
+  width: max(24px, calc(var(--dt-checkbox-w, 40px * var(--vcl-scale)) * var(--dt-zoom-x, 1))) !important;
+  min-width: max(24px, calc(var(--dt-checkbox-w, 40px * var(--vcl-scale)) * var(--dt-zoom-x, 1))) !important;
   text-align: center !important;
   padding: 0 !important;
 }
@@ -845,11 +834,15 @@ td.cell-has-note {
   height: 24px;
   cursor: pointer;
 }
-/* touch-exempt: 热区由外层 .dt-check-wrap（24×24）承担，本元素只是视觉盒 */
+/* touch-exempt: 热区由外层 .dt-check-wrap（24×24）承担，本元素只是视觉盒。
+   但视觉盒不能跟着 --vcl-scale 一路缩到 8.8px（地板 0.55 时）——
+   8.8px 的方块在 24px 热区里居中，看起来「位置不对、四周一大圈空隙」。
+   给 12px 下限：比原 16px 略小，但在小缩放下仍是清楚可见的方框。 */
 .th-checkbox input,
 .td-checkbox input {
-  width: calc(16px * var(--vcl-scale));
-  height: calc(16px * var(--vcl-scale));
+  /* touch-exempt: 视觉盒由 .dt-check-wrap 的 24px 热区承担，这里只是 12px 方框 */
+  width: max(12px, calc(16px * var(--vcl-scale)));
+  height: max(12px, calc(16px * var(--vcl-scale)));
   min-width: 0;
   min-height: 0;
   margin: 0;
@@ -1154,12 +1147,14 @@ th.drag-over {
 }
 
 .row-action-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--vcl-space-4px);
   padding: var(--vcl-space-4px) var(--vcl-space-10px);
-  /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px，窄屏/触屏 44px */
-  min-height: var(--vcl-touch-target);
+  /* 2026-12-10：视觉盒按设计高 24px × scale（13.2~21.6px）跟随分辨率，
+     不再用固定 24px 钉死；24/44px 热区交给 ::after。 */
+  min-height: calc(24px * var(--vcl-scale));
   margin: 0 calc(3px * var(--vcl-scale));
   font-size: var(--vcl-font-12);
   line-height: 1;
@@ -1185,6 +1180,16 @@ th.drag-over {
     color: var(--vcl-color-primary-on-surface);
     background: var(--vcl-color-primary-light);
   }
+}
+.row-action-btn::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  /* a11y-target：热区是实际渲染值，不与 --vcl-scale 相乘 */
+  width: max(100%, var(--vcl-touch-target));
+  height: max(100%, var(--vcl-touch-target));
+  transform: translate(-50%, -50%);
 }
 
 /* 操作按钮变体 */

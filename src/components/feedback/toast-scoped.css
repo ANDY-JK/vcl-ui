@@ -35,18 +35,30 @@
   color: var(--vcl-color-text-secondary);
 }
 .toast-inline-close {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px，窄屏/触屏 44px */
-  min-width: var(--vcl-touch-target);
-  min-height: var(--vcl-touch-target);
+  /* 2026-12-10：视觉盒随 scale（原先固定 24px，不随分辨率变）；
+     热区由 ::after 撑到 --vcl-touch-target（桌面 24 / 触屏 44）。 */
+  width: calc(20px * var(--vcl-scale));
+  height: calc(20px * var(--vcl-scale));
   padding: var(--vcl-space-4px);
   border: none;
   background: transparent;
   color: var(--vcl-color-text-muted);
   cursor: pointer;
   border-radius: var(--vcl-radius-sm);
+}
+.toast-inline-close::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  /* a11y-target：热区是实际渲染值，不与 --vcl-scale 相乘 */
+  width: max(100%, var(--vcl-touch-target));
+  height: max(100%, var(--vcl-touch-target));
+  transform: translate(-50%, -50%);
 }
 @media (hover: hover) {
   .toast-inline-close:not(:disabled):hover {

@@ -39,11 +39,11 @@ const _colSettingsAbove = ref(false)
 const _colSettingsStyle = ref<Record<string, string>>({})
 const colSettingsRef = ref<HTMLElement | null>(null)
 const colSettingsAnchor = ref<HTMLElement | null>(null)
-// 面板宽度：380 → 480（2026-11-26 改版）。原型口径就是 ~480：
-// 新表头有 6 条列轨（勾选/排序/筛选/列名/宽度/顺序固定），380px 下列名列被压到只剩一个字。
-// ⚠️ 这是**设计尺寸**：实际渲染宽是 CSS 的 min(480px * var(--vcl-scale), 96vw)，
+// 面板宽度：380 → 480（2026-11-26）→ 600（2026-12-09 单行 7 轨后列名不再截断）。
+// ⚠️ 这是**设计尺寸**：实际渲染宽是 CSS 的 min(600px * var(--vcl-scale), 96vw)，
 // 定位算法必须按同一口径换算（floatingW 见 updateColSettingsPosition），否则左缘会多推。
-const _colSettingsWidth = 480
+// 两处数字必须同步：改这里要同步 data-table-global.css 的 --vcl-dt-colsettings-width。
+const _colSettingsWidth = 600
 let colSettingsViewportTimer: ReturnType<typeof setTimeout> | null = null
 /** 面板列列表：全部列（含隐藏列），按当前拖拽顺序 */
 const _settingsColumns = computed(() => sortColumnsByOrder(props.columns, _columnOrder.value))
@@ -141,6 +141,16 @@ function updateColSettingsPosition() {
         const nextTop = nextMaxH > room ? Math.max(curBand.top + 8, limit - nextMaxH) : curTop
         _colSettingsStyle.value = { ...final, top: `${nextTop}px`, maxHeight: `${nextMaxH}px` }
       }
+    }
+    // 横向兜底：定位时按「设计宽 × readVclScale()」预算的宽度，若视图宽度在打开瞬间
+    // 还在变化（分栏拖动 / IAB 面板展开动画），探针缓存会取到旧 scale，预算宽比实际渲染宽
+    // 小一截 → 左缘多推、右缘溢出（2026-12-10 IAB 实测 1285 > 1280）。这里直接量 DOM 实宽
+    // 再收口，不依赖任何缓存。
+    const actualW = el.getBoundingClientRect().width
+    const curLeft = parseFloat(String(_colSettingsStyle.value.left ?? '0'))
+    if (actualW > 0 && Number.isFinite(curLeft) && curLeft + actualW > curBand.right - 8) {
+      const clampedLeft = Math.max(curBand.left + 8, curBand.right - 8 - actualW)
+      _colSettingsStyle.value = { ..._colSettingsStyle.value, left: `${clampedLeft}px` }
     }
   })
 }

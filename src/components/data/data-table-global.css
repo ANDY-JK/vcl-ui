@@ -375,11 +375,15 @@
 /* ==================== 列设置面板 ==================== */
 .dt-col-settings {
   /* 可配置旋钮（L4，契约 §6）：面板被 Teleport 到 body，须在本规则自行声明
-     --vcl-dt-colsettings-width   面板宽度（默认 min(480px×scale, 96vw)）
+     --vcl-dt-colsettings-width   面板宽度（默认 min(600px×scale, 96vw)）
      --vcl-dt-colsettings-pad     面板内距（默认 10px）
      --vcl-dt-colsettings-gap     面板内纵向间距（默认 6px）
-     --vcl-dt-colsettings-radius  面板圆角（默认 8px） */
-  --vcl-dt-colsettings-width: min(480px * var(--vcl-scale), 96vw);
+     --vcl-dt-colsettings-radius  面板圆角（默认 8px）
+     600（原 480）：单行 7 轨布局下，480×scale 在 1100/1280 档把标题列压到
+     44~55px，3 个以上列名被省略号截断（用户 2026-12-09 复判「里面的内容」）。
+     600×scale 下标题列 ~83px@1100 / ~113px@1280，最长列名「工作内容及备注说明信息」
+     也完整显示；1920 档面板 540px，仍小于可用视口。 */
+  --vcl-dt-colsettings-width: min(600px * var(--vcl-scale), 96vw);
   --vcl-dt-colsettings-pad: var(--vcl-space-10px);
   --vcl-dt-colsettings-gap: var(--vcl-space-6px);
   --vcl-dt-colsettings-radius: var(--vcl-radius-md);
@@ -529,12 +533,17 @@
 }
 /* a11y-target：三个勾选列的轨宽 = 勾选框热区常量（24px，WCAG 2.5.8 实际渲染值），
    不参与缩放；其余列轨用 fr/auto 自适应。 */
-/* a11y-target：轨宽是热区常量（24px）+ 固定列宽；两行共用同一组列位，表头与行才对齐 */
-/* 面板宽是 min(480px * var(--vcl-scale), 96vw)，1024 视口内容宽仅 ~253px：
-   旧单行 7 轨（24×3 + 56 + 76 + 50 + 150 + 6 个 gap ≈ 424px）在 1024/1440/1920 全溢出，
-   「宽度 / 顺序 / 固定」被挤进不可见的横向滚动里。故把「顺序 / 固定」整段换到第二行铺满，
-   任何视口都不裁列，用户点得到固定/取消固定。轨宽仍走 --vcl-scale（24px 三勾选轨为
-   a11y 常量，见上方标记）。 */
+/* a11y-target：轨宽是热区常量（24px）+ 固定列宽；表头、主控、数据行共用同一组列位 */
+/* 单行 7 轨（用户 2026-12-09 复判：此前「顺序 / 固定」被拆到第二行居中，每列占两行、
+   面板高且「固定」标签悬空居中，观感割裂）：
+   24×3 + minmax(48*scale,1fr) + 68*scale + 44*scale + 固定组宽。
+   固定组宽必须写死公式（3 × 26*scale 按钮 + 2 × 2px 间距 = 78*scale + 4）——
+   表头行 / 主控行 / 每条数据行是三套独立 grid，auto/内容撑宽会各行算各行的
+   （实测 1100 档「宽度」标签在 987、主控「重置列宽」在 951，三行错位）。
+   1fr 标题列没问题：其余轨全固定后，同样的总宽下各行算出的剩余空间相同。
+   面板内容宽 min(480*scale,96vw) − 内距，1100 档（0.55）约 251px：
+   72 + 50.7 + 37.4 + 24.2 + 46.9 + 19.8(gap) ≈ 251px，最小宽下正好放下，
+   标题列拿剩余 ~50.7px（有省略号 + title 提示）。三勾选轨为 a11y 常量，见上方标记。 */
 .dt-col-item,
 .dt-col-head-labels,
 .dt-col-head-ctrls {
@@ -543,15 +552,10 @@
   grid-template-columns:
     24px 24px 24px
     minmax(calc(48px * var(--vcl-scale)), 1fr)
-    calc(68px * var(--vcl-scale)) calc(44px * var(--vcl-scale));
+    calc(68px * var(--vcl-scale)) calc(44px * var(--vcl-scale))
+    calc(102px * var(--vcl-scale) + 4px);
   gap: var(--vcl-space-6px);
-  row-gap: var(--vcl-space-4px);
   align-items: center;
-}
-.dt-col-ops,
-.dt-col-fix-master,
-.dt-col-head-labels > .dt-col-head-label:last-child {
-  grid-column: 1 / -1;
 }
 .dt-col-item {
   /* 左右留出色条空间，避免固定区域色条与 checkbox/按钮重叠 */
@@ -608,10 +612,9 @@
   color: var(--vcl-color-text-muted);
   white-space: nowrap;
 }
-/* a11y-target：热区固定 24px（WCAG 2.5.8 AA），表头全选是标题级控件不随缩放缩水 */
+/* a11y-target：热区固定 24px（WCAG 2.5.8 AA），表头全选是标题级控件不随缩放缩水；
+   视觉盒尺寸与数据行勾选框统一在下文 .dt-col-item/.dt-col-master 合并规则里定义 */
 .dt-col-master input[type='checkbox'] {
-  width: calc(14px * var(--vcl-scale));
-  height: calc(14px * var(--vcl-scale));
   min-width: 0;
   min-height: 0;
   margin: 0;
@@ -654,15 +657,29 @@
   justify-self: center; /* 与行内 .dt-col-ops 的 justify-content:center 对齐 */
 }
 .dt-col-fix-master button {
+  position: relative;
   padding: 1px var(--vcl-space-6px);
   font-size: var(--vcl-font-11);
   line-height: var(--vcl-text-label-line);
+  /* 与行内 .dt-col-fixed-group button 同宽同高（视觉 34×20×scale，热区 24px 由
+     ::after 承担）：同款按钮只差尺寸会一大一小。 */
+  min-width: calc(34px * var(--vcl-scale));
+  height: calc(20px * var(--vcl-scale));
   border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-sm);
   background: var(--vcl-color-surface);
   color: var(--vcl-color-text-secondary);
   cursor: pointer;
   white-space: nowrap;
+}
+.dt-col-fix-master button::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--vcl-touch-target);
+  height: var(--vcl-touch-target);
+  translate: -50% -50%;
 }
 .dt-col-fix-master button.active {
   background: var(--vcl-color-primary);
@@ -702,14 +719,29 @@
   gap: 2px;
   justify-self: center; /* 与行内 .dt-col-ops 的 justify-content:center 对齐 */
 }
-/* touch-exempt: 列设置浮层只有 340px，一行里挤着勾选框/标题/固定组/列宽/操作钮。
-   宽度撑到 44px 会把列标题挤没（比点不中还难用），故只把高度做到热区下限。 */
+/* a11y-target：热区由 ::after 撑到 --vcl-touch-target（24px），视觉盒跟缩放走 ——
+   与同排 −/+ 按钮（16×20×scale）同一视觉高度。
+   此前 min-height 直接吃 24px 触控令牌：1280 档（scale 0.6）按钮 24px 高、
+   字 6.6px，像三个大方块压住整行，而 −/+ 只有 12px 高（用户复判
+   「复选框和右侧三个按钮大」）。视觉 34×20×scale + 24px 伪元素热区。 */
 .dt-col-fixed-group button {
-  min-width: calc(26px * var(--vcl-scale));
-  /* 触控热区：面板是 340px 的浮层，一行里挤着勾选框/标题/固定组/列宽/操作钮，
-     宽度撑到 44px 会把标题挤没；这里只把高度做成可点的下限（桌面 32、触屏 44）。 */
-  min-height: var(--vcl-touch-target);
+  position: relative;
+  min-width: calc(34px * var(--vcl-scale));
+  height: calc(20px * var(--vcl-scale));
   padding: 0 var(--vcl-space-4px);
+  /* 字号显式对齐表头主控按钮（var(--vcl-font-11)）：不写会吃浏览器给 <button>
+     的 UA 默认 13.3333px —— 行内「无/左/右」比表头同款按钮大近一倍，用户报「大小不对」。 */
+  font-size: var(--vcl-font-11);
+  line-height: var(--vcl-text-label-line);
+}
+.dt-col-fixed-group button::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--vcl-touch-target);
+  height: var(--vcl-touch-target);
+  translate: -50% -50%;
 }
 .dt-col-fixed-group button.active {
   background: var(--vcl-color-primary-light);
@@ -730,10 +762,14 @@
   height: 24px;
   cursor: pointer;
 }
-/* touch-exempt: 热区由外层 .dt-col-check-wrap（24×24）承担，本元素只是视觉盒 */
-.dt-col-item input[type='checkbox'] {
-  width: calc(15px * var(--vcl-scale));
-  height: calc(15px * var(--vcl-scale));
+/* 视觉盒 ≈ 文字高度 ×1.2：14*scale 在地板档 7.7px 太小、12px 下限在 1280 档
+   又比 7.8px 的列名大写一圈（用户 2026-12-10 复判「复选框大」）。取 10px 地板 +
+   14*scale：0.6 档 10px（≈1.28× 字高）、0.9 档 12.6px，与主控勾选框同口径。 */
+.dt-col-item input[type='checkbox'],
+.dt-col-master input[type='checkbox'] {
+  /* touch-exempt: 热区由外层 .dt-col-check-wrap / .dt-col-master（24×24）承担，本元素只是视觉盒 */
+  width: max(10px, calc(14px * var(--vcl-scale)));
+  height: max(10px, calc(14px * var(--vcl-scale)));
   min-width: 0;
   min-height: 0;
   margin: 0;
@@ -785,7 +821,6 @@
   translate: -50% -50%;
 }
 .dt-col-width button:disabled {
-  opacity: var(--vcl-disabled-opacity);
   cursor: not-allowed;
 }
 /* 隐藏浏览器原生 spinner：−/+ 按钮已显式提供，框内不该再叠一套上下箭头 */
@@ -794,6 +829,10 @@
   -moz-appearance: textfield;
   width: calc(34px * var(--vcl-scale));
   height: calc(20px * var(--vcl-scale));
+  /* a11y-target：热区由下方 ::before 撑到 24px；视觉盒不参与全局 input 的
+     24px min-height（否则 20×scale 的设计高被抬成 24px，比旁边 −/+（20×scale）
+     高出一截，输入框比按钮高一块 — 用户复判「布局样式」不齐）。 */
+  min-height: 0;
   /* 轨宽不够时缩的是它（−/+ 保持 16px 不糊） */
   min-width: 0;
   flex: 0 1 auto;

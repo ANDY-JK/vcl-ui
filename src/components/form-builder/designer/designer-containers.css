@@ -58,12 +58,11 @@
   flex-shrink: 0;
 }
 .ldc-zoom button {
+  position: relative;
   min-width: calc(22px * var(--vcl-scale));
   height: calc(22px * var(--vcl-scale));
-  /* 触控热区下限 44px（窄屏/触屏自动生效，桌面视觉尺寸不变）——
-     min-width/min-height 的优先级高于 width/height，桌面只兜底不放大。 */
-  min-width: var(--vcl-touch-target);
-  min-height: var(--vcl-touch-target);
+  /* 2026-12-10：去掉 24px 固定下限（0.55~0.9 档永远 24，不跟随）——
+     视觉盒 22px × scale，热区由 ::after 撑到 --vcl-touch-target。 */
   padding: 0 calc(5px * var(--vcl-scale));
   border: none;
   border-radius: var(--vcl-radius-xs);
@@ -75,7 +74,24 @@
   justify-content: center;
   font-size: var(--vcl-font-10);
   font-weight: 600;
-  transition: color 0.12s ease, background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease, transform 0.12s ease, font-weight 0.12s ease;
+  transition:
+    color 0.12s ease,
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    box-shadow 0.12s ease,
+    opacity 0.12s ease,
+    transform 0.12s ease,
+    font-weight 0.12s ease;
+}
+.ldc-zoom button::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  /* a11y-target：热区是实际渲染值，不与 --vcl-scale 相乘 */
+  width: max(100%, var(--vcl-touch-target));
+  height: max(100%, var(--vcl-touch-target));
+  transform: translate(-50%, -50%);
 }
 @media (hover: hover) {
   .ldc-zoom button:hover:not(:disabled) {
@@ -146,7 +162,14 @@
   background: var(--vcl-color-bg);
   margin-bottom: var(--vcl-space-8px);
   position: relative;
-  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, margin var(--vcl-duration-fast) ease;
+  transition:
+    color var(--vcl-duration-fast) ease,
+    background-color var(--vcl-duration-fast) ease,
+    border-color var(--vcl-duration-fast) ease,
+    box-shadow var(--vcl-duration-fast) ease,
+    opacity var(--vcl-duration-fast) ease,
+    transform var(--vcl-duration-fast) ease,
+    margin var(--vcl-duration-fast) ease;
 }
 .ldc-container.selected {
   border-color: var(--vcl-color-primary);
@@ -163,8 +186,7 @@
   padding: var(--vcl-container-head-pad);
   background: var(--vcl-color-bg-alt);
   border-bottom: var(--vcl-border-w) solid var(--vcl-color-border-light);
-  border-radius: var(--vcl-container-radius) var(--vcl-container-radius) 0
-    0;
+  border-radius: var(--vcl-container-radius) var(--vcl-container-radius) 0 0;
   font-size: var(--vcl-font-13);
   line-height: var(--vcl-text-body-line);
   font-weight: 700;
@@ -283,7 +305,14 @@
   color: var(--vcl-color-text-secondary);
   border-radius: var(--vcl-radius-sm);
   cursor: pointer;
-  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
+  transition:
+    color var(--vcl-duration-fast) ease,
+    background-color var(--vcl-duration-fast) ease,
+    border-color var(--vcl-duration-fast) ease,
+    box-shadow var(--vcl-duration-fast) ease,
+    opacity var(--vcl-duration-fast) ease,
+    transform var(--vcl-duration-fast) ease,
+    padding var(--vcl-duration-fast) ease;
   border: var(--vcl-border-w) solid transparent;
   user-select: none;
 }
@@ -439,7 +468,14 @@
   border: var(--vcl-border-w) solid var(--vcl-color-border-light);
   border-radius: var(--vcl-radius-pill);
   cursor: pointer;
-  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
+  transition:
+    color var(--vcl-duration-fast) ease,
+    background-color var(--vcl-duration-fast) ease,
+    border-color var(--vcl-duration-fast) ease,
+    box-shadow var(--vcl-duration-fast) ease,
+    opacity var(--vcl-duration-fast) ease,
+    transform var(--vcl-duration-fast) ease,
+    padding var(--vcl-duration-fast) ease;
 }
 @media (hover: hover) {
   .ldc-step-btn:hover {
@@ -509,7 +545,14 @@
   border: var(--vcl-border-w) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-sm);
   cursor: pointer;
-  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
+  transition:
+    color var(--vcl-duration-fast) ease,
+    background-color var(--vcl-duration-fast) ease,
+    border-color var(--vcl-duration-fast) ease,
+    box-shadow var(--vcl-duration-fast) ease,
+    opacity var(--vcl-duration-fast) ease,
+    transform var(--vcl-duration-fast) ease,
+    padding var(--vcl-duration-fast) ease;
 }
 @media (hover: hover) {
   .ldc-steps-nav button:hover:not(:disabled) {

@@ -108,7 +108,16 @@
   background: var(--vcl-color-surface);
   color: var(--vcl-color-text-secondary);
   cursor: pointer;
-  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, height var(--vcl-duration-fast) ease, min-height var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
+  transition:
+    color var(--vcl-duration-fast) ease,
+    background-color var(--vcl-duration-fast) ease,
+    border-color var(--vcl-duration-fast) ease,
+    box-shadow var(--vcl-duration-fast) ease,
+    opacity var(--vcl-duration-fast) ease,
+    transform var(--vcl-duration-fast) ease,
+    height var(--vcl-duration-fast) ease,
+    min-height var(--vcl-duration-fast) ease,
+    padding var(--vcl-duration-fast) ease;
 }
 @media (hover: hover) {
   .page-btn:hover:not(:disabled):not(.active) {
@@ -129,7 +138,6 @@
   color: var(--vcl-color-text-inverse);
 }
 .page-btn:disabled {
-  opacity: var(--vcl-disabled-opacity);
   cursor: not-allowed;
 }
 .page-btn:focus-visible {

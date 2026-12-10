@@ -175,6 +175,5 @@
   border-color: var(--vcl-color-primary-solid-active);
 }
 .item-action-btn:disabled {
-  opacity: var(--vcl-disabled-opacity);
   cursor: not-allowed;
 }

@@ -84,6 +84,15 @@
 .tree-arrow--spacer {
   visibility: hidden;
 }
+/* touch-exempt: 热区由外层 .tree-arrow（24×24 固定）承担，图标只是可视元素。
+   16px 档图标随 --vcl-scale 缩到 8.8px（地板 0.55）时在 24px 热区里偏小，
+   与勾选框同形态同口径给 12px 下限（表格已同步，见 data-table-scoped.css）。
+   只覆盖 tree 局部，不动 IconSvg.vue 的全局 --vcl-icon-width-sm 旋钮。 */
+.tree-arrow .icon-svg {
+  /* touch-exempt: 热区由外层 .tree-arrow（24×24 固定）承担，图标只是视觉盒 */
+  width: max(12px, calc(16px * var(--vcl-scale)));
+  height: max(12px, calc(16px * var(--vcl-scale)));
+}
 
 /* 勾选框（圆角对齐项目 --vcl-radius-sm）：label 即热区，固定 24px 不随缩放 */
 .tree-check {
@@ -113,15 +122,28 @@
   outline: 2px solid var(--vcl-color-primary);
   outline-offset: 1px;
 }
+/* touch-exempt: 热区由外层 .tree-check（24×24 固定）承担，这里只是视觉盒。
+   视觉盒不能跟着 --vcl-scale 一路缩到 8.8px（地板 0.55 时）——
+   8.8px 的方块在 24px 热区里居中，看起来「位置不对、四周一大圈空隙」。
+   给 12px 下限，与表格复选框同形态同口径（data-table-scoped.css .th/.td-checkbox input）；
+   大缩放档仍按 16px*scale 走，视觉不变。 */
 .tree-check-box {
-  width: calc(16px * var(--vcl-scale));
-  height: calc(16px * var(--vcl-scale));
+  width: max(12px, calc(16px * var(--vcl-scale)));
+  height: max(12px, calc(16px * var(--vcl-scale)));
   border: var(--vcl-border-w-control) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, width var(--vcl-duration-fast) ease, height var(--vcl-duration-fast) ease;
+  transition:
+    color var(--vcl-duration-fast) ease,
+    background-color var(--vcl-duration-fast) ease,
+    border-color var(--vcl-duration-fast) ease,
+    box-shadow var(--vcl-duration-fast) ease,
+    opacity var(--vcl-duration-fast) ease,
+    transform var(--vcl-duration-fast) ease,
+    width var(--vcl-duration-fast) ease,
+    height var(--vcl-duration-fast) ease;
   position: relative;
 }
 .tree-check-input:checked + .tree-check-box {

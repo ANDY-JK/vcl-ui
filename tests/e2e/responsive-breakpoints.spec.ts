@@ -53,11 +53,24 @@ test('表格卡片视图按容器宽（不是视口宽）切换', async ({ page 
   const hscroll = page.locator('.table-hscroll').first()
   await expect(hscroll).toBeVisible()
 
-  // 窄容器：侧栏占位后表格容器 < BP_MD → 卡片视图
-  await setWidth(page, MD - 40)
+  // 断点按设计 px 声明，而容器实测是渲染 px：整体缩放后两者差一个 --vcl-scale
+  // （2026-12-10 起 isCardView 把 cardBreakpoint 乘 readVclScale，避免弹窗里的表被误判成窄屏）。
+  // 注意：--vcl-scale 是 clamp() 表达式，getPropertyValue 拿到的是未解析文本，
+  // 必须用一个探针元素量出实际值（parseFloat 会得到 NaN → 回退 1 → 断点算错）。
+  const scale = await page.evaluate(() => {
+    const probe = document.createElement('div')
+    probe.style.cssText = 'position:absolute;visibility:hidden;width:calc(1000px * var(--vcl-scale))'
+    document.body.appendChild(probe)
+    const w = probe.getBoundingClientRect().width
+    probe.remove()
+    return w > 0 ? w / 1000 : 1
+  })
+  const effectiveBp = MD * scale
+  // 窄容器：移动端侧栏是抽屉、不占宽，视口比有效断点再窄 40px → 容器必然 < 断点
+  await setWidth(page, Math.max(320, Math.round(effectiveBp - 40)))
   await expect(hscroll).toHaveClass(/card-view-hidden/)
 
-  // 容器宽足够了才切表格视图：视口需明显大于 BP_MD（给侧栏留位），实测 1200px 时容器 868px。
+  // 容器宽足够了才切表格视图：视口需明显大于有效断点（给侧栏留位），1200px 时容器 ~868px。
   await setWidth(page, 1200)
   await expect(hscroll).not.toHaveClass(/card-view-hidden/)
 })

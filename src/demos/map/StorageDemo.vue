@@ -303,10 +303,33 @@ onMounted(() => {
     <Card title="API" title-as="h2" style="margin-top: calc(24px * var(--vcl-scale))">
       <table style="width: 100%; font-size: calc(13px * var(--vcl-scale)); border-collapse: collapse">
         <thead>
+          <!-- 表头 CJK 字面盒在 normal 行高下贴内容盒顶、盈余全落在字下方（窄档实测墨迹偏上 ~1.4px）：
+               上下内距各让 0.5px 把字移回单元格中心，行高/总内距不变。 -->
           <tr style="border-bottom: 2px solid var(--vcl-color-border); text-align: left">
-            <th style="padding: calc(6px * var(--vcl-scale)) calc(8px * var(--vcl-scale))">函数</th>
-            <th style="padding: calc(6px * var(--vcl-scale)) calc(8px * var(--vcl-scale))">后端</th>
-            <th style="padding: calc(6px * var(--vcl-scale)) calc(8px * var(--vcl-scale))">说明</th>
+            <th
+              style="
+                padding: calc(6px * var(--vcl-scale) + 0.5px) calc(8px * var(--vcl-scale))
+                  calc(6px * var(--vcl-scale) - 0.5px);
+              "
+            >
+              函数
+            </th>
+            <th
+              style="
+                padding: calc(6px * var(--vcl-scale) + 0.5px) calc(8px * var(--vcl-scale))
+                  calc(6px * var(--vcl-scale) - 0.5px);
+              "
+            >
+              后端
+            </th>
+            <th
+              style="
+                padding: calc(6px * var(--vcl-scale) + 0.5px) calc(8px * var(--vcl-scale))
+                  calc(6px * var(--vcl-scale) - 0.5px);
+              "
+            >
+              说明
+            </th>
           </tr>
         </thead>
         <tbody>

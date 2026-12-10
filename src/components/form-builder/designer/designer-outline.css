@@ -48,8 +48,9 @@
   border: var(--vcl-border-w) solid var(--vcl-color-border-light);
   border-radius: var(--vcl-outline-radius);
   background: var(--vcl-color-bg);
-  /* 搜索框是输入目标：窄屏/触屏下整框高度撑到 44px（桌面只兜底不放大） */
-  min-height: var(--vcl-touch-target);
+  /* 2026-12-10：整框按设计高 24px × scale 跟随分辨率（原先固定 24px，
+     1100→1920 不变）；触屏档的 44px 由下面 @media 兜。 */
+  min-height: calc(24px * var(--vcl-scale));
 }
 .ldo-search-input {
   flex: 1;
@@ -60,9 +61,13 @@
   line-height: var(--vcl-text-label-line);
   color: var(--vcl-color-text);
   min-width: 0;
-  /* 输入框自身要够高：点 wrapper 的内边距不会聚焦到它。
-     桌面 32px 兜底，窄屏/触屏 44px（wrapper 跟着一起长）。 */
-  min-height: var(--vcl-touch-target);
+  /* 2026-12-10：输入框自身不再有固定下限 —— 整框高度与内距共同决定视觉高度。 */
+}
+@media (pointer: coarse), (max-width: 768px) {
+  .ldo-search,
+  .ldo-search-input {
+    min-height: var(--vcl-touch-target);
+  }
 }
 .ldo-search-input::placeholder {
   color: var(--vcl-color-text-muted);
@@ -93,7 +98,15 @@
   line-height: var(--vcl-text-label-line);
   color: var(--vcl-color-text-secondary);
   cursor: pointer;
-  transition: color 0.12s ease, background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease, transform 0.12s ease, padding 0.12s ease, font-weight 0.12s ease;
+  transition:
+    color 0.12s ease,
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    box-shadow 0.12s ease,
+    opacity 0.12s ease,
+    transform 0.12s ease,
+    padding 0.12s ease,
+    font-weight 0.12s ease;
   white-space: nowrap;
 }
 @media (hover: hover) {

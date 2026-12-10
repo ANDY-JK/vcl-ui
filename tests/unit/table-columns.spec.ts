@@ -369,6 +369,20 @@ describe('useTableColumns 固定列偏移', () => {
     expect(api.fixedLeftOffsets.value.name).toBe(40 + 71) // id 无用户列宽 → 表头最小宽 71
   })
 
+  it('fixedLeftOffsets：表格缩到 50% 时 24px 地板折回设计像素（24/0.5=48），×zoomX 后与复选框列渲染宽一致', () => {
+    const p = { columns: cols, selectable: true, bordered: false }
+    const api = useTableColumns(
+      p as never,
+      { value: null } as never,
+      computed(() => emptyData.value),
+      undefined,
+      ref(0.5),
+    )
+    api.fixLeftCascade('name')
+    expect(api.fixedLeftOffsets.value.id).toBe(48)
+    expect(api.fixedLeftOffsets.value.name).toBe(48 + 71)
+  })
+
   it('fixedRightOffsets：右侧固定列先让出操作列宽度（actionsWidth）', () => {
     const p = { columns: cols, selectable: false, bordered: false }
     const api = useTableColumns(

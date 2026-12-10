@@ -1186,7 +1186,8 @@ describe('数据域 L4 旋钮（§6）', () => {
     expect(knobVal(tableCss, '.table-wrap', '--vcl-dt-surface')).toBe('var(--vcl-color-surface)')
     expect(knobVal(tableCss, '.table-wrap', '--vcl-dt-radius')).toBe('var(--vcl-radius-lg)')
     expect(knobVal(tableCss, '.table-wrap', '--vcl-dt-shadow')).toBe('var(--vcl-shadow-sm)')
-    expect(knobVal(tableCss, '.table-wrap', '--vcl-dt-header-pad-y')).toBe('var(--vcl-space-10px)')
+    // 2026-12-10 用户「表头高度减小一点」：默认 10px → 8px（紧凑档 8 → 6）
+    expect(knobVal(tableCss, '.table-wrap', '--vcl-dt-header-pad-y')).toBe('var(--vcl-space-8px)')
     expect(knobVal(tableCss, '.table-wrap', '--vcl-dt-cell-pad-y')).toBe('var(--vcl-space-8px)')
     expect(knobVal(tableCss, '.table-wrap', '--vcl-dt-cell-pad-x')).toBe('var(--vcl-space-10px)')
     expect(bodyOf(tableCss, '.table-wrap')).toContain('background: var(--vcl-dt-surface)')
@@ -1224,8 +1225,9 @@ describe('数据域 L4 旋钮（§6）', () => {
     expect(bodyOf(globalCss, '.dt-context-item')).toContain(
       'padding: var(--vcl-dt-context-item-pad-y) var(--vcl-dt-context-item-pad-x)',
     )
+    // 2026-12-09 用户复判：单行 7 轨布局下 480×scale 会把列名截断，面板加宽到 600×scale
     expect(knobVal(globalCss, '.dt-col-settings', '--vcl-dt-colsettings-width')).toBe(
-      'min(480px * var(--vcl-scale), 96vw)',
+      'min(600px * var(--vcl-scale), 96vw)',
     )
     expect(knobVal(globalCss, '.dt-col-settings', '--vcl-dt-colsettings-pad')).toBe('var(--vcl-space-10px)')
     expect(knobVal(globalCss, '.dt-col-settings', '--vcl-dt-colsettings-gap')).toBe('var(--vcl-space-6px)')

@@ -33,6 +33,9 @@
   align-items: center;
   gap: var(--vcl-menu-item-gap);
   padding: var(--vcl-menu-item-pad-y) var(--vcl-menu-item-pad-x);
+  /* 触控热区（WCAG 2.5.8 / Apple HIG）：菜单项是真实点击目标，
+     桌面 24px / 触屏 44px，按实际渲染值托底，不随 --vcl-scale 缩。 */
+  min-height: var(--vcl-touch-target);
   border-radius: var(--vcl-menu-item-radius);
   cursor: pointer;
   color: var(--vcl-color-text);

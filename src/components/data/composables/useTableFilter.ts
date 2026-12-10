@@ -6,6 +6,7 @@ import { ref, computed, watch, nextTick } from 'vue'
 import type { Column, ColumnFilterState, FilterOption, OptionSort } from './types'
 import type { TableRow } from '@/components/_internal/api-any'
 import { matchPinyin, measureTextWidth, markLayerOpen } from './utils'
+import { readVclScale } from '@/components/_internal/scale'
 import { compareText } from './table-sort'
 import { computeFloatingPosition } from '@/components/_internal/useFloating'
 import { useT } from '@/components/_internal/i18n'
@@ -224,21 +225,29 @@ export function useTableFilter(
     ['table.duplicates', ''],
     ['table.uniqueOnly', ''],
   ] as const
-  /* 以 4 个快捷按钮为基准计算下拉框最小宽度，保证完整显示 */
+  /* 以 4 个快捷按钮为基准计算下拉框最小宽度，保证完整显示。
+     ⚠ 这里的字号/内距/间距全部乘 --vcl-scale：CSS 侧 .dt-filter-quick-btn 的字号、padding、
+     gap 都是 calc(Npx * scale)。此前写死 12px 字号 + 10px 内距，1100 档（scale 0.55）
+     算出来 266px、真实内容只有 ~147px，右侧一大段死白 —— 用户报「筛选弹窗宽度不对」。 */
   function calcFilterDdWidth(): number {
+    const s = readVclScale()
     let textW = 0
-    for (const [key, suffix] of FILTER_BTN_KEYS) textW += measureTextWidth(t(key) + suffix, 12)
-    // 4 个按钮：padding(10*2) + border(1*2) = 每个按钮 22px 额外 + 4px gap * 3
-    const btnsExtra = 4 * (10 * 2 + 1 * 2) + 4 * 3
-    // 下拉框内边距 8*2 = 16
-    const panelPadding = 16
-    return Math.ceil(textW + btnsExtra + panelPadding)
+    for (const [key, suffix] of FILTER_BTN_KEYS) textW += measureTextWidth(t(key) + suffix, 12 * s)
+    // 4 个按钮：横向 padding(10*s*2) + 边框(1px*2，--vcl-border-w 不缩) + 按钮间 gap(4*s*3)
+    // + 快捷栏 horizontal padding(8*s*2) + 下拉框自身边框(1px*2)
+    const btnsExtra = 4 * (10 * s * 2 + 1 * 2) + 4 * s * 3 + 8 * s * 2 + 1 * 2
+    return Math.ceil(textW + btnsExtra)
   }
 
-  /* 下拉框固定宽度（以按钮栏为准） */
+  /* 下拉框固定宽度（以按钮栏为准）；宽度依赖 --vcl-scale，缩放变化必须重算（窗口拖动后不复用旧值） */
   let _filterDdWidth = 0
+  let _filterDdScale = -1
   function filterDdWidth(): number {
-    if (!_filterDdWidth) _filterDdWidth = calcFilterDdWidth()
+    const s = readVclScale()
+    if (!_filterDdWidth || _filterDdScale !== s) {
+      _filterDdWidth = calcFilterDdWidth()
+      _filterDdScale = s
+    }
     return _filterDdWidth
   }
 

@@ -55,7 +55,15 @@ vi.mock('@/components/data/DataTable.vue', async () => {
   const { defineComponent } = await import('vue')
   const stub = defineComponent({
     name: 'DataTableStub',
-    props: { columns: Array, data: Array, rowKey: String, striped: Boolean, dense: Boolean, autoHeight: Boolean },
+    props: {
+      columns: Array,
+      data: Array,
+      rowKey: String,
+      striped: Boolean,
+      dense: Boolean,
+      autoHeight: Boolean,
+      cardBreakpoint: Number,
+    },
     template: '<div class="table-stub" />',
   })
   return { default: stub, __esModule: true }
@@ -105,6 +113,28 @@ describe('ChartTable · 宽度分配', () => {
     const w = await mountCT({ showTable: false })
     expect(w.find('.ct-table').exists()).toBe(false)
     expect(w.find('.ct-chart').attributes('style')).toContain('width: 100%')
+  })
+})
+
+describe('ChartTable · 表格卡片断点', () => {
+  const cols = [
+    { key: 'rank', title: '#', width: 40 },
+    { key: 'name', title: '名称', width: 160 },
+    { key: 'sales', title: '销量', width: 100 },
+    { key: 'pct', title: '占比', width: 80 },
+  ]
+
+  it('跟表格最小可用宽走（4 列 × 60 + 16 = 256），不吃 DataTable 的 BP_MD=768 默认值', async () => {
+    const w = await mountCT({ columns: cols })
+    const dt = w.findComponent({ name: 'DataTableStub' })
+    expect(dt.props('cardBreakpoint')).toBe(256)
+    // 表格区恒为宿主的 (1-chartRatio)，768 会让任何常宽宿主都停在卡片视图（表头不渲染）
+    expect(dt.props('cardBreakpoint')).toBeLessThan(768)
+  })
+
+  it('无 columns 时用 180 兜底', async () => {
+    const w = await mountCT()
+    expect(w.findComponent({ name: 'DataTableStub' }).props('cardBreakpoint')).toBe(180)
   })
 })
 

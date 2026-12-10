@@ -70,9 +70,10 @@ describe('Tag · 内联标签样式契约', () => {
     expect(hasDecl(body, 'text-overflow', 'ellipsis')).toBe(true)
   })
 
-  it('回归：标签保持 nowrap，关闭钮的 24px 热区未被改动', () => {
+  it('回归：标签保持 nowrap；关闭钮随缩放（20px × scale），不再撑高整枚标签', () => {
     expect(hasDecl(ruleBody(CSS, '.tag'), 'white-space', 'nowrap')).toBe(true)
-    expect(hasDecl(ruleBody(CSS, '.tag-close'), 'min-width', '24px')).toBe(true)
+    // 2026-12-10 用户复判：固定 24px 会把标签整体撑到 24 高（1100→1920 不变）
+    expect(ruleBody(CSS, '.tag-close')).toContain('width: calc(20px * var(--vcl-scale))')
   })
 })
 

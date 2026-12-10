@@ -90,9 +90,8 @@
   width: calc(42px * var(--vcl-scale));
   flex-shrink: 0;
   height: calc(26px * var(--vcl-scale));
-  /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 32px，窄屏/触屏 44px */
-  min-width: var(--vcl-touch-target);
-  min-height: var(--vcl-touch-target);
+  /* 2026-12-10：去掉 24px 固定下限（0.55~0.9 档宽高都恒为 24，不跟随）——
+     宽高都乘了 --vcl-scale，触屏档的 44px 由下面 @media 兜。 */
   padding: 0 var(--vcl-space-4px);
   border: var(--vcl-border-w-control) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-sm);
@@ -103,6 +102,12 @@
   background: var(--vcl-color-surface);
   outline: none;
   transition: border-color var(--vcl-transition-fast);
+}
+@media (pointer: coarse), (max-width: 768px) {
+  .slider-input {
+    min-width: var(--vcl-touch-target);
+    min-height: var(--vcl-touch-target);
+  }
 }
 .slider-input:focus {
   border-color: var(--vcl-color-primary);

@@ -52,7 +52,10 @@ function simulateLoading() {
     </Card>
 
     <Card title="Props" title-as="h2">
-      <table style="width: 100%; font-size: calc(13px * var(--vcl-scale)); border-collapse: collapse">
+      <table
+        class="props-table"
+        style="width: 100%; font-size: calc(13px * var(--vcl-scale)); border-collapse: collapse"
+      >
         <thead>
           <tr style="border-bottom: 2px solid var(--vcl-color-border); text-align: left">
             <th style="padding: calc(6px * var(--vcl-scale)) calc(8px * var(--vcl-scale))">Prop</th>
@@ -134,5 +137,11 @@ function simulateLoading() {
   flex-wrap: wrap;
   gap: calc(10px * var(--vcl-scale));
   align-items: center;
+}
+/* td 与 th 同款 padding：site.css 的 * 全局重置会清零 td 内距，
+   而 th 靠内联样式保留 → 表头/单元格左缘错位 4.4~7.2px（随 scale 放大）。
+   补这条使两列文字左缘对齐（同 IconDemo 的 .props-table 做法）。 */
+.props-table td {
+  padding: calc(6px * var(--vcl-scale)) calc(8px * var(--vcl-scale));
 }
 </style>

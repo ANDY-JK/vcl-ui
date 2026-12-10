@@ -16,13 +16,16 @@
   --vcl-btn-pad-x-md: var(--vcl-control-px-md);
   --vcl-btn-pad-x-lg: var(--vcl-control-px-lg);
 
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--vcl-space-8px);
-  /* 触控热区下限：文字钮（如「确定」）宽度随内容走，这里给宽度也兜一个下限
-     （桌面 32px = 现状多数按钮的宽度，窄屏/触屏 44px） */
-  min-width: var(--vcl-touch-target);
+  /* 2026-12-10 复测：插槽文字（不走 .btn-text 的按钮，如「提交/重置」）在 12px
+     字号下限下，行盒 normal(16px) 的半行距被整像素取整 → 文字偏低 0.7~1.5px。
+     按钮自身行高压到 1em 后四档实测 -0.15/-0.35/+0.45/+0.07；
+     .btn-text 里的文字另有自己的 1em + 0.02em 补偿，不受影响。 */
+  line-height: 1;
   border: var(--vcl-border-w-control) solid transparent;
   border-radius: var(--vcl-radius-md);
   font-weight: 500;
@@ -43,12 +46,29 @@
   cursor: not-allowed;
 }
 
+/* 触控热区（WCAG 2.5.8）：视觉盒随 --vcl-scale 缩（0.55 档约 18px 高），
+   可点区由伪元素从中心撑到 --vcl-touch-target（桌面 24px、触屏 44px）。
+   与输入框里的 .f-clear / 列宽按钮同一写法：视觉归视觉，热区归热区。 */
+.base-btn::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  /* a11y-target：热区尺寸是实际渲染值，不与 --vcl-scale 相乘 */
+  width: max(100%, var(--vcl-touch-target));
+  height: max(100%, var(--vcl-touch-target));
+  transform: translate(-50%, -50%);
+}
+/* 触屏档保留 44px 视觉放大（手指目标优先），桌面档才交给缩放曲线 */
+@media (pointer: coarse) {
+  .base-btn {
+    min-height: var(--vcl-touch-target);
+  }
+}
+
 /* 尺寸 — 弹性高度，移动端不小于 44px 触控标准 */
 .btn-sm {
   height: var(--vcl-btn-height-sm);
-  /* 触控热区（WCAG 2.5.8 / Apple HIG）：桌面 24px 兜底，触屏 44px。
-     热区尺寸是实际渲染值，不与 --vcl-scale 相乘。 */
-  min-height: var(--vcl-touch-target);
   padding: 0 var(--vcl-btn-pad-x-sm);
   /* 2026-10-01：原 15px 与 btn-md 的 ctrl-font-size(14) 倒挂（小按钮字比中按钮大），
      档位递减正序 sm13 < md14 < lg15 */
@@ -59,16 +79,12 @@
 }
 .btn-md {
   height: var(--vcl-btn-height-md);
-  /* 触控热区：桌面 24px 兜底（盒高 36px 高于它，不影响），触屏 44px */
-  min-height: var(--vcl-touch-target);
   padding: 0 var(--vcl-btn-pad-x-md);
   font-size: var(--vcl-control-font-md);
   border-radius: var(--vcl-ctrl-radius);
 }
 .btn-lg {
   height: var(--vcl-btn-height-lg);
-  /* 触控热区：桌面 24px 兜底（盒高 44px 高于它，不影响），触屏 44px */
-  min-height: var(--vcl-touch-target);
   padding: 0 var(--vcl-btn-pad-x-lg);
   font-size: var(--vcl-control-font-lg);
 }
@@ -180,6 +196,14 @@
 .btn-text {
   overflow: hidden;
   text-overflow: ellipsis;
+  /* 2026-12-10 用户复判「按钮里的文字偏下」：按钮字体有 12px 可读下限，
+     0.55~0.85 档字号被钉在 12px，行盒 normal(16px) 的半行距被浏览器取整，
+     文字墨迹实测比盒中线低 0.8~1.3px（字号正常缩放的档位不偏，所以「有的页面偏」）。
+     行盒压到 1em（半行距=0）并整体上移 0.02em 后，1228/1440/1680/1920 四档
+     实测 0.45 / 0.03 / -0.51 / -0.59px，全在 ±0.6px 内。
+     按钮高度由 .btn-sm/md/lg 固定，改行高不影响布局。 */
+  line-height: 1;
+  transform: translateY(0.02em);
 }
 
 /* 加载旋转 */

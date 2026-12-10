@@ -374,6 +374,9 @@ const _displayDataRef = ref<TableRow[]>([])
 const _hasActions = computed(() => (props.rowActions?.length ?? 0) > 0)
 /** --vcl-scale 真实渲染值：操作列宽 / 行高 / 下拉最小高度都用它换算（resize 时刷新） */
 const _vclScale = ref(readVclScale())
+/** 横向缩放：列宽在模板里乘它，勾选列 sticky 起点也要按它折回设计像素，
+ *  所以声明在 useTableColumns 之前（纵向缩放/步长见下） */
+const _zoomX = ref(1)
 const _totalCols = computed(
   () => (props.selectable ? 1 : 0) + visibleColumns.value.length + (_hasActions.value ? 1 : 0),
 )
@@ -426,7 +429,7 @@ const {
   onColDragLeave,
   onColDrop,
   onColDragEnd,
-} = useTableColumns(props, tableWrapRef, _displayDataRef as ComputedRef<TableRow[]>, _actionColWidth)
+} = useTableColumns(props, tableWrapRef, _displayDataRef as ComputedRef<TableRow[]>, _actionColWidth, _zoomX)
 
 /* ---- 排序 / 筛选入口的最终可用性（列定义 ⋀ 运行时开关，2026-11-26 列设置改版）----
    列设置面板表头的 ☑ 全 / 反选写 sortDisabledOverrides / filterDisabledOverrides，
@@ -572,8 +575,7 @@ const _clickedRowKeys = ref<Set<string>>(new Set())
 // 密度切换（切换函数在工具栏区块内；引用归主文件，行高/表格类名多处消费）
 const _dense = ref(props.dense)
 
-// 缩放（Ctrl+滚轮 / Ctrl+±）
-const _zoomX = ref(1)
+// 缩放（Ctrl+滚轮 / Ctrl+±）：_zoomX 已在上方声明（列偏移要用）
 const _zoomY = ref(1)
 const ZOOM_STEP = 0.1
 const ZOOM_MIN = 0.5
@@ -1688,7 +1690,7 @@ provideDataTableContext({
                   <div class="th-inner" :class="{ 'has-actions': _sortOn(col) || _filterOn(col) }">
                     <!-- @slot header-cell: 表头单元格自定义渲染（作用域：column） -->
                     <slot name="header-cell" :column="col">
-                      <span class="th-title">{{ colTitle(col) }}</span>
+                      <span class="th-title" :title="colTitle(col)">{{ colTitle(col) }}</span>
                     </slot>
                     <span v-if="_sortOn(col) || _filterOn(col)" class="th-actions">
                       <!-- 排序指示：纯装饰（内部图标 aria-hidden）。排序语义由 th 上的

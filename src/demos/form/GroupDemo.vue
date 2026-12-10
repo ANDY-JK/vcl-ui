@@ -288,4 +288,9 @@ const scheduleOptions = [
   font-size: calc(12px * var(--vcl-scale));
   color: var(--vcl-color-primary-on-surface);
 }
+.props-table th,
+.props-table td {
+  text-align: left;
+  padding: calc(6px * var(--vcl-scale)) calc(8px * var(--vcl-scale));
+}
 </style>

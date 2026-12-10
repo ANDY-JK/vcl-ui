@@ -62,28 +62,44 @@
   color: var(--vcl-color-sidebar-text);
   font-size: var(--vcl-font-15);
   line-height: var(--vcl-leading-normal);
-  /* 触控热区：输入框是触屏上最常点的目标，桌面 32px、窄屏/触屏 44px */
-  min-height: var(--vcl-touch-target);
+  /* 2026-12-10：原来的 24px 无条件下限把输入框钉死在 24px（1100→1920 不变），
+     盒大字小。字体/行高/外层内距都乘了 --vcl-scale，去掉下限即自然缩放；
+     触屏档的 44px 手指目标由下面 @media 单独兜。 */
+}
+@media (pointer: coarse), (max-width: 768px) {
+  .nav-search-input {
+    min-height: var(--vcl-touch-target);
+  }
 }
 .nav-search-input::placeholder {
   color: var(--vcl-color-sidebar-text);
   opacity: 0.55;
 }
 .nav-search-clear {
+  position: relative;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: calc(20px * var(--vcl-scale));
+  height: calc(20px * var(--vcl-scale));
   padding: 2px;
-  /* 触控热区：桌面 32px、窄屏/触屏 44px */
-  min-width: var(--vcl-touch-target);
-  min-height: var(--vcl-touch-target);
   border: none;
   border-radius: var(--vcl-accordion-clear-radius);
   background: transparent;
   color: var(--vcl-color-sidebar-text);
   opacity: 0.6;
   cursor: pointer;
+}
+.nav-search-clear::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  /* a11y-target：热区是实际渲染值，不与 --vcl-scale 相乘 */
+  width: max(100%, var(--vcl-touch-target));
+  height: max(100%, var(--vcl-touch-target));
+  transform: translate(-50%, -50%);
 }
 @media (hover: hover) {
   .nav-search-clear:hover {

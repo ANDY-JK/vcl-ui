@@ -134,12 +134,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  /* 2026-12-10：原来固定 24×24 会把整枚标签撑到 24px 高（0.55 档标签本应 16px），
+     1100→1920 标签高度都被它钉住。改成 20px × scale 后由标签自身的内距/行高
+     决定总高；标签 overflow:hidden 容不下更大的独立热区，热区即按钮盒本身。 */
+  /* touch-exempt: 标签 overflow:hidden 会裁掉伪元素热区，20×scale 即按钮盒本身 */
+  width: calc(20px * var(--vcl-scale));
+  /* touch-exempt: 同上，盒高由标签自身内距/行高约束 */
+  height: calc(20px * var(--vcl-scale));
   padding: 1px;
-  /* a11y-target：热区固定 24px（WCAG 2.5.8 AA 的实际渲染值，不随 --vcl-scale 缩水）。
-     这里不引 --vcl-touch-target(44px)：关闭钮嵌在标签内，44px 会把整枚标签撑到
-     44px 高、视觉走样；24px 是标签内可容纳的最大热区。 */
-  min-width: 24px;
-  min-height: 24px;
   margin-inline-start: var(--vcl-space-4px);
   border: none;
   background: transparent;

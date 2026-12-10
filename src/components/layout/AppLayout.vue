@@ -41,6 +41,12 @@ const route = useRoute()
 const sidebarOpen = ref(false)
 const sidebarCollapsed = ref(false)
 const isMobile = ref(false)
+/** 侧栏宽度过渡只在用户主动折叠/展开时开启（.sidebar.is-animating）。常开会让每次窗口
+ *  resize 变成 200ms 宽度动画：内容区每帧换宽，图表/表格的 ResizeObserver 跟着每帧重算。 */
+const sidebarAnimating = ref(false)
+let sidebarAnimTimer: ReturnType<typeof setTimeout> | null = null
+/** 侧栏宽度过渡 200ms（--vcl-transition-normal）+ 一帧余量：动画放完再摘 .is-animating */
+const SIDEBAR_ANIM_MS = 250
 
 provide('isMobile', isMobile)
 provide('toggleSidebar', () => {
@@ -79,6 +85,7 @@ onMounted(() => {
 })
 onUnmounted(() => {
   window.removeEventListener('resize', checkScreen)
+  if (sidebarAnimTimer) clearTimeout(sidebarAnimTimer)
   document.removeEventListener('mousemove', onProgressMouseMove)
   document.removeEventListener('mouseup', onProgressMouseUp)
   mutationObserver?.disconnect()
@@ -99,7 +106,14 @@ function closeSidebar() {
   sidebarOpen.value = false
 }
 function toggleCollapse() {
+  // 同一帧内先挂过渡类再翻状态：样式重算时类与目标宽度同时就位，动画才生效
+  sidebarAnimating.value = true
   sidebarCollapsed.value = !sidebarCollapsed.value
+  if (sidebarAnimTimer) clearTimeout(sidebarAnimTimer)
+  sidebarAnimTimer = setTimeout(() => {
+    sidebarAnimTimer = null
+    sidebarAnimating.value = false
+  }, SIDEBAR_ANIM_MS)
 }
 
 /* ---- 导航面包屑 ---- */
@@ -171,7 +185,10 @@ function onProgressMouseUp() {
       <div v-if="isMobile && sidebarOpen" class="vcl-sidebar-overlay" @click="closeSidebar" />
     </Transition>
 
-    <aside class="sidebar" :class="{ open: sidebarOpen, collapsed: sidebarCollapsed }">
+    <aside
+      class="sidebar"
+      :class="{ open: sidebarOpen, collapsed: sidebarCollapsed, 'is-animating': sidebarAnimating }"
+    >
       <div class="vcl-sidebar-header">
         <div class="vcl-logo">
           <svg

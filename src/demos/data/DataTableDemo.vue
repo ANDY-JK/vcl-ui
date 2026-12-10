@@ -633,14 +633,14 @@ const srvIgnoreKeyword = ref(false)
 /** 「后端」：按关键词 + 筛选 + 排序裁全量，再切当前页 —— 真实项目这段是 fetch */
 const srvSorted = computed(() => {
   const kw = srvIgnoreKeyword.value ? '' : srvKeyword.value
-  let rows = srvAll.filter(
-    (r) =>
-      (!kw || `${r.order}${r.customer}`.includes(kw)) &&
-      (!srvFilters.value.region || !srvFilters.value.region.length || srvFilters.value.region.includes(r.region)) &&
-      (!srvFilters.value.customer ||
-        !srvFilters.value.customer.length ||
-        srvFilters.value.customer.includes(r.customer)),
-  )
+  // 假后端必须实现**所有**筛选项：组件把 filter 事件交给使用方后不再自己筛，
+  // 这里若只认 region/customer，订单号/金额的筛选就会「点了没反应」（2026-12-10 实测）。
+  const activeFilters = Object.entries(srvFilters.value).filter(([, vals]) => vals.length > 0)
+  let rows = srvAll.filter((r) => {
+    if (kw && !`${r.order}${r.customer}`.includes(kw)) return false
+    const record = r as unknown as Record<string, string | number>
+    return activeFilters.every(([key, vals]) => vals.includes(String(record[key] ?? '')))
+  })
   if (srvSortKey.value) {
     const k = srvSortKey.value
     const dir = srvSortOrder.value === 'asc' ? 1 : -1
@@ -2737,6 +2737,9 @@ const lineMode = ref<'callback' | 'key'>('callback')
   padding: 0 calc(6px * var(--vcl-scale));
   font: inherit;
   font-size: calc(13px * var(--vcl-scale));
+  /* 原生 input 文字基线整像素吸附：行盒=盒高时 1920 档偏低 1px，抬高 2px 后回到中线
+     （与 .f-input 同一处理，2026-12-10 实测） */
+  line-height: calc(26px * var(--vcl-scale) + 2px);
   color: var(--vcl-color-text);
   background: var(--vcl-color-bg);
   border: 1px solid var(--vcl-color-border);

@@ -103,39 +103,45 @@ body {
   }
 }
 
-/* ===== demo 外壳控件的热区下限（2026-11-25 移动端适配）=====
+/* ===== demo 外壳控件的热区下限（2026-11-25 移动端适配 / 2026-12-10 收窄到触屏档）=====
    demo 页的控制条里散落着一批原生控件与链接（勾选框、下拉、行内链接、小按钮），
-   高度 19~22px。它们不是库组件 —— 库组件的热区由组件自己的样式负责；
-   这里只兜 demo 外壳这一层，免得示例页自己成了「不好点」的反面教材。
+   它们不是库组件 —— 库组件的热区由组件自己的样式负责；这里只兜 demo 外壳这一层。
+
+   2026-12-10 用户复判「按钮/输入框/搜索框没跟随分辨率缩放」：这些控件的字体与内距
+   本来就乘 --vcl-scale，唯一的钉死点就是这条无条件 min-height（桌面 24px）。
+   0.55~0.9 档下视觉盒只有 12~20px，却被撑到 24，盒大字小、且 1100→1920 完全不变。
+   改为只在 pointer: coarse（真手指）档兜 44px；桌面用鼠标，视觉盒交给缩放曲线，
+   与全站「整体缩放」一致。
 
    只给 min-height、不动视觉宽度：勾选框的视觉大小由 input 自身决定，
    真正被撑开的是包着它的 label（label 才是可点面）。链接要 inline-flex 才吃 min-height。 */
 /* demo 页的小控件散落在 .demo-wrap 之外的登录示例壳、路线规划工具条里，
-   所以选择器不能只挂 .demo-wrap —— 这是产物 e2e 实测出的差异（dev 下命中、prod 下没命中）。
-   也不放进媒体查询：这些控件在 768px 窄桌面/平板竖屏下同样是 19~22px，
-   连 WCAG 2.5.8 的 24px AA 地板都没到。令牌在桌面=32px、窄屏/触屏=44px，
-   比 24 更高且全站同源，直接用它做无条件地板。 */
+   所以选择器不能只挂 .demo-wrap —— 这是产物 e2e 实测出的差异（dev 下命中、prod 下没命中）。 */
 /* 只给「包着勾选框/单选框的 label」加下限 —— 这类 label 才是可点热区。
    不能写通用 `label`：它会连绝对定位的浮动标题 `.fl-label` 一起撑到 44px，
    文字被 top:50% + translateY(-50%) 推到控件顶边之外 —— 用户看到的就是
    Select 页面「配送地区」贴上一段文字（2026-11-26 实测）。 */
-:where(
-  label:has(input[type='checkbox']),
-  label:has(input[type='radio']),
-  select,
-  input:not([type='checkbox']):not([type='radio']),
-  .register-link,
-  .collapse-btn,
-  .search-input,
-  .ctrl-select,
-  .toolbar-export-btn
-) {
-  min-height: var(--vcl-touch-target);
-}
-a[href] {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--vcl-touch-target);
+/* 2026-12-11 e2e 复判：窄屏（≤768，含 iPad 竖屏）仍要 24px 目标，
+   否则输入框/链接缩到 12~20px，mobile-layout 用例会红。宽屏（>768）才完全交给缩放曲线。 */
+@media (pointer: coarse), (max-width: 768px) {
+  :where(
+    label:has(input[type='checkbox']),
+    label:has(input[type='radio']),
+    select,
+    input:not([type='checkbox']):not([type='radio']),
+    .register-link,
+    .collapse-btn,
+    .search-input,
+    .ctrl-select,
+    .toolbar-export-btn
+  ) {
+    min-height: var(--vcl-touch-target);
+  }
+  a[href] {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--vcl-touch-target);
+  }
 }
 
 /* ===== 页面容器：占满 content-body 高度，内部表格自适应剩余空间 ===== */

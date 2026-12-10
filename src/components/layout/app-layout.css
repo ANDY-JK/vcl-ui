@@ -61,11 +61,18 @@
   flex-direction: column;
   overflow: hidden;
   z-index: var(--vcl-z-sticky);
+  contain: layout style;
+}
+
+/* 宽度过渡只在用户主动折叠/展开（.is-animating，由 AppLayout.toggleCollapse 临时挂）时开启。
+   width = var(--vcl-sidebar-width) = 280px × --vcl-scale，跟视口宽连续变化；若常开过渡，
+   窗口拖动的每个 resize 都会让内容区连播 200ms 宽度动画 —— 图表/表格的 ResizeObserver
+   每帧重算（实测 1100→1920 扫描，去掉这段过渡后图表页长任务总时长约降 30%）。 */
+.sidebar.is-animating {
   transition:
     width var(--vcl-transition-normal),
     min-width var(--vcl-transition-normal);
   will-change: width;
-  contain: layout style;
 }
 
 @container layout (max-width: 767px) {
@@ -84,6 +91,11 @@
   }
   .sidebar.open {
     transform: translateX(0);
+  }
+  /* 移动端抽屉只动 transform：折叠类即便被程序化触发（如表格全屏收侧栏），
+     也不能把宽度过渡换回来（桌面规则特异性更高，这里按同特异性后置覆盖）。 */
+  .sidebar.is-animating {
+    transition: transform var(--vcl-transition-normal);
   }
   /* .sidebar.collapsed 的移动端覆写在下面单独一段 —— 它必须排在
      `.sidebar.collapsed` 基础规则**之后**，否则被基础规则的 72px 盖掉
@@ -143,6 +155,15 @@
   color: var(--vcl-color-text-inverse);
   flex-shrink: 0;
 }
+/* logo 里的原生 <svg width=22 height=22> 不是 IconSvg（没 .icon-svg 类，吃不到那套
+   calc(Npx * scale) 覆盖）。它是 flex 子项，宽度会被 flex 收缩压到父容器宽
+   （scale=0.55 时 18.7px），而 height 属性 22px 不参与收缩 → 19×22 长方形。
+   显式等比锁成 1:1，并跟着同一缩放曲线，正方形不再被压扁。 */
+.vcl-logo > svg {
+  width: calc(22px * var(--vcl-scale));
+  height: calc(22px * var(--vcl-scale));
+  flex-shrink: 0;
+}
 .vcl-logo-text {
   font-size: var(--vcl-text-subtitle-size);
   line-height: var(--vcl-text-subtitle-line);
@@ -152,14 +173,14 @@
 }
 
 .vcl-collapse-btn {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   width: calc(26px * var(--vcl-scale));
   height: calc(26px * var(--vcl-scale));
-  /* 触控热区：桌面 32px，窄屏/触屏 44px */
-  min-width: var(--vcl-touch-target);
-  min-height: var(--vcl-touch-target);
+  /* 2026-12-10：视觉盒随 --vcl-scale 缩（此前被 24px 下限钉死，0.55~0.9 档始终 24）；
+     触控热区交给下面的 ::after（桌面 24px / 触屏 44px）。 */
   margin-inline-start: auto;
   padding: 0;
   border: none;
@@ -171,6 +192,25 @@
     background var(--vcl-transition-fast),
     color var(--vcl-transition-fast);
   flex-shrink: 0;
+}
+/* 裸 <svg width=16> 不带 .icon-svg 类，吃不到 IconSvg 的缩放；
+   不锁的话 0.55 档会出现「14px 盒里塞 16px 图标」 */
+.vcl-collapse-btn > svg {
+  /* touch-exempt: 纯图标视觉件，不是点按目标（热区由 .vcl-collapse-btn::after 承担） */
+  width: calc(16px * var(--vcl-scale));
+  /* touch-exempt: 同上 */
+  height: calc(16px * var(--vcl-scale));
+  flex-shrink: 0;
+}
+.vcl-collapse-btn::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  /* a11y-target：热区是实际渲染值，不与 --vcl-scale 相乘 */
+  width: max(100%, var(--vcl-touch-target));
+  height: max(100%, var(--vcl-touch-target));
+  transform: translate(-50%, -50%);
 }
 @media (hover: hover) {
   .vcl-collapse-btn:hover {
@@ -332,6 +372,11 @@
      宽屏空间充足，不触发滚动，观感不变。 */
   flex-shrink: 1;
   min-width: 0;
+  /* 热区底线：按钮的 ::before 撑到 --vcl-touch-target（24px）高，而
+     overflow-x:auto 会把纵向也裁成 auto。行高若只有按钮视觉高（1100 档 17.6px），
+     24px 热区上下各被裁掉 3.2px，有效点击高度 17.6px < 24px（WCAG 2.5.8）。
+     行本身托到 24px，按钮居中、热区完整，观感不变。 */
+  min-height: var(--vcl-touch-target);
   overflow-x: auto;
   /* 子元素可引用以下预设类名获得标准工具栏按钮样式：
      .topbar-tool-btn     → 图标按钮（32×32 暗色半透明）
@@ -373,6 +418,25 @@
     padding var(--vcl-duration-fast) ease;
   flex-shrink: 0;
   position: relative;
+}
+/* RouterLink 版（渲染成 <a href>）会被宿主页全局 a[href] 的热区地板
+   min-height: var(--vcl-touch-target) 撑高，而同组的 <button> 不吃这条
+   → 同排按钮变成「窄高矩形 + 垂直错位」。热区由下面的 ::before 承担，
+   视觉盒交还给上面的 height 缩放曲线。特异性 (0,2,1) 高于 a[href] (0,1,1)，
+   不依赖样式表加载顺序。 */
+a[href].topbar-tool-btn {
+  min-height: 0;
+}
+/* 纯图标按钮的 16px 图标（IconSvg 的 .icon-sz-sm）走同一全局旋钮，地板档缩到 8.8px，
+   在 17.6px 的按钮盒里偏小；给 12px 下限，与标签按钮/表格图标同口径。
+   本文件全局加载（非 scoped），只写 `.topbar-tool-btn > svg` (0,1,1) 会输给
+   IconSvg 的 `.icon-sz-sm[data-v-*]` (0,2,0)；并列 `.icon-svg` 把特异性提到 (0,2,1)
+   下限才真正生效，未带 IconSvg 类的裸 <svg> 仍走第一条选择器。 */
+.topbar-tool-btn > svg,
+.topbar-tool-btn > svg.icon-svg {
+  /* touch-exempt: 热区由 .topbar-tool-btn::before（--vcl-touch-target）承担，这里只锁图标视觉盒 */
+  width: max(12px, calc(16px * var(--vcl-scale)));
+  height: max(12px, calc(16px * var(--vcl-scale)));
 }
 .topbar-tool-btn::before {
   content: '';
@@ -444,11 +508,16 @@
   align-items: center;
   height: calc(32px * var(--vcl-scale));
   padding: 0 var(--vcl-space-12px);
+  /* 2026-12-10 复测：固定高 flex + line-height:normal 时行盒被整像素取整，1228 档
+     文字偏低 1.0px。补 1px 下内距把内容盒上移半像素，四档实测 0.01/0.19/0.32/-0.17；
+     按钮外框高度不变。 */
+  padding-bottom: var(--vcl-border-w);
   border: var(--vcl-border-w) solid var(--vcl-app-on-dark-strong);
   border-radius: var(--vcl-radius-sm);
   background: var(--vcl-app-on-dark-weak);
   color: var(--vcl-color-text-muted);
-  font-size: var(--vcl-font-15);
+  /* 控件字档：14px 基数 + 12px 下限，窄屏不再掉到 8.25px */
+  font-size: var(--vcl-text-control-size);
   font-weight: 500;
   letter-spacing: 0.2px;
   white-space: nowrap;
@@ -529,7 +598,8 @@
   border-radius: var(--vcl-radius-sm);
   background: var(--vcl-app-on-dark-weak);
   color: var(--vcl-color-text-muted);
-  font-size: var(--vcl-font-15);
+  /* 控件字档：与左侧「编辑/删除」同档，图标+文字不再差一档 */
+  font-size: var(--vcl-text-control-size);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -559,11 +629,18 @@
 .topbar-tool-label > span {
   line-height: 1;
 }
-/* SVG 图标：固定 16px，block 消除 inline 基线偏移 */
-.topbar-tool-label > svg {
+/* SVG 图标：16px 档，block 消除 inline 基线偏移。
+   16px 随 --vcl-scale 缩到 8.8px（地板 0.55）时比同排 12px 控件字还小，
+   与表格/树的图标同口径给 12px 下限（见 data-table-scoped.css、tree-scoped.css）；
+   只覆盖顶栏局部，不动 IconSvg.vue 的全局旋钮。
+   本文件全局加载（非 scoped），只写 `.topbar-tool-label > svg` (0,1,1) 会输给
+   IconSvg 的 `.icon-sz-sm[data-v-*]` (0,2,0)；并列 `.icon-svg` 把特异性提到 (0,2,1)
+   下限才真正生效，未带 IconSvg 类的裸 <svg> 仍走第一条选择器。 */
+.topbar-tool-label > svg,
+.topbar-tool-label > svg.icon-svg {
   display: block;
-  width: calc(16px * var(--vcl-scale));
-  height: calc(16px * var(--vcl-scale));
+  width: max(12px, calc(16px * var(--vcl-scale)));
+  height: max(12px, calc(16px * var(--vcl-scale)));
   flex-shrink: 0;
   /* 2026-10-02 光学补偿：图标字形重心偏上，下移 0.5px 与 CJK 文字视觉中线对齐（盒子本已 align-items:center，此为墨迹级微调） */
   transform: translateY(0.5px);

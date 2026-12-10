@@ -21,15 +21,31 @@
 }
 
 .btn-add {
+  /* 2026-12-10：display:block 时 24px 下限多出的高度落在文字下方、文字偏上；
+     改 inline-flex 居中（与同面板其它按钮一致）。 */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* 2026-12-10 复测：「➕ 添加门店」在 12px 字号下限下行盒 normal 被取整，文字偏低
+     1.0~1.5px；行盒固定 16px（字号已被下限钉在 12~12.6px，与行盒匹配）后四档
+     实测 0.07/0.15/-0.37/-0.55。写成 max() 保留“尺寸走缩放体系”的形态。 */
+  line-height: max(16px, calc(16px * var(--vcl-scale)));
   padding: var(--vcl-space-4px) var(--vcl-storepanel-add-pad-x);
-  /* 触控热区（WCAG 2.5.8）：仅靠 padding 撑高，窄屏缩放后会掉到 21px */
-  min-height: var(--vcl-touch-target);
+  /* 2026-12-10：桌面按设计高 24px × scale 跟随分辨率（原固定 24px，
+     0.55~0.9 档高度不变）；触屏 44px 由下面 @media 兜。 */
+  min-height: calc(24px * var(--vcl-scale));
   background: var(--vcl-color-primary);
   color: var(--vcl-color-surface);
   border: none;
   border-radius: var(--vcl-radius-md);
   font-size: var(--vcl-ctrl-font-size);
   cursor: pointer;
+}
+/* 2026-12-11 e2e：窄屏（≤768）仍要 24px 目标；宽屏才完全交给缩放曲线 */
+@media (pointer: coarse), (max-width: 768px) {
+  .btn-add {
+    min-height: var(--vcl-touch-target);
+  }
 }
 @media (hover: hover) {
   .btn-add:hover {

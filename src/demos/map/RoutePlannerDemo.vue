@@ -673,6 +673,12 @@ onMounted(() => {
 .btn-import,
 .btn-key,
 .btn-clear {
+  /* 2026-12-10 用户复判「控件内文字靠上」：这些按钮/导入 label 之前是 block/inline-block，
+     24px 触控下限多出来的高度全落在文字下方，文字实测偏上 2.5px。
+     统一改成 inline-flex + 居中，文字回到盒中线。 */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: calc(6px * var(--vcl-scale)) calc(14px * var(--vcl-scale));
   /* 触控热区（WCAG 2.5.8）：padding 撑出的高度在等比曲线 0.55 档只剩 20px */
   min-height: var(--vcl-touch-target);
@@ -855,9 +861,9 @@ onMounted(() => {
 }
 
 .btn-start-set {
-  /* 热区下限：0.9 缩放下视觉盒只有 23px 高（低于 WCAG 2.5.8 的 24px），
-     令牌托底（桌面 24 / 触屏 44），纯文字按钮撑高不影响布局。 */
-  min-height: var(--vcl-touch-target);
+  /* 2026-12-10：桌面按设计高 24px × scale 跟随分辨率（原固定 24px，不随档位变）；
+     触屏 44px 由下面 @media 兜。 */
+  min-height: calc(24px * var(--vcl-scale));
   padding: calc(5px * var(--vcl-scale)) calc(12px * var(--vcl-scale));
   background: #3b82f6;
   color: #fff;
@@ -867,6 +873,12 @@ onMounted(() => {
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.15s;
+}
+@media (pointer: coarse), (max-width: 768px) {
+  .btn-start-set,
+  .btn-generate {
+    min-height: var(--vcl-touch-target);
+  }
 }
 
 .btn-start-set:hover:not(:disabled) {

@@ -40,14 +40,28 @@
   display: inline-flex;
   align-items: center;
   gap: var(--vcl-space-8px);
-  padding: var(--vcl-space-8px) var(--vcl-confirm-btn-pad-x);
+  /* 旋钮 --vcl-confirm-btn-pad-x 声明在兄弟节点 .confirm-body（契约锁定声明位置），
+     自定义属性不跨兄弟继承，故这里带同值 fallback 兜底；宿主在祖先上覆盖仍生效。 */
+  padding: var(--vcl-space-8px) var(--vcl-confirm-btn-pad-x, calc(22px * var(--vcl-scale)));
+  /* 触控热区（WCAG 2.5.8）：桌面 24px 兜底，触屏 44px；热区不与 --vcl-scale 相乘 */
+  min-height: var(--vcl-touch-target);
   border-radius: var(--vcl-confirm-radius);
   border: var(--vcl-border-w) solid var(--vcl-color-border);
-  font-size: var(--vcl-font-15);
+  /* 控件字号档（lg）= max(14px, 15px*scale)：原设计档 15px，四档实测均落到 14px 下限
+     （scale 上限 0.9 → 13.5px）；仍由 --vcl-font-scale 单一旋钮驱动，不新增旋钮 */
+  font-size: var(--vcl-control-font-lg);
   line-height: var(--vcl-text-subtitle-line);
   font-weight: 500;
   cursor: pointer;
-  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease, filter var(--vcl-duration-fast) ease;
+  transition:
+    color var(--vcl-duration-fast) ease,
+    background-color var(--vcl-duration-fast) ease,
+    border-color var(--vcl-duration-fast) ease,
+    box-shadow var(--vcl-duration-fast) ease,
+    opacity var(--vcl-duration-fast) ease,
+    transform var(--vcl-duration-fast) ease,
+    padding var(--vcl-duration-fast) ease,
+    filter var(--vcl-duration-fast) ease;
   background: var(--vcl-color-bg);
   color: var(--vcl-color-text);
 }

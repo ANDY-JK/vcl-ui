@@ -84,11 +84,12 @@
   --vcl-designer-btn-font-size: var(--vcl-font-12);
 
   display: inline-flex;
+  position: relative;
   align-items: center;
   justify-content: center;
-  /* 热区下限：0.9 缩放下视觉盒高 24px（桌面）/ 22px（更小字号），
-     min-height 用令牌保住 WCAG 2.5.8 的 24px / 触屏 44px —— 只兜底不放大视觉宽。 */
-  min-height: var(--vcl-touch-target);
+  /* 2026-12-10：视觉盒按设计高 24px × scale 跟随分辨率；
+     24/44px 热区由 .ld-btn::after 承担（原先固定 24px，1100→1920 不变）。 */
+  min-height: calc(24px * var(--vcl-scale));
   gap: var(--vcl-designer-btn-gap);
   padding: var(--vcl-designer-btn-pad);
   border: var(--vcl-border-w) solid var(--vcl-color-border);
@@ -99,8 +100,20 @@
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  line-height: 1;
-  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, height var(--vcl-duration-fast) ease, min-height var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
+  /* 2026-12-10 用户复判「控件内文字偏上/偏下」：原 line-height:1 让行盒等于字号、
+     字号小于字体盒，文字实测偏高 0.7~1.0px（1228/1920 两档）。改 normal 后行盒包住
+     字体盒，文字回到盒中线（实测 -0.31 / +0.21px）；代价是按钮高 +2~3px（auto 高）。 */
+  line-height: normal;
+  transition:
+    color var(--vcl-duration-fast) ease,
+    background-color var(--vcl-duration-fast) ease,
+    border-color var(--vcl-duration-fast) ease,
+    box-shadow var(--vcl-duration-fast) ease,
+    opacity var(--vcl-duration-fast) ease,
+    transform var(--vcl-duration-fast) ease,
+    height var(--vcl-duration-fast) ease,
+    min-height var(--vcl-duration-fast) ease,
+    padding var(--vcl-duration-fast) ease;
   height: auto;
 }
 @media (hover: hover) {
@@ -108,6 +121,28 @@
   .ld-tb-btn:hover:not(:disabled) {
     background: var(--vcl-color-bg-alt);
     color: var(--vcl-color-text);
+  }
+}
+.ld-btn::after,
+.ld-tb-btn::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  /* a11y-target：热区是实际渲染值，不与 --vcl-scale 相乘 */
+  width: max(100%, var(--vcl-touch-target));
+  height: max(100%, var(--vcl-touch-target));
+  transform: translate(-50%, -50%);
+}
+/* 触屏档把视觉盒也提回 44px（手指目标优先）；桌面档只留伪元素热区 */
+@media (pointer: coarse) {
+  .ld-btn,
+  .ld-tb-btn {
+    min-height: var(--vcl-touch-target);
+  }
+  .ld-btn-icon {
+    min-width: var(--vcl-touch-target);
+    min-height: var(--vcl-touch-target);
   }
 }
 /* 按下：比悬停（bg-alt）再压一档（契约 §7） */
@@ -131,10 +166,9 @@
 .ld-btn-icon {
   padding: var(--vcl-space-6px);
   width: calc(30px * var(--vcl-scale));
-  /* 触控热区下限 44px（窄屏/触屏自动生效，桌面视觉尺寸不变）——
-     min-width/min-height 的优先级高于 width/height，桌面只兜底不放大。 */
-  min-width: var(--vcl-touch-target);
-  min-height: var(--vcl-touch-target);
+  height: calc(30px * var(--vcl-scale));
+  /* 2026-12-10：去掉 24px 固定下限（0.55~0.9 档永远 24，不跟随）——
+     视觉盒 30px × scale，热区由 .ld-btn::after 撑到 --vcl-touch-target。 */
 }
 .ld-btn.active,
 .ld-tb-btn.active {
@@ -252,7 +286,14 @@
   border: var(--vcl-border-w-strong) solid var(--vcl-color-border);
   border-radius: var(--vcl-radius-sm);
   cursor: pointer;
-  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
+  transition:
+    color var(--vcl-duration-fast) ease,
+    background-color var(--vcl-duration-fast) ease,
+    border-color var(--vcl-duration-fast) ease,
+    box-shadow var(--vcl-duration-fast) ease,
+    opacity var(--vcl-duration-fast) ease,
+    transform var(--vcl-duration-fast) ease,
+    padding var(--vcl-duration-fast) ease;
   min-width: calc(60px * var(--vcl-scale));
 }
 @media (hover: hover) {
@@ -382,7 +423,15 @@
   font-size: var(--vcl-font-12);
   line-height: var(--vcl-text-label-line);
   text-align: center;
-  transition: color var(--vcl-duration-normal) ease, background-color var(--vcl-duration-normal) ease, border-color var(--vcl-duration-normal) ease, box-shadow var(--vcl-duration-normal) ease, opacity var(--vcl-duration-normal) ease, transform var(--vcl-duration-normal) ease, margin var(--vcl-duration-normal) ease, padding var(--vcl-duration-normal) ease;
+  transition:
+    color var(--vcl-duration-normal) ease,
+    background-color var(--vcl-duration-normal) ease,
+    border-color var(--vcl-duration-normal) ease,
+    box-shadow var(--vcl-duration-normal) ease,
+    opacity var(--vcl-duration-normal) ease,
+    transform var(--vcl-duration-normal) ease,
+    margin var(--vcl-duration-normal) ease,
+    padding var(--vcl-duration-normal) ease;
 }
 .ld-import-dropzone.drag-over {
   border-color: var(--vcl-color-primary);

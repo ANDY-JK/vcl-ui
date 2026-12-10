@@ -54,12 +54,15 @@ export function useSelectFiltering(o: {
     const opts = o.options()
     if (!opts) return []
     if (!kw) return opts
-    return opts.filter(
-      (item) =>
-        _pinyinMatcher.match(item.label, kw) ||
-        _pinyinMatcher.match(String(item.value), kw) ||
-        (item._search ? _pinyinMatcher.match(item._search, kw) : false),
+    // 先按 label（用户看到的文字）匹配；只有 label 一个都没命中时才回退到 value。
+    // 不能 label/value 并集：城市 value 是「北京市」，其拼音含 shi，搜 "sh" 会把
+    // 全部城市带出来（2026-12-10 用户实测「筛选不准」）。value 回退保留，
+    // 数字 ID 等「标签里没有、只能按值搜」的场景仍可用。
+    const byLabel = opts.filter(
+      (item) => _pinyinMatcher.match(item.label, kw) || (item._search ? _pinyinMatcher.match(item._search, kw) : false),
     )
+    if (byLabel.length > 0) return byLabel
+    return opts.filter((item) => _pinyinMatcher.match(String(item.value), kw))
   }
 
   /** Debounced 搜索关键词：200ms 防抖后再生效，避免 1000+ 选项时每次按键全量过滤卡顿 */
