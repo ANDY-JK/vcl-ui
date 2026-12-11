@@ -119,6 +119,11 @@
 
   width: calc(90px * var(--vcl-scale));
   padding: var(--vcl-space-4px) !important;
+  /* 容器 ≤767px 时 site.css 给整张表的 td 设了 nowrap（防短值折行），
+     本单元格的 .card-label 会继承到它 → 6 字标签在 40px 卡片里被
+     overflow:hidden 硬切成「柜机协议」。这里只对本单元格复位为 normal，
+     标签按卡片宽自然折成 2 行（与 >767px 时的表现一致）。 */
+  white-space: normal;
 }
 /* 卡片边长 80px —— 这条穿透本轮消不掉，且**不能**改成祖先覆盖旋钮：
    Upload.vue 在 .card-wrap **自身**声明了 --vcl-upload-card-size

@@ -75,7 +75,7 @@ const scheduleOptions = [
     <!-- Rate -->
     <section class="demo-section">
       <h2>type="rate" — 评分</h2>
-      <div style="display: flex; gap: calc(32px * var(--vcl-scale)); align-items: center">
+      <div style="display: flex; flex-wrap: wrap; gap: calc(32px * var(--vcl-scale)); align-items: center">
         <Group v-model="rateVal" type="rate" :rate-max="5" />
         <Group v-model="rateVal" type="rate" :rate-max="5" allow-half color="#EF4444" />
         <Group v-model="rateVal" type="rate" :rate-max="10" color="#10B981" />

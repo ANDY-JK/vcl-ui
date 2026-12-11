@@ -937,21 +937,28 @@ onMounted(() => {
     overflow-y: auto;
     overflow-x: hidden;
   }
-  .left-panel,
-  .right-panel {
+  /* 用 `.main-layout >` 提一档特异性：同特异性的基础规则（.left-panel /
+     .right-panel / .collapse-btn）写在查询之后，靠顺序压过来（实测折叠按钮
+     在竖排下仍 display:flex、被压成 24×7，栏宽也停在 165/187）。 */
+  .main-layout > .left-panel,
+  .main-layout > .right-panel {
     width: 100%;
     flex-shrink: 0;
     border-right: none;
     border-left: none;
   }
-  .left-panel {
+  .main-layout > .left-panel {
     border-bottom: 1px solid #e2e8f0;
   }
-  .right-panel {
+  .main-layout > .right-panel {
     border-top: 1px solid #e2e8f0;
   }
+  /* 收起态在竖排下也不生效：按钮已隐藏，收起后无法再展开 */
+  .main-layout > .left-panel.collapsed {
+    width: 100%;
+  }
   /* 折叠按钮是「左栏收起」用，竖排后左栏本来就是整宽，折叠无意义 */
-  .collapse-btn {
+  .main-layout > .collapse-btn {
     display: none;
   }
   /* 地图给个下限高度，否则竖排里被压成一条线 */
@@ -963,6 +970,8 @@ onMounted(() => {
 
 .left-panel {
   width: calc(300px * var(--vcl-scale));
+  /* 连续上限：主栏比固定宽更窄时按 100% 收，不靠再加断点 */
+  max-width: 100%;
   flex-shrink: 0;
   border-right: 1px solid #e2e8f0;
   background: var(--vcl-color-surface);
@@ -1007,6 +1016,8 @@ onMounted(() => {
 
 .right-panel {
   width: calc(340px * var(--vcl-scale));
+  /* 连续上限：主栏比固定宽更窄时按 100% 收，不靠再加断点 */
+  max-width: 100%;
   flex-shrink: 0;
   border-left: 1px solid #e2e8f0;
   background: var(--vcl-color-surface);

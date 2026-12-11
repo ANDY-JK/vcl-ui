@@ -239,6 +239,10 @@ onMounted(() => {
           style="font-size: calc(12px * var(--vcl-scale)); color: var(--vcl-color-text-muted)"
           >Value（JSON）</label
         >
+        <!-- line-height 必须跟 font-size 成比例：默认 normal 由 UA 按字体度量取整，
+             字号随 --vcl-scale 连续变化时行盒会 11→13→14px 跳档，rows=4 又把 ±1px
+             放大成 4px 的台阶（实测 1741→1780 高度 +8.22px）。1.2 是 unitless，
+             随字号连续缩放，无整像素档位。 -->
         <textarea
           id="storage-db-value"
           v-model="dbValue"
@@ -249,6 +253,7 @@ onMounted(() => {
             border: 1px solid var(--vcl-color-border);
             border-radius: calc(4px * var(--vcl-scale));
             font-size: calc(13px * var(--vcl-scale));
+            line-height: 1.2;
             font-family: monospace;
           "
         />
