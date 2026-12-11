@@ -116,7 +116,13 @@
 .toggle-switch {
   /* a11y-target：药丸是**视觉件**（46×26），热区在外层 label.item-toggle（44px 高，不随缩放），
      药丸尺寸按 --vcl-scale 缩放。 */
+  /* 2026-12-11 用户复判「圆点不对」：内距原来 2×scale，1280 档只剩 1.2px，
+     白点几乎贴住轨道边、看起来像溢出去。改成最小 2px（缩放但不再低于 2），
+     圆点尺寸由轨道高减两倍内距推出，开/关两侧留白相等；位移 20×scale 不变。 */
+  --vcl-toggle-inset: max(2px, calc(2px * var(--vcl-scale)));
+  /* a11y-target: 药丸是视觉件，热区在外层 label（44px） */
   width: calc(46px * var(--vcl-scale));
+  /* a11y-target: 同上，高度不承担热区 */
   height: calc(26px * var(--vcl-scale));
   background: var(--vcl-color-border);
   border-radius: var(--vcl-radius-lg);
@@ -131,10 +137,10 @@
 .toggle-switch::after {
   content: '';
   position: absolute;
-  top: calc(2px * var(--vcl-scale));
-  left: calc(2px * var(--vcl-scale));
-  width: calc(22px * var(--vcl-scale));
-  height: calc(22px * var(--vcl-scale));
+  top: var(--vcl-toggle-inset);
+  left: var(--vcl-toggle-inset);
+  width: calc(26px * var(--vcl-scale) - 2 * var(--vcl-toggle-inset));
+  height: calc(26px * var(--vcl-scale) - 2 * var(--vcl-toggle-inset));
   background: var(--vcl-color-surface);
   border-radius: var(--vcl-radius-circle);
   transition: transform var(--vcl-transition-fast);

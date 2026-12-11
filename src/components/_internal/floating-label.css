@@ -22,13 +22,21 @@
   inset-inline-start: var(--vcl-ctrl-padding-x);
   top: 50%;
   transform: translateY(-50%);
-  /* 字号保 12px 可读下限：1024（scale=0.55）下原 7.7px 比输入正文还小，
-     聚焦上浮时又突涨到 12px，出现「小标签比正文大」的层级倒挂。
-     代价是窄屏静止标签反比正文大，与 raised 态同一可读性取舍。 */
-  font-size: max(12px, calc(14px * var(--vcl-scale)));
+  /* 2026-12-11 用户复判：静止提示词也要按比例缩。原 max(12px, …) 在 1228 档把提示
+     钉在 12px，比输入正文（已随缩放变 8.25px）还大。去掉地板，字号完全跟 --vcl-scale；
+     触屏档的可读性由输入框本身的 44px 热区与 16px 控件字号下限兜。 */
+  font-size: calc(14px * var(--vcl-scale));
   color: var(--vcl-color-text-muted);
   pointer-events: none;
-  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, max-width var(--vcl-duration-fast) ease, inset var(--vcl-duration-fast) ease;
+  transition:
+    color var(--vcl-duration-fast) ease,
+    background-color var(--vcl-duration-fast) ease,
+    border-color var(--vcl-duration-fast) ease,
+    box-shadow var(--vcl-duration-fast) ease,
+    opacity var(--vcl-duration-fast) ease,
+    transform var(--vcl-duration-fast) ease,
+    max-width var(--vcl-duration-fast) ease,
+    inset var(--vcl-duration-fast) ease;
   /* 只加字号不加行高时 12px 字上下各被裁约 1px（1.35 才容得下下伸墨迹） */
   line-height: 1.35;
   white-space: nowrap;
@@ -41,8 +49,9 @@
 .fl-label.raised {
   top: 0;
   transform: translateY(-50%);
-  /* 字号走缩放但保 12px 可读下限：0.9 下原 9.9px 比正文 12.6px 还小一档且明显发虚 */
-  font-size: max(12px, calc(11px * var(--vcl-scale)));
+  /* 2026-12-11 用户复判：骑缝态原来也是 max(12px, 11×scale)，上浮后完全没变小。
+     现在与静止态同一曲线（11px × scale），始终比正文小一档；9px 地板一并撤掉。 */
+  font-size: calc(11px * var(--vcl-scale));
   line-height: 1.35;
   color: var(--vcl-color-primary-on-surface);
   background: var(--fl-label-bg, var(--vcl-color-surface));

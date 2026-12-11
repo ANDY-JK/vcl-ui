@@ -288,7 +288,10 @@
      盒高 / 横向内距随密度变化，故与 --vcl-control-* 一起声明在下方密度组；
      字号与圆角不乘密度，留在这里。控件字号同样走 --vcl-font-scale（文字只有一个旋钮，
      与 --vcl-text-control-line 同源，避免改 font-scale 时字号不跟、行高跟导致的排版失真）。 */
-  --vcl-ctrl-font-size: max(12px, calc(14px * var(--vcl-font-scale)));
+  /* 2026-12-11 用户复判：控件文字必须和整站一起等比缩。原 max(12px, …) 在 1228 档
+     把按钮/输入/Select 的字钉在 12px，而旁边正文已经 8.25px —— 盒子缩了字不缩。
+     去掉地板，字号完全交给 --vcl-font-scale；触屏档另有 16px 下限（下方 @media）。 */
+  --vcl-ctrl-font-size: calc(14px * var(--vcl-font-scale));
   --vcl-ctrl-radius: var(--vcl-radius-md);
 
   /* 阴影 */
@@ -460,15 +463,12 @@
   --vcl-control-px-sm: calc(10px * var(--vcl-scale) * var(--vcl-density));
   --vcl-control-px-md: var(--vcl-ctrl-padding-x);
   --vcl-control-px-lg: calc(16px * var(--vcl-scale) * var(--vcl-density));
-  /* 控件文字的可读下限（2026-12-07）：沿用本文件「9/10px 恒定不缩」的同款先例——
-     控件有 24px 触控热区硬下限（WCAG 2.5.8，不随 scale 缩），文字却一路缩到 7px，
-     结果是 39×24px 的扁按钮配蚂蚁字（用户反馈「主题按钮变长方形」）。
-     下限落在三处：--vcl-ctrl-font-size 自身（:root 里 max(12px, …)，md 档照旧指回它，
-     不复制值、契约不动）、sm/lg 两档各托 11/14px。对 --vcl-font-scale 的依附不变，
-     全站缩放曲线与字号旋钮都不动；大屏档下限不生效，逐像素保持原样。 */
-  --vcl-control-font-sm: max(11px, var(--vcl-font-13));
+  /* 2026-12-11 用户复判「按钮/Select 文本没按比例缩」：撤掉 sm/lg 的 11/14px 地板，
+     sm/lg 直接引用档位字号（13/15 × --vcl-font-scale），与 md 档同一缩放曲线。
+     触屏档的 16px 下限仍在下方 @media 生效，手指目标由 --vcl-touch-target 负责。 */
+  --vcl-control-font-sm: var(--vcl-font-13);
   --vcl-control-font-md: var(--vcl-ctrl-font-size);
-  --vcl-control-font-lg: max(14px, var(--vcl-font-15));
+  --vcl-control-font-lg: var(--vcl-font-15);
   --vcl-ctrl-gap: calc(8px * var(--vcl-scale) * var(--vcl-density));
 }
 

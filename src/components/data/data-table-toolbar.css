@@ -352,6 +352,9 @@
      （24px × scale）决定，跟随分辨率；热区由 ::after 撑到 --vcl-touch-target。 */
   /* 文字钮（插槽示例等）不折行：折行会把「插槽示例」压成竖条 */
   white-space: nowrap;
+  /* 2026-12-11：原按钮没写 font-size，吃 UA 默认 13.33px —— 盒子随 scale 缩、字不缩。
+     控件字号走 --vcl-text-control-size（= --vcl-ctrl-font-size，已完全跟随缩放）。 */
+  font-size: var(--vcl-text-control-size);
   padding: var(--vcl-space-4px);
   border: none;
   border-radius: var(--vcl-radius-sm);

@@ -373,7 +373,9 @@
   z-index: 2;
   margin-inline-end: 0;
   padding: 0 var(--vcl-space-4px);
-  font-size: max(12px, calc(11px * var(--vcl-scale)));
+  /* 2026-12-11 用户复判「数量没变小」：步进器的骑缝标签还留着 12px 地板，
+     与浮动标签（fl-label）同口径撤掉，改 11px × scale。 */
+  font-size: calc(11px * var(--vcl-scale));
   line-height: var(--vcl-text-caption-line);
   color: var(--vcl-color-primary-on-surface);
   background: var(--vcl-color-surface);

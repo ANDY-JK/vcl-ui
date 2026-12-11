@@ -266,6 +266,12 @@ const scheduleOptions = [
 
 <style scoped>
 .demo-container {
+  /* 2026-12-11 用户复判「布局不对」：全站只有这一页把演示列限死在 640×scale，
+     1280/1920 下右侧留下大片空白（Props 表却是全宽）。改为跟随内容区宽度。 */
+  max-width: 100%;
+}
+/* 卡片全宽后滑块会被拉成 1500px；仍按原演示列宽收口，和单选/复选行同宽。 */
+:deep(.slider-root) {
   max-width: calc(640px * var(--vcl-scale));
 }
 .demo-section {

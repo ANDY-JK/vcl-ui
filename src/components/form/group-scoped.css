@@ -49,7 +49,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease;
+  transition:
+    color var(--vcl-duration-fast) ease,
+    background-color var(--vcl-duration-fast) ease,
+    border-color var(--vcl-duration-fast) ease,
+    box-shadow var(--vcl-duration-fast) ease,
+    opacity var(--vcl-duration-fast) ease,
+    transform var(--vcl-duration-fast) ease;
 }
 .is-radio {
   /* touch-exempt: 单选框的**视觉方块**（18px），真正的热区是包裹它的 label
@@ -111,6 +117,10 @@
   outline-offset: 2px;
 }
 .switch-track {
+  /* 2026-12-11 用户复判「圆点不对」：内距 2×scale 在 1280 档只剩 1.2px，
+     白点几乎贴住轨道边。改成最小 2px，圆点尺寸由轨道高减两倍内距推出，
+     开/关两侧留白相等（位移公式不变：轨宽 − 圆点 − 2×内距 = 20s / 14s）。 */
+  --vcl-switch-inset: max(2px, calc(2px * var(--vcl-scale)));
   position: relative;
   display: inline-block;
   border-radius: calc(100px * var(--vcl-scale));
@@ -135,21 +145,21 @@
   /* 2026-10-02：位移随 --vcl-scale 等比（原固定 2px，缩放后与位移口径不一致）
      2026-11-25：left → inset-inline-start —— 旋钮语义是「贴在阅读起始侧」，
      RTL 下必须从右边起（物理 left 会让开与关的方向整体反过来）。 */
-  inset-inline-start: calc(2px * var(--vcl-scale));
+  inset-inline-start: var(--vcl-switch-inset);
   border-radius: var(--vcl-radius-circle);
   background: var(--vcl-color-surface);
   transition: transform var(--vcl-transition-fast);
   box-shadow: var(--vcl-shadow-sm);
 }
 .thumb-md {
-  width: calc(20px * var(--vcl-scale));
-  height: calc(20px * var(--vcl-scale));
-  margin-top: calc(-10px * var(--vcl-scale));
+  width: calc(24px * var(--vcl-scale) - 2 * var(--vcl-switch-inset));
+  height: calc(24px * var(--vcl-scale) - 2 * var(--vcl-switch-inset));
+  margin-top: calc(-12px * var(--vcl-scale) + var(--vcl-switch-inset));
 }
 .thumb-sm {
-  width: calc(14px * var(--vcl-scale));
-  height: calc(14px * var(--vcl-scale));
-  margin-top: calc(-7px * var(--vcl-scale));
+  width: calc(18px * var(--vcl-scale) - 2 * var(--vcl-switch-inset));
+  height: calc(18px * var(--vcl-scale) - 2 * var(--vcl-switch-inset));
+  margin-top: calc(-9px * var(--vcl-scale) + var(--vcl-switch-inset));
 }
 .thumb-md.on {
   /* 2026-10-02：位移随 --vcl-scale 等比（44s 轨 − 20s 滑块 − 2s 边 = 20s）；原 clamp(16px,2.5vw,20px) 固定像素，缩放后高缩放欠走/低缩放越界致变形 */
