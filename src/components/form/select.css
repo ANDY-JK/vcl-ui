@@ -120,6 +120,9 @@
   display: flex;
   flex-direction: column;
   flex: 1;
+  /* 面板宽度已锁到触发器宽度：长标签/无空格串（SKU、URL）在面板内换行，不撑破面板 */
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .item-label {
   font-size: var(--vcl-text-subtitle-size);
@@ -207,7 +210,14 @@
   font-size: var(--vcl-font-15);
   line-height: var(--vcl-text-subtitle-line);
   cursor: pointer;
-  transition: color var(--vcl-duration-fast) ease, background-color var(--vcl-duration-fast) ease, border-color var(--vcl-duration-fast) ease, box-shadow var(--vcl-duration-fast) ease, opacity var(--vcl-duration-fast) ease, transform var(--vcl-duration-fast) ease, padding var(--vcl-duration-fast) ease;
+  transition:
+    color var(--vcl-duration-fast) ease,
+    background-color var(--vcl-duration-fast) ease,
+    border-color var(--vcl-duration-fast) ease,
+    box-shadow var(--vcl-duration-fast) ease,
+    opacity var(--vcl-duration-fast) ease,
+    transform var(--vcl-duration-fast) ease,
+    padding var(--vcl-duration-fast) ease;
 }
 @media (hover: hover) {
   .dd-btn:hover {

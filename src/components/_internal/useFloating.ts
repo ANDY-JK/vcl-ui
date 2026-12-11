@@ -80,16 +80,6 @@ function renderedScale(): number {
  */
 const PREPARE_FALLBACK_H = 200
 
-/**
- * 「宽度跟随触发器」的上限（**实际渲染** CSS px，不与 --vcl-scale 相乘）。
- *
- * Select 在宽表单里触发器可能 1000px+，而选项只有四五条短文字：
- * 面板若整宽跟随，会摊成又宽又扁的大片空白（实测 1440 下 1140.9×138.7）。
- * 列表型下拉保留与触发器同宽的手感，但超过这个宽度就封顶，内容按自然宽度铺。
- * 这个值不参与缩放 —— 与 --vcl-touch-target 同理，是可读性/可用性的物理下限。
- */
-export const FLOATING_MATCH_WIDTH_CAP = 480
-
 /** 定位锚点模式 */
 export type AnchorMode = 'element' | 'pointer'
 
@@ -99,7 +89,13 @@ interface FloatingOptions {
   minSize?: number
   /** 浮层最小宽度是否跟随触发器（minWidth = trigger.width） */
   matchWidth?: boolean
-  /** 浮层最大宽度是否也跟随触发器（maxWidth = min(trigger.width, FLOATING_MATCH_WIDTH_CAP)），需 matchWidth=true 才生效 */
+  /**
+   * 浮层最大宽度是否锁死到触发器宽度（maxWidth = minWidth = trigger.width），需 matchWidth=true 才生效。
+   *
+   * 2026-12-11 用户复判：Select 的面板此前封顶 480px（防宽表单里摊成大片空白），
+   * 但触发器 600/1000px 时面板明显比输入框窄，视觉上断层。下拉面板宽度本就该与输入框一致，
+   * 所以取消封顶 —— maxWidth 直接等于触发器宽度，长选项在面板内换行/省略，不再外扩。
+   */
   maxMatchWidth?: boolean
   /** 浮动面板 z-index，默认 '2000'，弹窗内需调高 */
   zIndex?: string
@@ -372,11 +368,11 @@ export function useFloating(options: FloatingOptions = {}) {
     }
     if (arrowOffset != null) style['--vcl-arrow-offset'] = `${Math.round(arrowOffset)}px`
     if (optMatchWidth() && triggerWidth > 0) {
-      const matchWidth = optMaxMatchWidth() ? Math.min(triggerWidth, FLOATING_MATCH_WIDTH_CAP) : triggerWidth
-      style.minWidth = `${matchWidth}px`
-      if (optMaxMatchWidth()) {
-        style.maxWidth = `${matchWidth}px`
-      }
+      // 面板与触发器等宽；只做视口兜底（触发器贴满窄屏时不允许面板溢出视口）
+      const lockW = Math.min(triggerWidth, vw - 16)
+      style.minWidth = `${lockW}px`
+      // 锁宽：长选项在面板内换行/省略，不再把面板撑得比输入框还宽
+      if (optMaxMatchWidth()) style.maxWidth = `${lockW}px`
     }
     if (!style.maxWidth) style.maxWidth = `${Math.max(triggerWidth, vw - 16)}px`
     if (maxH) style.maxHeight = `${maxH}px`
@@ -403,11 +399,14 @@ export function useFloating(options: FloatingOptions = {}) {
 
     const r = trigger.getBoundingClientRect()
     const minSize = optMinSize()
+    const band = getViewportBand()
+    // 锁宽模式（Select/combobox）：面板宽度 = 触发器宽度，仅受视口宽度兜底
+    const lockedW = Math.max(minSize, Math.min(r.width, band.right - band.left - 16))
     // matchWidth=false 时面板宽度独立于触发器（如日历面板固有宽度），定位须按面板真实宽度算，
     // 否则宽触发器会把 fw 抬高，右缘溢出判断多移位、面板与触发器脱开
     const fw = optMatchWidth()
       ? optMaxMatchWidth()
-        ? Math.max(minSize, Math.min(r.width, FLOATING_MATCH_WIDTH_CAP))
+        ? lockedW
         : Math.max(floating.offsetWidth, minSize, r.width)
       : Math.max(floating.offsetWidth, minSize)
     // 先擦除内联 max-height，确保能测量到自然高度（防止上一轮的 max-height 夹小 offsetHeight）

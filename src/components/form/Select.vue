@@ -231,7 +231,7 @@ const {
   defaultDirection: 'down',
   minSize: 100,
   zIndex: props.zIndex,
-  // 日期/时间面板固有宽度，不随触发器拉伸（列表型面板仍与触发器同宽）
+  // 日期/时间面板固有宽度，不随触发器拉伸；列表型面板（select/combobox）与触发器**等宽**
   matchWidth: !isDateTime.value,
   maxMatchWidth: isInputable.value,
   // 面板用 v-if（关闭时不在 DOM）→ useFloating 看 floatingRef 就能判断开没开；
